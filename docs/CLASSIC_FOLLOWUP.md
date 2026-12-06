@@ -117,6 +117,15 @@ observations on this host, not fixed expected AI outputs. The native match keeps
 independent score and backup assertions and all original limits. New publication
 still requires the exact commit's full CI and matching production/live gate.
 
+The initial `9ceab57` publication passed quality, both offline shards and all
+historical upgrades. Built-browser preflight passed all 28 cases in Firefox and
+both WebKit profiles; Chromium passed 26 but both new timeout cases captured
+the previous saved bytes before the draft write completed. The product retained
+the correct new meld. The test now waits for the exact independent reducer
+draft and Saved feedback, and waits for final series history before its reload
+baseline. This is a checkpoint correction, with no runtime changes, omitted
+cases, forced input or added timeouts. The corrected commit needs its own gate.
+
 Publish main, require its whole exact-SHA CI, matching READY production, all 112
 live checks and a final main/production SHA recheck before reporting released.
 Physical-device, older-player and native Mandarin studies remain paused.

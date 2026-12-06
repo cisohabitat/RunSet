@@ -29,7 +29,12 @@ four-game/400-turn/180-second bounds and independent score/recovery assertions.
 Current expected gate: 252 units / 937 browser / 112 live (28/profile), with all
 twelve CI jobs and the original geometry, bundle and time limits retained.
 New bilingual native follow-up cases run in main, all compatibility profiles
-and live acceptance, including first-use offline. The preceding release at
+and live acceptance, including first-use offline.
+Checkpoint the timed Classic draft only after the exact independent reducer
+state and visible Saved feedback, before crossing its deadline. Also await the
+final two-game saved history before capturing a completed-series reload baseline.
+Selection clearing and rendered wins alone do not prove persistence completed.
+The preceding release at
 4f93162 passed CI 47629982583 (phone rerun) and live 47633250439; those do not
 verify this follow-up. The following older policy notes are superseded where
 they conflict with the follow-up above.

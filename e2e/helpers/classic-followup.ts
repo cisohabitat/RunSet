@@ -66,7 +66,11 @@ export async function verifyClassicFollowup(page:Page,context:BrowserContext,inf
   await activate(b("End turn →"));await expect.poll(async()=>(await state()).players[0].rack).toEqual([35,61,0]);await home();
 
   source=position([9,35,61,0]);source.turnSeconds=60;source.deadline=now+60000;
-  await load(source);await move([9,35,61]);const draft=await state();
+  await load(source);await move([9,35,61]);
+  const expectedDraft=reducer(source,{type:"move",ids:[9,35,61],target:"new",at:now});
+  await expect.poll(state).toEqual(expectedDraft);
+  await expect(page.locator(".game .save-indicator")).toHaveText(t("Saved"));
+  const draft=await state();
   await page.clock.pauseAt(new Date(now+1000));await page.clock.setFixedTime(now+60000);
   await activate(b("Reset turn"));
   await expect.poll(async()=>(await state()).players[0].rack).toEqual([0,source.pool[0]]);
@@ -91,6 +95,7 @@ export async function verifyClassicFollowup(page:Page,context:BrowserContext,inf
   await load(source);await move([9,35,61]);await activate(b("End turn →"));
   await expect(page.locator(".match-scores")).toContainText(t("Games won: 2"));
   await expect(b("Deal game 3 →")).toHaveCount(0);
+  await expect.poll(async()=>(await state()).match?.rounds.length).toBe(2);
   const completed=await state();expect(completed.match?.rounds).toHaveLength(2);expect(validSave(completed)).toBe(true);
   await page.reload();await activate(b("View results →"));expect(await state()).toEqual(completed);expect(errors).toEqual([]);
 }

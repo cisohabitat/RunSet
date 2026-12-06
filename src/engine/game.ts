@@ -445,7 +445,7 @@ function nextRound(s: GameState, at: number): GameState {
     passes: 0,
     phase: "playing",
     lastPlaced: [],
-    log: [`Round ${round}: first to ${s.match.target} points wins the match.`],
+    log: [s.match.classicRounds ? "Classic series" : `Round ${round}: first to ${s.match.target} points wins the match.`],
     turn: 1,
     notice: "",
     history: [],

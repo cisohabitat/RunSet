@@ -125,6 +125,11 @@ the correct new meld. The test now waits for the exact independent reducer
 draft and Saved feedback, and waits for final series history before its reload
 baseline. This is a checkpoint correction, with no runtime changes, omitted
 cases, forced input or added timeouts. The corrected commit needs its own gate.
+The final copy scan also replaced Classic next-game logs which incorrectly used
+the optional score-target format's zero target. They now use the translated
+Classic series label, with a regression assertion in the existing series test.
+The final label build passed at 99,892 initial gzip bytes with 80 cached assets;
+all 15 follow-up engine cases and both native bilingual journeys passed locally.
 
 Publish main, require its whole exact-SHA CI, matching READY production, all 112
 live checks and a final main/production SHA recheck before reporting released.

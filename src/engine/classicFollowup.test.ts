@@ -102,7 +102,7 @@ it("persists a real first-game win, continues the series, and refuses a deal aft
   let s=fixture([9,35,61]);s.match={target:0,classicRounds:1,round:1,totals:[0,0],rounds:[]};
   s=reducer(reducer(s,{type:"move",ids:[9,35,61],target:"new"}),{type:"endTurn"});
   expect(validSave(s)).toBe(true);expect(matchWinner(s)).toBeNull();
-  const next=reducer(s,{type:"nextRound"});expect(validSave(next)).toBe(true);expect(next.match?.round).toBe(2);expect(next.match?.rounds).toEqual(s.match?.rounds);conserved(next);
+  const next=reducer(s,{type:"nextRound"});expect(validSave(next)).toBe(true);expect(next.match?.round).toBe(2);expect(next.match?.rounds).toEqual(s.match?.rounds);expect(next.log).toEqual(["Classic series"]);conserved(next);
   const finish=fixture([9,35,61]);finish.match=structuredClone(next.match);
   s=reducer(reducer(finish,{type:"move",ids:[9,35,61],target:"new"}),{type:"endTurn"});
   expect(validSave(s)).toBe(true);expect(matchWinner(s)).not.toBeNull();expect(reducer(s,{type:"nextRound"})).toBe(s);

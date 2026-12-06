@@ -63,6 +63,7 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
               "A joker replaces a missing tile. Free a table joker using tiles from your rack or the table, keeping every set valid. Reuse it in a new set this turn and play at least one rack tile. In a three-tile group, either missing colour can replace it.",
             )}
           </p>
+          <p>{t("A retrieved joker must help form a new set; simply adding it to another intact existing set does not count.")}</p>
           <details className="rule-example joker-example">
             <summary>{t("See replacement and reuse")}</summary>
             <p>
@@ -143,9 +144,11 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
           <h2>{t("Play. Or draw.")}</h2>
           <p>
             {t(
-              "Play at least one rack tile, then end your turn. Or draw one tile and your turn ends. Drawing first restores unfinished moves. No pool left? Pass instead. Everyone passing in succession ends the game.",
+              "Play at least one rack tile, then end your turn. Or draw one tile and your turn ends. Drawing first restores unfinished moves. No pool left? Pass instead. After everyone passes, the game ends only if no player has a legal play.",
             )}
           </p>
+          <p>{t("At the time limit, valid plays stay and you draw one tile if available. A legally emptied rack wins. Invalid unfinished moves reset and draw up to three penalty tiles.")}</p>
+          <p>{t("When the pool is empty and their usual moves run out, all computers also try additions and rearrangements to keep the game moving.")}</p>
           <p>
             <strong>{t("Watch the red outline:")}</strong>
             {t(

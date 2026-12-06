@@ -212,7 +212,10 @@ export function planBot(s: GameState, budget = 380): Meld[] {
     ...structuredClone(s.table),
     ...melds.map((tiles, i) => ({ id: `bot-${s.turn}-${i}`, tiles })),
   ];
-  if (p.melded && p.bot !== "easy") {
+  // With no draw available, a limited chooser must not endlessly pass while
+  // a legal table play remains. The fallback shares the original work deadline.
+  const emptyPoolFallback = p.melded && !s.pool.length && !table.some(m => m.tiles.some(id => p.rack.includes(id)));
+  if (p.melded && (p.bot !== "easy" || emptyPoolFallback)) {
     const base = table;
     table = extendGreedily(s, base, deadline);
     table = improveExtensions(s, base, table, deadline);
@@ -221,7 +224,7 @@ export function planBot(s: GameState, budget = 380): Meld[] {
   // No partition can improve on a valid rack-empty finish.
   if (p.rack.every((id) => table.some((m) => m.tiles.includes(id))))
     return table;
-  if (p.melded && p.bot === "hard") {
+  if (p.melded && (p.bot === "hard" || emptyPoolFallback)) {
     table = localRepair(s, table, deadline);
     if (p.rack.every((id) => table.some((m) => m.tiles.includes(id))))
       return table;

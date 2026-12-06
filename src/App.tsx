@@ -8,6 +8,7 @@ import {
   reducer,
   newGame,
   turnCheck,
+  reviewingBlocked,
 } from "./engine/game";
 import { runPlanner } from "./lib/planner";
 import { deleteGame, loadGame, persistGame, SAVE_KEY } from "./lib/storage";
@@ -230,6 +231,16 @@ export default function App() {
     return () => window.removeEventListener("storage", changed);
   }, []);
   useEffect(() => {
+    if (!game || screen !== "game" || viewFailed || !reviewingBlocked(game)) return;
+    const controller = new AbortController();
+    const submit = (blocked: boolean | null) => {
+      if (!controller.signal.aborted && latestGame.current === game && !failedView.current)
+        dispatchBase({ type: "blockedReview", seed: game.seed, turn: game.turn, blocked, at: Date.now() });
+    };
+    runPlanner(game, "blocked", controller.signal).then(submit).catch(() => submit(null));
+    return () => controller.abort();
+  }, [game, screen, viewFailed]);
+  useEffect(() => {
     if (
       screen !== "game" ||
       confirmation ||
@@ -237,6 +248,7 @@ export default function App() {
       viewFailed ||
       !game ||
       game.phase !== "playing" ||
+      reviewingBlocked(game) ||
       !game.players[game.current].bot
     )
       return;

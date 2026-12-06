@@ -123,6 +123,8 @@ function validateSave(value: unknown): value is GameState {
   )
     return false;
   if (s.rules !== undefined && s.rules !== "classic-2025") return false;
+  if (s.phase === "playing" && s.passes === s.players.length && (s.pool.length > 0 || JSON.stringify(s.table) !== JSON.stringify(s.turnStart.table) || JSON.stringify(s.players[s.current].rack) !== JSON.stringify(s.turnStart.rack))) return false;
+  if (s.blockedVerified !== undefined && (s.blockedVerified !== true || s.phase !== "over" || s.pool.length > 0 || s.passes < s.players.length)) return false;
   if (s.turnSeconds !== undefined && ![0, 60, 120].includes(s.turnSeconds))
     return false;
   if (s.turnSeconds && (!Number.isFinite(s.deadline) || s.deadline! < 0))
@@ -130,7 +132,7 @@ function validateSave(value: unknown): value is GameState {
   if (s.match) {
     const m = s.match;
     if (
-      ![100, 200, 500].includes(m.target) ||
+      (m.classicRounds === undefined ? ![100, 200, 500].includes(m.target) : ![1, 2, 3].includes(m.classicRounds) || m.target !== 0 || m.round > m.classicRounds * s.players.length) ||
       !Number.isInteger(m.round) ||
       m.round < 1 ||
       !Array.isArray(m.totals) ||

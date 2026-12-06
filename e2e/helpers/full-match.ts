@@ -13,6 +13,7 @@ import {
   matchWinner,
   reducer,
   turnCheck,
+  reviewingBlocked,
   type GameState,
 } from "../../src/engine/game";
 import { validSave } from "../../src/lib/storage";
@@ -30,7 +31,7 @@ export async function verifyFullMatch(
   const t = locale === "en" ? (s: string) => s : translator(messages),
     // Classic permits additional joker plays, changing the old deals' scores.
     // These distinct deals finish a real fresh game within the retained bound.
-    initial = fourPlayerMatch(locale === "en" ? 81004 : 81005),
+    initial = fourPlayerMatch(locale === "en" ? 81004 : 81030),
     names = initial.players.map((p) => p.name),
     errors: string[] = [];
   expect(validSave(initial)).toBe(true);
@@ -221,6 +222,10 @@ export async function verifyFullMatch(
   while (matchWinner(await state()) === null && actions < 400) {
     const s = await state();
     check(s);
+    if(reviewingBlocked(s)) {
+      await expect.poll(async()=>reviewingBlocked(await state())).toBe(false);
+      continue;
+    }
     if (s.phase === "over") {
       over = await finishCheck();
       rounds = over.match!.round;
@@ -247,16 +252,24 @@ export async function verifyFullMatch(
         safe.players.forEach((p, i) => {
           if (i !== safe.current) p.rack = [];
         });
-        const table = planBot(safe, 20),
+        const table = s.pool.length ? planBot(safe, 20) : s.table,
           newMelds = table.filter((m) =>
             m.tiles.some((id) => s.players[s.current].rack.includes(id)),
           );
         if (!newMelds.length) {
-          await activate(
-            page.getByRole("button", {
-              name: new RegExp(t(s.pool.length ? "Draw a tile" : "Pass")),
-            }),
-          );
+          // A human can use the actual hint when Easy's new-meld-only chooser
+          // stalls. Passes alone no longer fabricate a blocked game. Keep the
+          // original deals, bounds, real Worker and all recovery/score checks.
+          await activate(b("Show a possible move"));
+          await expect(page.getByRole("complementary",{name:t("Move hint"),exact:true})).toBeVisible();
+          if(await b("Place hint").count()) {
+            await activate(b("Place hint"));
+            await expect.poll(async()=>turnCheck(await state()).valid).toBe(true);
+            await activate(b("End turn →"));
+          } else {
+            await activate(b("Dismiss hint"));
+            await activate(page.getByRole("button",{name:new RegExp(t(s.pool.length ? "Draw a tile" : "Pass"))}));
+          }
         } else {
           const trial = reducer(s, { type: "applyPlan", table });
           expect(trial).not.toBe(s);

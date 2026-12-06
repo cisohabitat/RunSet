@@ -11,10 +11,12 @@ export interface GameOptions {
   coach?: boolean;
   target?: 0 | 100 | 200 | 500;
   turnSeconds?: 0 | 60 | 120;
+  classicRounds?: 1 | 2 | 3;
   now?: number;
 }
 export interface Match {
   target: number;
+  classicRounds?: 1 | 2 | 3;
   round: number;
   totals: number[];
   rounds: { scores: number[]; winner: number }[];
@@ -22,6 +24,7 @@ export interface Match {
 export interface GameState {
   /** Missing on historical completed games, whose recorded scores stay intact. */
   rules?: "classic-2025";
+  blockedVerified?: true;
   coach?: boolean;
   version: 1;
   seed: number;
@@ -42,6 +45,7 @@ export interface GameState {
   history?: { table: Meld[]; rack: number[] }[];
 }
 export type Action = (
+  | { type: "blockedReview"; seed: number; turn: number; blocked: boolean | null }
   | { type: "move"; ids: number[]; target: string }
   | {
       type:
@@ -103,10 +107,11 @@ export function newGame(
     turn: 1,
     notice: "",
     ...(options.coach ? { coach: true } : {}),
-    ...(options.target
+    ...(options.target || options.classicRounds
       ? {
           match: {
-            target: options.target,
+            target: options.classicRounds ? 0 : options.target!,
+            ...(options.classicRounds ? { classicRounds: options.classicRounds } : {}),
             round: 1,
             totals: players.map(() => 0),
             rounds: [],
@@ -151,7 +156,7 @@ export function turnCheck(s: GameState): {
   )
     reason = "Your opening meld must total at least 30 using only your rack.";
   if (unresolvedJokers(s, played).length)
-    reason = "Reuse every table joker in a valid group or run this turn.";
+    reason = s.table.every(m => inspectMeld(m.tiles).valid) ? "Reuse a retrieved joker in a new group or run this turn." : "Reuse every table joker in a valid group or run this turn.";
   return { valid: !reason, points, played, reason };
 }
 /** Classic permits rack/table replacements and splitting. Final sets must be valid. */
@@ -159,8 +164,25 @@ export function unresolvedJokers(s: GameState, _played?: number[]): number[] {
   return s.turnStart.table.flatMap(m => m.tiles).filter(id => {
     if (!tiles[id].joker) return false;
     const after = s.table.find(m => m.tiles.includes(id));
-    return !after || !inspectMeld(after.tiles).valid;
+    if (!after || !inspectMeld(after.tiles).valid) return true;
+    const source = s.turnStart.table.find(m => m.tiles.includes(id))!;
+    // Keeping the original companions is an extension, not a retrieval. A
+    // retrieved joker cannot merely be appended to another intact old meld.
+    if (source.tiles.every(tile => after.tiles.includes(tile))) return false;
+    return s.turnStart.table.some(m => m !== source && m.tiles.every(tile => after.tiles.includes(tile)));
   });
+}
+export const reviewingBlocked = (s: GameState) => s.phase === "playing" && !s.pool.length && s.passes >= s.players.length;
+function finishGame(s: GameState): GameState {
+  s.rules = "classic-2025";
+  s.phase = "over";
+  if (s.match && s.match.rounds.length < s.match.round) {
+    const round = results(s);
+    const scores = round.map(p => p.score);
+    s.match.totals = s.match.totals.map((n, i) => n + scores[i]);
+    s.match.rounds.push({ scores, winner: round.findIndex(p => p.winner) });
+  }
+  return s;
 }
 function advance(
   s: GameState,
@@ -172,17 +194,7 @@ function advance(
   s.log = [...s.log.slice(-29), message];
   s.notice = message;
   s.passes = passed ? s.passes + 1 : 0;
-  if (!s.players[s.current].rack.length || s.passes >= s.players.length) {
-    s.rules = "classic-2025";
-    s.phase = "over";
-    if (s.match && s.match.rounds.length < s.match.round) {
-      const round = results(s);
-      const scores = round.map((p) => p.score);
-      s.match.totals = s.match.totals.map((n, i) => n + scores[i]);
-      s.match.rounds.push({ scores, winner: round.findIndex((p) => p.winner) });
-    }
-    return s;
-  }
+  if (!s.players[s.current].rack.length) return finishGame(s);
   s.current = (s.current + 1) % s.players.length;
   s.turn++;
   if (s.turnSeconds) s.deadline = at + s.turnSeconds * 1000;
@@ -214,9 +226,31 @@ export function reducer(state: GameState, action: Action): GameState {
   if (action.type === "nextRound") return nextRound(state, action.at ?? 0);
   if (action.type === "dismissCoach") return { ...state, coach: false };
   if (state.phase === "over") return state;
+  if (action.type === "blockedReview") {
+    if (!reviewingBlocked(state) || action.seed !== state.seed || action.turn !== state.turn) return state;
+    const s = copy(state);
+    if (action.blocked === true) { s.blockedVerified = true; return finishGame(s); }
+    s.passes = 0;
+    s.notice = action.blocked === false ? "Legal play remains. The game continues." : "The blocked-game check could not finish. Play continues; no winner was declared.";
+    if (s.turnSeconds) s.deadline = (action.at ?? 0) + s.turnSeconds * 1000;
+    return s;
+  }
+  if (reviewingBlocked(state)) return state;
   const now = action.type === "tick" ? action.now : action.at;
   if (state.turnSeconds && state.deadline !== undefined && now !== undefined && now >= state.deadline) {
-    const next = expiryPenalty(state) ? penaltyTurn(state, now) : drawTurn(state, now);
+    let next: GameState;
+    const check = turnCheck(state);
+    if (expiryPenalty(state)) next = penaltyTurn(state, now);
+    else if (check.valid && check.played.length) {
+      next = copy(state);
+      next.players[next.current].melded = true;
+      next.lastPlaced = check.played;
+      // A legally emptied rack wins before an overtime draw can undo it.
+      if (!next.players[next.current].rack.length) return advance(next, `${next.players[next.current].name} played ${check.played.length} tiles.`, false, now);
+      const tile = next.pool.shift();
+      if (tile !== undefined) next.players[next.current].rack.push(tile);
+      next = advance(next, "Valid plays kept. The time limit ended this turn.", false, now);
+    } else next = drawTurn(state, now);
     next.notice = `Time’s up. ${next.notice}`;
     return next;
   }
@@ -365,29 +399,45 @@ export function results(s: GameState) {
 
 export function matchWinner(s: GameState): number | null {
   if (!s.match) return null;
+  if (s.match.classicRounds) {
+    if (s.match.rounds.length < s.match.classicRounds * s.players.length) return null;
+    const wins = s.players.map((_, i) => s.match!.rounds.filter(r => r.winner === i).length);
+    const leaders = wins.map((n,i) => ({ i, n, points:s.match!.totals[i] })).sort((a,b) => b.n-a.n || b.points-a.points);
+    // Equal wins and points are a shared series victory (see matchLeaders).
+    return leaders[0].i;
+  }
   const top = Math.max(...s.match.totals),
     leaders = s.match.totals
       .map((n, i) => (n === top ? i : -1))
       .filter((i) => i >= 0);
   return top >= s.match.target && leaders.length === 1 ? leaders[0] : null;
 }
+export function matchLeaders(s: GameState): number[] {
+  const winner = matchWinner(s);
+  if (winner === null) return [];
+  if (!s.match?.classicRounds) return [winner];
+  const wins = (i:number) => s.match!.rounds.filter(r => r.winner === i).length;
+  return s.players.flatMap((_,i) => wins(i) === wins(winner) && s.match!.totals[i] === s.match!.totals[winner] ? [i] : []);
+}
 function nextRound(s: GameState, at: number): GameState {
   if (s.phase !== "over" || !s.match || matchWinner(s) !== null) return s;
   const round = s.match.round + 1,
+    rng = random(s.seed + round * 7919),
     deck = shuffle(
       tiles.map((t) => t.id),
-      random(s.seed + round * 7919),
+      rng,
     );
   const players = s.players.map((p) => ({
     ...p,
     rack: deck.splice(0, 14),
     melded: false,
   }));
-  const current = (round - 1) % players.length;
+  const current = s.match.classicRounds ? Math.floor(rng() * players.length) : (round - 1) % players.length;
   return {
     ...s,
     rules: "classic-2025",
     players,
+    blockedVerified: undefined,
     current,
     pool: deck,
     table: [],

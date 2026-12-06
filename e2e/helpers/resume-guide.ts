@@ -173,7 +173,7 @@ export async function verifyResumeGuide(
   });
   if (locale === "en") {
     await page.clock.fastForward(120001);
-    await expect(guide).toContainText(t("Time has run out for this turn. Continuing resets unfinished edits, draws one tile and ends this turn."));
+    await expect(guide).toContainText(t("Time has run out for this turn. Continuing keeps valid plays, draws one tile if available and ends this turn. An empty rack wins."));
     await expect(guide).not.toContainText(t("Ready: choose End turn to keep this play."));
   } else {
     await page.clock.fastForward(7 * 86400000);
@@ -184,8 +184,8 @@ export async function verifyResumeGuide(
   if (locale === "en") {
     await expect.poll(async () => JSON.parse((await save())!).turn).toBe(game.turn + 1);
     const expired = JSON.parse((await save())!);
-    expect(expired.table).toEqual(original.table);
-    expect(expired.players[0].rack).toEqual([...original.players[0].rack, original.pool[0]]);
+    expect(expired.table).toEqual(JSON.parse(ready!).table);
+    expect(expired.players[0].rack).toEqual([...JSON.parse(ready!).players[0].rack, original.pool[0]]);
     expect(expired.pool).toEqual(original.pool.slice(1));
     expect(expired.history).toEqual([]);
   } else expect(await save()).toBe(ready);

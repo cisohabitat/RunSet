@@ -2,13 +2,14 @@
 import { planBot } from "../engine/bot";
 import { planHint } from "../engine/coaching";
 import type { GameState } from "../engine/game";
+import { isBlocked } from "../engine/blocked";
 self.onmessage = (
-  event: MessageEvent<{ kind: "bot" | "hint"; game: GameState }>,
+  event: MessageEvent<{ kind: "bot" | "hint" | "blocked"; game: GameState }>,
 ) => {
   try {
     self.postMessage({
       result:
-        event.data.kind === "bot"
+        event.data.kind === "blocked" ? isBlocked(event.data.game) : event.data.kind === "bot"
           ? planBot(event.data.game)
           : planHint(event.data.game),
     });

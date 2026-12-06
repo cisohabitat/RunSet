@@ -48,13 +48,14 @@ export function moveHelp(
     dirty = JSON.stringify(game.table) !== JSON.stringify(game.turnStart.table);
   if (check.valid || (!dirty && !check.played.length)) return null;
   if (
+    check.reason === "Reuse a retrieved joker in a new group or run this turn." ||
     check.reason ===
     "Reuse every table joker in a valid group or run this turn."
   )
     return {
       kind: "draft",
       reason: check.reason,
-      next: "Complete the joker’s group or run, or use Reset to restore this turn.",
+      next: check.reason.startsWith("Reuse a retrieved") ? "Use the retrieved joker to form a new set, rather than extending an intact existing set. Or choose Reset." : "Complete the joker’s group or run, or use Reset to restore this turn.",
       ids: unresolvedJokers(game, check.played),
     };
   const invalid = game.table.find((m) => !inspectMeld(m.tiles).valid);

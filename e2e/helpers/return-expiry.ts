@@ -72,7 +72,7 @@ export async function verifyReturnExpiry(page: Page, context: BrowserContext, in
   await expect(guide).toContainText(t("Ready: choose End turn to keep this play."));
   await page.clock.setFixedTime(now + week);
   await page.clock.runFor(1001);
-  await expect(guide).toContainText(t("Time has run out for this turn. Continuing resets unfinished edits and passes without drawing a tile."));
+  await expect(guide).toContainText(t("Time has run out for this turn. Continuing keeps valid plays, draws one tile if available and ends this turn. An empty rack wins."));
   await expect(guide).not.toContainText(t("Ready: choose End turn to keep this play."));
   await expect(guide).not.toContainText(t("After continuing, Undo takes back one move. Reset restores this turn without a penalty."));
   expect(await saved()).toBe(ready);
@@ -90,20 +90,18 @@ export async function verifyReturnExpiry(page: Page, context: BrowserContext, in
   await guide.scrollIntoViewIfNeeded();
   await page.screenshot({path:`/tmp/runset-return-expiry-${info.project.name||"chromium"}-${locale}.png`});
   await activate(b("Continue game →"));
-  if (locale === "zh-CN") {
-    await expect.poll(async () => (await state()).phase).toBe("over");
-    await expect(page.locator(".game-over")).toBeVisible();
-  } else await expect.poll(async () => (await state()).turn).toBe(original.turn + 1);
+  await expect.poll(async () => (await state()).turn).toBe(original.turn + 1);
   const expired = await state();
-  expect(expired.current).toBe(locale === "zh-CN" ? 0 : 1);
-  expect(expired.turn).toBe(original.turn + (locale === "zh-CN" ? 0 : 1));
-  expect(expired.passes).toBe(original.passes + 1);
+  expect(expired.current).toBe(1);
+  expect(expired.turn).toBe(original.turn + 1);
+  expect(expired.passes).toBe(0);
   expect(expired.log.length).toBe(original.log.length + 1);
-  expect(expired.table).toEqual(original.turnStart.table);
-  expect(expired.players[0].rack).toEqual(original.turnStart.rack);
+  const kept = reducer(reducer(draft,{type:"resetTurn"}),{type:"move",ids:[3],target:"red-run"});
+  expect(expired.table).toEqual(kept.table);
+  expect(expired.players[0].rack).toEqual(kept.players[0].rack);
   expect(expired.pool).toEqual([]);
   expect(expired.history).toEqual([]);
   expect(validSave(expired)).toBe(true);
   expect(errors).toEqual([]);
-  console.log("RETURN_EXPIRY "+JSON.stringify({locale,browser:info.project.name||"chromium",weekAway:true,emptyPoolPass:true,blockedRoundFinished:locale === "zh-CN",resetWithoutUndo:true,readOnlyHome:true,physicalDevice:false}));
+  console.log("RETURN_EXPIRY "+JSON.stringify({locale,browser:info.project.name||"chromium",weekAway:true,emptyPoolValidPlaysKept:true,resetWithoutUndo:true,readOnlyHome:true,physicalDevice:false}));
 }

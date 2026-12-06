@@ -29,6 +29,7 @@ it("explains empty-pool passes and an actual lowest-total tie by seat order", ()
   );
   s.turnStart = { table: [], rack: [0] };
   for (let i = 0; i < 3; i++) s = reducer(s, { type: "draw" });
+  s.phase="over"; // Legacy completed tie explanation, not an inability claim.
   expect(s.phase).toBe("over");
   const summary = roundSummary(s);
   expect(summary.reason).toBe("pool-exhausted");

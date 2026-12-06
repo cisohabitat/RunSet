@@ -47,14 +47,14 @@ export async function verifyMoveHelp(
   );
   const activate = async (control: Locator) => {
     await control.scrollIntoViewIfNeeded();
-    expect(
-      await control.evaluate((el) => {
+    // Native nested scrolling can settle after the reveal call in WebKit.
+    // Poll the original hit condition without scrolling again or forcing input.
+    await expect.poll(() => control.evaluate((el) => {
         const r = el.getBoundingClientRect();
         return el.contains(
           document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
         );
-      }),
-    ).toBe(true);
+      })).toBe(true);
     if (info.project.name === "firefox-desktop") await control.click();
     else await control.tap();
   };

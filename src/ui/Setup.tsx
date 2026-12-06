@@ -22,6 +22,7 @@ export function Setup({
   const { t, locale } = useI18n();
   const [optionsOpen, setOptionsOpen] = useState(!!initial);
   const [coach, setCoach] = useState(initial?.coach ?? true);
+  const [classicRounds, setClassicRounds] = useState<GameOptions["classicRounds"]>(initial?.classicRounds);
   const [target, setTarget] = useState<0 | 100 | 200 | 500>(
       initial?.target ?? 0,
     ),
@@ -50,7 +51,7 @@ export function Setup({
             name.trim() || (locale === "zh-CN" ? "你" : "You"),
             bots,
             difficulty,
-            { target, turnSeconds, coach },
+            { target, classicRounds, turnSeconds, coach },
           );
         }}
       >
@@ -129,6 +130,7 @@ export function Setup({
                       : "Try this when table rearrangements feel familiar. Hard also searches for ways to rebuild the table; a move is not guaranteed every turn.",
                 )}
               </p>
+              <p>{t("When the pool is empty and their usual moves run out, all computers also try additions and rearrangements to keep the game moving.")}</p>
               <details className="difficulty-guide">
                 <summary>{t("Compare the opponents")}</summary>
                 <table>
@@ -175,17 +177,21 @@ export function Setup({
               </label>
               <select
                 id="match-length"
-                value={target}
-                onChange={(e) =>
-                  setTarget(Number(e.target.value) as 0 | 100 | 200 | 500)
-                }
+                value={classicRounds ? -classicRounds : target}
+                onChange={(e) => {
+                  const value = Number(e.target.value);
+                  setClassicRounds(value < 0 ? -value as 1 | 2 | 3 : undefined);
+                  setTarget(value > 0 ? value as 100 | 200 | 500 : 0);
+                }}
               >
-                <option value={0}>{t("One round")}</option>
+                <option value={0}>{t("One game")}</option>
+                {[1,2,3].map(n => <option key={n} value={-n}>{t(n===1 ? "Classic series · 1 round" : `Classic series · ${n} rounds`)}</option>)}
                 <option value={100}>{t("Match · first to 100 points")}</option>
                 <option value={200}>{t("Match · first to 200 points")}</option>
                 <option value={500}>{t("Match · first to 500 points")}</option>
               </select>
               <p className="muted">{t("Score-target matches are an optional RunSet format. Classic scoring applies to each game.")}</p>
+              <p className="muted">{t(`Classic series: ${classicRounds ? classicRounds * (bots + 1) : bots + 1} games. Most game wins takes the series; points break a tie. Equal wins and points share victory.`)}</p>
             </fieldset>
             <fieldset>
               <legend>{t("Turn timer")}</legend>
@@ -228,6 +234,7 @@ export function Setup({
                 setBots(1);
                 setDifficulty("easy");
                 setTarget(0);
+                setClassicRounds(undefined);
                 setTurnSeconds(0);
                 setCoach(true);
               }}
@@ -238,7 +245,7 @@ export function Setup({
         </details>
         <p className="setup-summary" aria-live="polite">
           {bots} {t(bots === 1 ? "opponent" : "opponents")} · {t(difficulty)} ·{" "}
-          {target ? `${target} ${t("points")}` : t("One round")} ·{" "}
+          {classicRounds ? t(classicRounds===1 ? "Classic series · 1 round" : `Classic series · ${classicRounds} rounds`) : target ? `${target} ${t("points")}` : t("One game")} ·{" "}
           {turnSeconds ? `${turnSeconds} ${t("seconds")}` : t("No timer")} ·{" "}
           {t(coach ? "Guidance on" : "Guidance off")}
         </p>

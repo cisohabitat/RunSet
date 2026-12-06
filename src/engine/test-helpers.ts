@@ -28,3 +28,11 @@ export function conserved(s: GameState) {
   expect(ids).toHaveLength(106);
   expect(new Set(ids).size).toBe(106);
 }
+/** Synthetic rule-state: both sub-30 one-tile racks are unopened. */
+export function blockedFixture(): GameState {
+  const table = Array.from({length:8},(_,i)=>({id:`blocked-${i}`,tiles:Array.from({length:13},(_,n)=>i===0&&n===4?104:i===0&&n===11?105:i*13+n)}));
+  const s = fixture([4],table);
+  s.players.forEach(p => p.melded = false);
+  s.players[1-s.current].rack.push(...s.pool.splice(0));
+  return s;
+}

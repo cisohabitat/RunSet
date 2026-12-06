@@ -4,6 +4,7 @@ export interface GameSettings {
   bots: number;
   difficulty: Difficulty;
   target: NonNullable<GameOptions["target"]>;
+  classicRounds?: GameOptions["classicRounds"];
   turnSeconds: NonNullable<GameOptions["turnSeconds"]>;
   coach: boolean;
 }
@@ -14,6 +15,7 @@ export function settingsForGame(game: GameState): GameSettings {
     bots: game.players.length - 1,
     difficulty: game.players.find((player) => player.bot)?.bot ?? "normal",
     target: (game.match?.target ?? 0) as GameSettings["target"],
+    ...(game.match?.classicRounds ? { classicRounds: game.match.classicRounds } : {}),
     turnSeconds: game.turnSeconds ?? 0,
     coach: game.coach === true,
   };

@@ -63,9 +63,11 @@ export async function verifyClassic(page:Page,context:BrowserContext,info:TestIn
   await activate(b("End turn →"));await expect.poll(async()=>(await state()).players[0].rack).toEqual([0]);
 
   const table=Array.from({length:8},(_,i)=>({id:`r${i}`,tiles:Array.from({length:13},(_,n)=>i===0&&n===4?104:i===0&&n===11?105:i*13+n)}));
-  let blocked=position([4],table,true);
+  let blocked=position([4],table,false);
   for(let i=0;i<2;i++)blocked=reducer(blocked,{type:"draw"});
   expect(validSave(blocked)).toBe(true);await load(blocked);
+  await expect.poll(async()=>(await state()).phase).toBe("over");
+  blocked=await state();
   await expect(page.locator(".winner-card .round-score strong")).toHaveText("+7");
   await expect(page.locator(".scoreboard article:not(.winner-card) .round-score strong")).toHaveText("-7");
   await expect(page.locator(".winner-calculation")).toContainText("7 = +7");

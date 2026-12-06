@@ -33,6 +33,7 @@ try {
     inspectMeld,
     planHint,
     practiceGame,
+    auditTurn,
   } = await import(pathToFileURL(join(temporary, "engine.mjs")).href);
   const levels = ["easy", "normal", "hard"],
     metrics = Object.fromEntries(
@@ -63,12 +64,12 @@ try {
   for (let seed = 1; seed <= seeds; seed++)
     for (let rotation = 0; rotation < 3; rotation++) {
       let s = newGame("Benchmark", 2, "normal", seed),
-        moves = 0;
+        moves = 0, stalled=false;
       s.players.forEach((p, i) => {
         p.bot = levels[(i + rotation) % 3];
         p.name = p.bot;
       });
-      while (s.phase === "playing" && moves < 1000) {
+      while (s.phase === "playing" && moves < 1000 && !stalled) {
         const p = s.players[s.current],
           before = p.rack.length;
         const safe = structuredClone(s);
@@ -106,7 +107,7 @@ try {
           throw Error("Rejected submitted bot plan");
         if (!used && JSON.stringify(table) !== JSON.stringify(s.table))
           throw Error("Rearranged without playing a rack tile");
-        const next = reducer(s, { type: "botTurn", table });
+        const review = auditTurn(s,table), next = review.game;stalled=review.stalled;
         conserved(next);
         const after = next.players[s.current].rack.length,
           m = metrics[p.bot];
@@ -122,12 +123,12 @@ try {
         s = next;
         moves++;
       }
-      if (s.phase !== "over") throw Error("Game did not finish");
-      const winner = results(s).find((p) => p.winner).bot;
-      metrics[winner].wins++;
-      games.push({ seed, rotation, winner, moves });
+      if (s.phase !== "over" && !stalled) throw Error("Game did not finish");
+      const winner = stalled ? null : results(s).find((p) => p.winner).bot;
+      if(winner)metrics[winner].wins++;
+      games.push({ seed, rotation, winner, moves, unfinishedStrategyStall:stalled });
       console.log(
-        `Deal ${seed}, seat rotation ${rotation}: ${winner} wins in ${moves} moves`,
+        `Deal ${seed}, seat rotation ${rotation}: ${stalled ? "unfinished strategy stall; no winner" : winner + " wins"} in ${moves} moves`,
       );
     }
   const hints = [];
@@ -186,7 +187,7 @@ try {
           level,
           {
             wins: m.wins,
-            winRate: +(m.wins / games.length).toFixed(3),
+            winRate: games.some(g=>g.unfinishedStrategyStall) ? null : +(m.wins / games.length).toFixed(3),
             moves: m.moves,
             tilesPlayed: m.tilesPlayed,
             draws: m.draws,
@@ -203,7 +204,8 @@ try {
     games,
     hints,
     checks: {
-      allGamesFinished: true,
+      allGamesFinished: games.every(g=>!g.unfinishedStrategyStall),
+      unprovedStallsNeverScored: true,
       allSubmittedPlansLegal: true,
       allPlanningInputsUnchanged: true,
       allTablesLegal: true,

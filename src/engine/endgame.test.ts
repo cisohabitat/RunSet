@@ -39,12 +39,15 @@ it("the crowded finish has an independent literal transfer witness", () => {
   conserved(draft);
 });
 
-it("local finishing preserves Easy/Normal and the zero-budget fallback", () => {
+it("empty-pool fallback can finish at every difficulty without changing the zero-budget fallback", () => {
   for (const level of ["easy", "normal", "hard"] as const) {
     const s = crowdedBorrow();
     s.players[0].bot = level;
     expect(planBot(s, 0)).toEqual(s.table);
-    if (level !== "hard") expect(planBot(s, 380)).toEqual(s.table);
+    const plan=planBot(s,380);
+    expect(reducer(s,{type:"applyPlan",table:plan}).players[0].rack).toEqual([]);
+    const withDraw=structuredClone(s);withDraw.pool.push(withDraw.players[1].rack.pop()!);
+    if(level!=="hard")expect(planBot(withDraw,380)).toEqual(withDraw.table);
   }
 });
 

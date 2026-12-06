@@ -85,6 +85,7 @@ it("still refuses rearrangement-only turns and incomplete joker sets", () => {
 it("uses rack-value differences for a blocked game and preserves historical completed scores", () => {
   let s=fixture([4]);s.players[1-s.current].rack.push(...s.pool.splice(0));
   for(let i=0;i<2;i++)s=reducer(s,{type:"draw"});
+  s.phase="over"; // Scoring-only completed-state fixture, not a no-move proof.
   const actual=results(s),low=5,other=actual.find(p=>!p.winner)!;
   expect(actual.find(p=>p.winner)!.score).toBe(other.total-low);
   expect(other.score).toBe(low-other.total);
@@ -99,6 +100,7 @@ it("does not rewrite historical match totals when continuing under Classic rules
   const table=Array.from({length:8},(_,i)=>({id:`r${i}`,tiles:Array.from({length:13},(_,n)=>i===0&&n===4?104:i===0&&n===11?105:i*13+n)}));
   let s=fixture([4],table,true);
   for(let i=0;i<2;i++)s=reducer(s,{type:"draw"});
+  s.phase="over"; // Historical completed-match compatibility fixture.
   delete s.rules;
   const scores=results(s);s.match={target:500,round:1,totals:scores.map(p=>p.score),rounds:[{scores:scores.map(p=>p.score),winner:scores.findIndex(p=>p.winner)}]};
   expect(validSave(s)).toBe(true);
@@ -126,7 +128,7 @@ it("draws only one on expiry of an untouched or valid draft", () => {
     const start=fixture([9,35,61,0]);start.turnSeconds=60;start.deadline=60000;
     const s=played?reducer(start,{type:"move",ids:[9,35,61],target:"new",at:1000}):start;
     expect(expiryPenalty(s)).toBe(false);
-    const next=reducer(s,{type:"tick",now:60000});expect(next.players[start.current].rack).toHaveLength(5);conserved(next);
+    const next=reducer(s,{type:"tick",now:60000});expect(next.players[start.current].rack).toHaveLength(played?2:5);conserved(next);
   }
 });
 

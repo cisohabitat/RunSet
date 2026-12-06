@@ -24,6 +24,7 @@ export function OpponentGuide({ game }: { game: GameState }) {
             </li>
           ))}
       </ul>
+      <p>{t("When the pool is empty and their usual moves run out, all computers also try additions and rearrangements to keep the game moving.")}</p>
       {game.players.some(p => p.bot === "easy") && (
         <p>{t("Easy may draw repeatedly while waiting for a new group or run. After opening, Normal can also add single tiles to the table.")}</p>
       )}

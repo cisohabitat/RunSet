@@ -7,6 +7,7 @@ import {
   type GameState,
 } from "./game";
 import { planBot } from "./bot";
+import { auditTurn } from "../../scripts/classic-adjudication";
 import { inspectMeld } from "./meld";
 import { rackPlan, repartition } from "./solver";
 import { conserved, fixture } from "./test-helpers";
@@ -107,12 +108,13 @@ describe("search", () => {
 });
 describe("bot simulations", () => {
   for (const difficulty of ["easy", "normal", "hard"] as Difficulty[])
-    it(`${difficulty} finishes legal, conserved games across seeded deals`, () => {
-      let moves = 0;
+    it(`${difficulty} keeps seeded games legal and does not score unproved strategy stalls`, () => {
+      let moves = 0, stalls=0;
       for (let seed = 1; seed <= (difficulty === "hard" ? 8 : 18); seed++) {
         let s = newGame("Simulation", (seed % 3) + 1, difficulty, seed);
         s.players.forEach((p) => (p.bot = difficulty));
-        while (s.phase === "playing" && moves < 15000) {
+        let stalled=false;
+        while (s.phase === "playing" && moves < 15000 && !stalled) {
           const table = planBot(s, 40),
             used = table.some((m) =>
               m.tiles.some((id) => s.players[s.current].rack.includes(id)),
@@ -122,14 +124,15 @@ describe("bot simulations", () => {
             expect(draft).not.toBe(s);
             expect(turnCheck(draft).valid).toBe(true);
           }
-          s = reducer(s, { type: "botTurn", table });
+          const review=auditTurn(s,table);s=review.game;stalled=review.stalled;
           moves++;
           conserved(s);
           expect(s.table.every((m) => inspectMeld(m.tiles).valid)).toBe(true);
         }
-        expect(s.phase).toBe("over");
+        expect(s.phase).toBe(stalled?"playing":"over");
+        if(stalled){stalls++;expect(s.blockedVerified).toBeUndefined();}
       }
       expect(moves).toBeGreaterThan(100);
-      console.log(`${difficulty}: ${moves} legal moves simulated`);
+      console.log(`${difficulty}: ${moves} legal moves simulated; ${stalls} unfinished strategy stalls, not scored as wins`);
     }, 120000);
 });

@@ -31,8 +31,8 @@ it("a timestamped action after the deadline expires once instead of submitting a
   start.deadline = 1000;
   const placed = reducer(start, { type: "move", ids: [9, 35, 61], target: "new", at: 900 });
   const next = reducer(placed, { type: "endTurn", at: 1001 });
-  expect(next.table).toEqual([]);
-  expect(next.players[start.current].rack).toHaveLength(5);
+  expect(next.table).toEqual(placed.table);
+  expect(next.players[start.current].rack).toEqual([0,start.pool[0]]);
   expect(next.notice).toMatch(/Time’s up/);
   expect(next.deadline).toBe(61001);
   conserved(next);

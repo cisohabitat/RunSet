@@ -12,7 +12,7 @@ import {
   useState,
   type ButtonHTMLAttributes,
 } from "react";
-import { type GameState, type Action, turnCheck } from "../engine/game";
+import { type GameState, type Action, turnCheck, reviewingBlocked } from "../engine/game";
 import { inspectMeld } from "../engine/meld";
 import { explainMeld, narrateMove, type Hint } from "../engine/coaching";
 import { runPlanner } from "../lib/planner";
@@ -267,7 +267,7 @@ export function Game({
     : "";
   const p = s.players[s.current],
     human = s.players.find((x) => !x.bot)!,
-    myTurn = !p.bot,
+    myTurn = !p.bot && !reviewingBlocked(s),
     check = useMemo(() => turnCheck(s), [s]),
     dirty = useMemo(
       () => JSON.stringify(s.table) !== JSON.stringify(s.turnStart.table),
@@ -333,7 +333,7 @@ export function Game({
     [s, selectionKey, coaching],
   );
   const guidance = turnGuidance(s, activeSelected, destinations);
-  const turnLabel = turnStage === "waiting"
+  const turnLabel = reviewingBlocked(s) ? "Checking for legal plays…" : turnStage === "waiting"
     ? "Opponent turn"
     : turnStage === "unfinished"
       ? "Unfinished turn"
@@ -429,6 +429,7 @@ export function Game({
   const Workspace = embedded ? "section" : "main";
   return (
     <Workspace
+      aria-busy={reviewingBlocked(s) || undefined}
       id={embedded ? undefined : "main-content"}
       tabIndex={embedded ? undefined : -1}
       aria-label={embedded ? t("Practice table") : undefined}
@@ -484,7 +485,7 @@ export function Game({
               <span className="eyebrow turn-owner">
                 {myTurn ? t("Your turn") : t(`${p.name}’s turn`)}
               </span>
-              <h1>{t(myTurn ? "Your move." : `${p.name} is playing.`)}</h1>
+              <h1>{t(reviewingBlocked(s) ? "Checking for legal plays…" : myTurn ? "Your move." : `${p.name} is playing.`)}</h1>
             </div>
             <div className="game-heading-actions">
               {saveLabel && tableView === "normal" && (
@@ -503,7 +504,7 @@ export function Game({
           {s.match && (
             <div className="match-bar" aria-label={t("Match scores")}>
               <span>
-                {t("First to")} {s.match.target}
+                {s.match.classicRounds ? t("Classic series") : <>{t("First to")} {s.match.target}</>}
               </span>
               {s.players.map((player, i) => (
                 <span key={i}>
@@ -520,7 +521,7 @@ export function Game({
             >
               {t("Time left:")}{" "}
               {Math.max(0, Math.ceil(((s.deadline ?? clock) - clock) / 1000))}
-              {t("s · on expiry: reset unfinished edits and ")}
+              {t(check.valid && check.played.length ? "s · on expiry: keep valid plays and " : "s · on expiry: reset unfinished edits and ")}
               {t(expiryAction)}
             </p>
           ) : null}
@@ -703,7 +704,7 @@ export function Game({
               role="timer"
               aria-label={t("Time left this turn")}
               aria-description={t(
-                s.pool.length
+                check.valid && check.played.length ? "On expiry: valid plays stay; draw one if available. An empty rack wins." : s.pool.length
                   ? dirty && !check.valid
                     ? "On expiry: invalid edits reset, then draw up to three penalty tiles."
                     : "On expiry: unfinished edits reset, then draw one."
@@ -737,7 +738,7 @@ export function Game({
             )}
           </span>
           <span>
-            {t("Round ")}
+            {t(s.match?.classicRounds ? "Game " : "Round ")}
             {s.match?.round ?? 1}{" "}
             {/* s.turn counts every seat's turn; show each player's own turn number. */}
             {t(`· Turn ${Math.floor((s.turn - 1) / s.players.length) + 1}`)}
@@ -1296,8 +1297,8 @@ export function Game({
                       <details className="compact-match-scores">
                         <summary>{t("Match scores")}</summary>
                         <p>
-                          {t("Round ")}
-                          {s.match.round} · {t("First to")} {s.match.target}
+                          {t(s.match.classicRounds ? "Game " : "Round ")}
+                          {s.match.round} · {s.match.classicRounds ? t("Classic series") : <>{t("First to")} {s.match.target}</>}
                         </p>
                         {s.players.map((player, i) => (
                           <p key={i}>

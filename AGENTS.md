@@ -1,6 +1,40 @@
 # Contributor and agent guidance
 
-Current work: standard Classic rules, documented in docs/CLASSIC_RULES.md. The
+Current work: the Classic follow-up in docs/CLASSIC_FOLLOWUP.md. Passes alone
+request a cancellable Worker review; only complete inability proofs end a game.
+Unknown/failed/timed-out searches continue without a winner. Preserve 10-second
+startup/2.5-second work watchdogs, all original bot budgets and ordinary planner
+redaction. Only the adjudicator receives all racks and returns a boolean; never
+return hidden plans. Preserve state-identity/seed/turn guards and pending saves.
+Retrieved jokers may not simply extend another intact turn-start set, regardless
+of IDs; original-joker extensions and genuine public-tile/new-set reuse remain.
+At expiry keep valid rack plays, mark opening, draw one if available and advance
+once. A legally empty rack wins; invalid drafts reset and draw up to three.
+Classic series use classicRounds=1/2/3, target=0, games=rounds*players, ranking by
+game wins then points, with disclosed shared final ties. Preserve legacy target
+matches, historical completed scores and pass descriptions. blockedVerified=true
+requires an actually proved completed empty-pool position. Tests/audits must
+record unproved strategy stalls as unfinished and unscored; never count them as
+blocked wins or add omniscient assistance to measured bot work. Preserve all
+simulation seeds, 1000/5000 turns, backup checks and native full-match journeys.
+Empty-pool fallback is the demonstrated-defect exception to Easy/Normal's usual
+styles: when their chooser finds no rack play, try the existing extension and
+Hard repair paths inside the same original deadline. Preserve ordinary play
+while a draw remains and zero-budget fallback; disclose the exception in Setup,
+rules and Opponent guide. Native complete matches may use the actual human Hint
+controls at an empty pool, retaining every target/action/score/recovery bound.
+Current native complete-match deals are distinct 81004/81030; 81005's new legal
+empty-rack scores exceeded its fixture's game limit. Keep the 200-point target,
+four-game/400-turn/180-second bounds and independent score/recovery assertions.
+Current expected gate: 252 units / 937 browser / 112 live (28/profile), with all
+twelve CI jobs and the original geometry, bundle and time limits retained.
+New bilingual native follow-up cases run in main, all compatibility profiles
+and live acceptance, including first-use offline. The preceding release at
+4f93162 passed CI 47629982583 (phone rerun) and live 47633250439; those do not
+verify this follow-up. The following older policy notes are superseded where
+they conflict with the follow-up above.
+
+Previous work: standard Classic rules, documented in docs/CLASSIC_RULES.md. The
 user explicitly requested standard rules; this supersedes historical instructions
 requiring exact rack-only joker replacements, permanent displayed joker colours,
 full-rack blocked scoring, no-timer new-game defaults or universal one-tile expiry.
@@ -12,7 +46,7 @@ or pass. Optional score targets and relaxed timing are labelled extensions.
 `rules: "classic-2025"` marks new/continued completed games. Missing tags on old
 completed saves retain their original scores; nextRound and advance adopt the
 new rules without rewriting prior match rounds/totals. Validate unknown tags.
-Current expected gate is 237 units / 929 browser / 104 hosted cases (26/profile),
+The preceding Classic gate was 237 units / 929 browser / 104 hosted cases (26/profile),
 retaining all previous cases and budgets. New native bilingual Classic journeys
 must run in main, all compatibility profiles and hosted acceptance.
 Keep the full Classic penalty clock wording. In comfortable Full screen phones,

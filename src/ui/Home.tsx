@@ -145,7 +145,7 @@ export function SaveSummary({
       <p>
         {t(
           game.match &&
-            `Match to ${game.match.target} · round ${game.match.round} · `,
+            (game.match.classicRounds ? `Classic series · game ${game.match.round} · ` : `Match to ${game.match.target} · round ${game.match.round} · `),
         )}
         {t(
           `${game.players.length - 1} opponent${game.players.length === 2 ? "" : "s"} ·`,

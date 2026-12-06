@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { newGame, reducer, turnCheck, results, type GameState } from "./game";
 import { inspectMeld } from "./meld";
-import { fixture, conserved } from "./test-helpers";
+import { fixture, conserved, blockedFixture } from "./test-helpers";
+import { isBlocked } from "./blocked";
 const move = (s: GameState, ids: number[], target = "new") =>
   reducer(s, { type: "move", ids, target });
 describe("turn rules", () => {
@@ -93,12 +94,13 @@ describe("turn rules", () => {
     expect(results(ended).find((p) => p.winner)?.bot).toBeNull();
     expect(results(ended).reduce((n, p) => n + p.score, 0)).toBe(0);
   });
-  it("passes when empty and ends after everyone passes", () => {
-    let s = fixture([1]);
-    s.players[1 - s.current].rack.push(...s.pool.splice(0));
+  it("passes when empty and ends after everyone passes and inability is proved", () => {
+    let s = blockedFixture();
     s = reducer(s, { type: "draw" });
+    expect(s.phase).toBe("playing");
     expect(s.passes).toBe(1);
     s = reducer(s, { type: "draw" });
+    s = reducer(s, {type:"blockedReview",seed:s.seed,turn:s.turn,blocked:isBlocked(s)});
     expect(s.phase).toBe("over");
     conserved(s);
   });

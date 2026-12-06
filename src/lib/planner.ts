@@ -3,6 +3,11 @@ import type { Meld } from "../engine/meld";
 import type { Hint } from "../engine/coaching";
 export function runPlanner(
   game: GameState,
+  kind: "blocked",
+  signal: AbortSignal,
+): Promise<boolean>;
+export function runPlanner(
+  game: GameState,
   kind: "bot",
   signal: AbortSignal,
 ): Promise<Meld[]>;
@@ -13,9 +18,9 @@ export function runPlanner(
 ): Promise<Hint>;
 export function runPlanner(
   game: GameState,
-  kind: "bot" | "hint",
+  kind: "bot" | "hint" | "blocked",
   signal: AbortSignal,
-): Promise<Meld[] | Hint> {
+): Promise<Meld[] | Hint | boolean> {
   return new Promise((resolve, reject) => {
     const fallback = game.pool.length ? "draw a tile" : "pass";
     if (signal.aborted) {
@@ -49,7 +54,7 @@ export function runPlanner(
     safe.history = [];
     safe.log = [];
     safe.players.forEach((p, i) => {
-      if (i !== safe.current) p.rack = [];
+      if (kind !== "blocked" && i !== safe.current) p.rack = [];
     });
     worker.onmessage = (e) => {
       if (e.data?.ready === true && !ready) {

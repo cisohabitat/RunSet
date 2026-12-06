@@ -1,5 +1,10 @@
 # Classic rules correction
 
+Current policy is refined by [CLASSIC_FOLLOWUP](CLASSIC_FOLLOWUP.md): passes alone
+cannot end a game, retrieved jokers must help form a new set, valid plays stay
+at expiry, and Classic series are available. Earlier counts and implementation
+notes below describe the preceding release, not the current gate.
+
 Requested after the rule review of `84f0268ee1c5e10ac55aac56f65e89e1f4b2a43c`.
 The reference is the publisher's [2025 English Classic rulebook](https://rummikub.com/wp-content/uploads/2025/06/4600-0236-0013-EN-_rummikub-Classic.pdf).
 This user request supersedes the earlier RunSet house rules documented in

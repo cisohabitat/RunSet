@@ -15,7 +15,7 @@ export function roundSummary(game: GameState) {
       reason === "rack-empty"
         ? "The round ended because a rack is empty."
         : reason === "pool-exhausted"
-          ? "The pool is empty and everyone passed in succession. The round has ended."
+          ? game.blockedVerified ? "The pool is empty and no player can play. The game has ended." : "The pool is empty and everyone passed in succession. The round has ended."
           : "This saved round is complete. Its exact ending was not recorded.",
     winnerExplanation:
       reason === "rack-empty"

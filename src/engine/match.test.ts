@@ -37,7 +37,7 @@ it("finishes a match at the target and refuses another round", () => {
   expect(matchWinner(s)).toBe(winner);
   expect(reducer(s, { type: "nextRound" })).toEqual(s);
 });
-it("draws and restores edits at timeout, then advances its deadline", () => {
+it("keeps valid plays and draws at timeout, then advances its deadline", () => {
   let s = fixture([9, 35, 61, 0]);
   s.turnSeconds = 60;
   s.deadline = 60000;
@@ -45,8 +45,8 @@ it("draws and restores edits at timeout, then advances its deadline", () => {
   s = reducer(s, { type: "move", ids: [9, 35, 61], target: "new" });
   expect(reducer(s, { type: "tick", now: 59999 })).toEqual(s);
   const next = reducer(s, { type: "tick", now: 60000 });
-  expect(next.players[initial.current].rack).toHaveLength(5);
-  expect(next.table).toEqual(initial.table);
+  expect(next.players[initial.current].rack).toEqual([0,initial.pool[0]]);
+  expect(next.table).toEqual(s.table);
   expect(next.current).not.toBe(initial.current);
   expect(next.deadline).toBe(120000);
   expect(next.history).toEqual([]);

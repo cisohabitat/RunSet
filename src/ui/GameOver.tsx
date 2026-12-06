@@ -4,7 +4,7 @@ import { useRecentTurns } from "./useRecentTurns";
 const RoundHistory = lazy(() => import("./RoundHistory"));
 const RecentTurns = lazy(() => import("./RecentTurns"));
 import { useI18n } from "../i18n/I18n";
-import { type GameState, results, matchWinner } from "../engine/game";
+import { type GameState, results, matchWinner, matchLeaders } from "../engine/game";
 import { roundSummary, learningTakeaway } from "../lib/roundSummary";
 import { tiles } from "../engine/tiles";
 import { MoveReview } from "./MoveReview";
@@ -56,7 +56,7 @@ export function GameOver({
         ✳
       </span>
       <div className="eyebrow">
-        {t(game.match ? `ROUND ${game.match.round} COMPLETE` : "THAT’S A WRAP")}
+        {t(game.match ? game.match.classicRounds ? `GAME ${game.match.round} COMPLETE` : `ROUND ${game.match.round} COMPLETE` : "THAT’S A WRAP")}
       </div>
       <h1>
         {t(!winner.bot ? "Beautifully played." : `${winner.name} takes it.`)}
@@ -140,21 +140,24 @@ export function GameOver({
           <h2>
             {t(
               champion === null
-                ? `First to ${game.match.target}`
+                ? game.match.classicRounds ? "Classic series" : `First to ${game.match.target}`
+                : matchLeaders(game).length > 1 ? "Shared Classic series victory"
                 : `${game.players[champion].name} wins the match!`,
             )}
           </h2>
+          {game.match.classicRounds && <p>{t(`Classic series: ${game.match.classicRounds * game.players.length} games. Most game wins takes the series; points break a tie. Equal wins and points share victory.`)}</p>}
           {game.players.map((p, i) => (
             <p key={i}>
               {p.name}: <strong>{game.match!.totals[i]}</strong>
               {t(" total points")}
+              {game.match!.classicRounds && <> · {t(`Games won: ${game.match!.rounds.filter(r => r.winner === i).length}`)}</>}
             </p>
           ))}
           <details>
-            <summary>{t("Round scores")}</summary>
+            <summary>{t(game.match.classicRounds ? "Game scores" : "Round scores")}</summary>
             {game.match.rounds.map((round, i) => (
               <p key={i}>
-                {t(`Round ${i + 1}: `)}
+                {t(game.match!.classicRounds ? `Game ${i + 1}: ` : `Round ${i + 1}: `)}
                 {round.scores
                   .map(
                     (score, j) =>
@@ -237,7 +240,7 @@ export function GameOver({
       <div className="hero-actions">
         {game.match && champion === null && (
           <button className="primary" onClick={onNextRound}>
-            {t(`Deal round ${game.match.round + 1} →`)}
+            {t(game.match.classicRounds ? `Deal game ${game.match.round + 1} →` : `Deal round ${game.match.round + 1} →`)}
           </button>
         )}
         <button

@@ -11,6 +11,12 @@ Gameplay follows the publisher’s 2025 Classic rules. The
 [standard-rules update](docs/CLASSIC_RULES.md) covers joker rearrangements,
 30-point openings, blocked-game difference scoring and timed penalties. New
 games use one-minute turns; optional relaxed timing remains available.
+The [Classic review follow-up](docs/CLASSIC_FOLLOWUP.md) adds a fixed-length
+Classic series ranked by games won, verifies blocked endings instead of scoring
+passes alone, requires retrieved jokers to help form new sets, and keeps valid
+plays at timeout. Existing scores and optional score-target matches are preserved.
+When the pool runs out and their usual chooser finds nothing, every computer
+level also tries table additions and rearrangements within its existing budget.
 Full-screen timed play retains the meld-area space with the full penalty warning.
 
 The [cascade review](docs/CASCADE_REVIEW.md) removes superseded styling while

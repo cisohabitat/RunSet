@@ -1,6 +1,6 @@
 import "./ResumeGuide.css";
 import { useEffect, useState } from "react";
-import { expiryPenalty, type GameState } from "../engine/game";
+import { expiryPenalty, turnCheck, reviewingBlocked, type GameState } from "../engine/game";
 import { useI18n } from "../i18n/I18n";
 import { turnGuidance } from "../lib/guidance";
 
@@ -25,8 +25,10 @@ export default function ResumeGuide({ game }: { game: GameState }) {
     !!game.turnSeconds && game.deadline !== undefined && clock >= game.deadline;
   const dirty =
     JSON.stringify(game.table) !== JSON.stringify(game.turnStart.table);
-  const next = expired
-    ? game.pool.length
+  const next = reviewingBlocked(game) ? "Checking for legal plays…" : expired
+    ? turnCheck(game).valid && turnCheck(game).played.length
+      ? "Time has run out for this turn. Continuing keeps valid plays, draws one tile if available and ends this turn. An empty rack wins."
+      : game.pool.length
       ? expiryPenalty(game)
         ? "Time has run out for this turn. Continuing restores invalid edits, draws up to three penalty tiles and ends this turn."
         : "Time has run out for this turn. Continuing resets unfinished edits, draws one tile and ends this turn."

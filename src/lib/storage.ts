@@ -122,6 +122,7 @@ function validateSave(value: unknown): value is GameState {
     s.turnStart.table.length
   )
     return false;
+  if (s.rules !== undefined && s.rules !== "classic-2025") return false;
   if (s.turnSeconds !== undefined && ![0, 60, 120].includes(s.turnSeconds))
     return false;
   if (s.turnSeconds && (!Number.isFinite(s.deadline) || s.deadline! < 0))

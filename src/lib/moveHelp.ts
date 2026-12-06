@@ -49,12 +49,12 @@ export function moveHelp(
   if (check.valid || (!dirty && !check.played.length)) return null;
   if (
     check.reason ===
-    "Replace a joker with its represented rack tile, then reuse it this turn."
+    "Reuse every table joker in a valid group or run this turn."
   )
     return {
       kind: "draft",
       reason: check.reason,
-      next: "Use Reset to restore the joker, then replace it with the matching rack tile.",
+      next: "Complete the joker’s group or run, or use Reset to restore this turn.",
       ids: unresolvedJokers(game, check.played),
     };
   const invalid = game.table.find((m) => !inspectMeld(m.tiles).valid);

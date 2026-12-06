@@ -34,6 +34,8 @@ export function GameOver({
     winner = scores.find((p) => p.winner)!;
   const champion = matchWinner(game);
   const summary = roundSummary(game);
+  const classic = game.rules === "classic-2025";
+  const blocked = classic && winner.total > 0;
   const takeaway = learningTakeaway(game);
   const maxRack = Math.max(1, ...scores.map((p) => p.total));
   const signed = (value: number) => (value > 0 ? `+${value}` : String(value));
@@ -74,7 +76,9 @@ export function GameOver({
         </p>
         <p>
           {t(
-            "Other players lose their remaining tile total. The winner gains those totals; their own remaining tiles are not deducted.",
+            blocked
+              ? "When nobody can play, each other player loses the difference between their rack value and the lowest rack value. The winner gains those differences."
+              : "Other players lose their remaining tile total. The winner gains those totals; their own remaining tiles are not deducted.",
           )}
         </p>
         <div
@@ -99,7 +103,7 @@ export function GameOver({
                   aria-label={t(`${player.name}: remaining rack value`)}
                 />
                 <span>
-                  {player.total} → <strong>{signed(player.score)}</strong>
+                  {blocked && !player.winner ? `${player.total} − ${winner.total}` : player.total} → <strong>{signed(player.score)}</strong>
                 </span>
               </li>
             ))}
@@ -109,7 +113,7 @@ export function GameOver({
           {t("Winner’s round score:")}{" "}
           {scores
             .filter((player) => !player.winner)
-            .map((player) => player.total)
+            .map((player) => -player.score)
             .join(" + ")}{" "}
           = {signed(winner.score)}
         </p>
@@ -186,9 +190,13 @@ export function GameOver({
               </div>
               <p className="score-explanation">
                 {t(
-                  p.winner
-                    ? "The winner gains the other players’ remaining tile totals."
-                    : `Remaining tiles deduct ${p.total} points from this round.`,
+                  blocked
+                    ? p.winner
+                      ? "The winner gains the other players’ rack-value differences."
+                      : `Rack value ${p.total} minus lowest value ${winner.total}: ${-p.score} points deducted.`
+                    : p.winner
+                      ? "The winner gains the other players’ remaining tile totals."
+                      : `Remaining tiles deduct ${p.total} points from this round.`,
                 )}
               </p>
               {p.rack.length > 0 ? (

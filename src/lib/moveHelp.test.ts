@@ -59,7 +59,7 @@ it("explains missing opening points and safely restores a retrieved joker", () =
   });
   expect(moveHelp(wild)).toMatchObject({
     ids: [104],
-    next: "Use Reset to restore the joker, then replace it with the matching rack tile.",
+    next: "Complete the joker’s group or run, or use Reset to restore this turn.",
   });
 });
 it("says Pass when no tiles remain rather than suggesting an unavailable draw", () => {

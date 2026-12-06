@@ -32,6 +32,7 @@ export function inspectMeld(ids: number[]): MeldResult {
   const naturals = ids.filter((id) => !tiles[id].joker),
     jokers = ids.filter((id) => tiles[id].joker);
   if (!naturals.length) return bad;
+  let group: MeldResult | undefined;
   if (
     ids.length <= 4 &&
     naturals.every((id) => tiles[id].num === tiles[naturals[0]].num) &&
@@ -41,7 +42,7 @@ export function inspectMeld(ids: number[]): MeldResult {
       missing = colors.filter(
         (c) => !naturals.some((id) => tiles[id].color === c),
       );
-    return {
+    group = {
       valid: true,
       kind: "group",
       points: n * ids.length,
@@ -57,12 +58,12 @@ export function inspectMeld(ids: number[]): MeldResult {
     !sorted.every((id) => tiles[id].color === tiles[sorted[0]].color) ||
     new Set(sorted.map((id) => tiles[id].num)).size !== sorted.length
   )
-    return bad;
+    return group ?? bad;
   const low = tiles[sorted[0]].num,
     high = tiles[sorted.at(-1)!].num;
-  if (high - low + 1 > ids.length) return bad;
+  if (high - low + 1 > ids.length) return group ?? bad;
   const start = Math.min(low, 14 - ids.length);
-  if (start < 1 || high >= start + ids.length) return bad;
+  if (start < 1 || high >= start + ids.length) return group ?? bad;
   const spare = [...jokers],
     ordered: number[] = [],
     values: Record<number, number> = {},
@@ -74,10 +75,14 @@ export function inspectMeld(ids: number[]): MeldResult {
     values[id] = n;
     if (tiles[id].joker) jokerColors[id] = tiles[sorted[0]].color!;
   }
+  const points = Object.values(values).reduce((a, b) => a + b, 0);
+  // Ambiguous jokers use the highest-scoring legal reading; ties keep the group.
+  // Display, opening validation, hints and bots all use this same interpretation.
+  if (group && group.points >= points) return group;
   return {
     valid: true,
     kind: "run",
-    points: Object.values(values).reduce((a, b) => a + b, 0),
+    points,
     ordered,
     values,
     jokerColors,

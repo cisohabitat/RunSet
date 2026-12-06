@@ -273,6 +273,7 @@ export function Game({
       () => JSON.stringify(s.table) !== JSON.stringify(s.turnStart.table),
       [s],
     );
+  const expiryAction = !s.pool.length ? "pass" : dirty && !check.valid ? "draw up to 3" : "draw one";
   const activeSelected = selected.filter(
     (id) =>
       human.rack.includes(id) || s.table.some((m) => m.tiles.includes(id)),
@@ -520,7 +521,7 @@ export function Game({
               {t("Time left:")}{" "}
               {Math.max(0, Math.ceil(((s.deadline ?? clock) - clock) / 1000))}
               {t("s · on expiry: reset unfinished edits and ")}
-              {t(s.pool.length ? "draw one" : "pass")}
+              {t(expiryAction)}
             </p>
           ) : null}
           <div className="opponents">
@@ -703,7 +704,9 @@ export function Game({
               aria-label={t("Time left this turn")}
               aria-description={t(
                 s.pool.length
-                  ? "On expiry: unfinished edits reset, then draw one."
+                  ? dirty && !check.valid
+                    ? "On expiry: invalid edits reset, then draw up to three penalty tiles."
+                    : "On expiry: unfinished edits reset, then draw one."
                   : "On expiry: unfinished edits reset, then pass.",
               )}
             >
@@ -712,7 +715,7 @@ export function Game({
               {t("s")}
               <span className="board-expiry">
                 {" "}
-                → {t(s.pool.length ? "draw one" : "pass")}
+                → {t(expiryAction)}
               </span>
             </span>
           ) : null}

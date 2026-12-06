@@ -26,7 +26,7 @@ export function Setup({
       initial?.target ?? 0,
     ),
     [turnSeconds, setTurnSeconds] = useState<0 | 60 | 120>(
-      initial?.turnSeconds ?? 0,
+      initial?.turnSeconds ?? 60,
     );
   const [name, setName] = useState(
       initial?.name ?? (locale === "zh-CN" ? "你" : "You"),
@@ -185,9 +185,10 @@ export function Setup({
                 <option value={200}>{t("Match · first to 200 points")}</option>
                 <option value={500}>{t("Match · first to 500 points")}</option>
               </select>
+              <p className="muted">{t("Score-target matches are an optional RunSet format. Classic scoring applies to each game.")}</p>
             </fieldset>
             <fieldset>
-              <legend>{t("Optional turn timer")}</legend>
+              <legend>{t("Turn timer")}</legend>
               <label className="field-label" htmlFor="turn-timer">
                 {t("Time per turn")}
               </label>
@@ -199,15 +200,15 @@ export function Setup({
                 }
               >
                 <option value={0}>
-                  {t("No timer · recommended for learning")}
+                  {t("No timer · relaxed play")}
                 </option>
                 <option value={60}>{t("1 minute")}</option>
-                <option value={120}>{t("2 minutes")}</option>
+                <option value={120}>{t("2 minutes · relaxed play")}</option>
               </select>
               {turnSeconds > 0 && (
                 <p className="muted">
                   {t(
-                    "When time runs out, unfinished edits are restored and you draw one tile (or pass if the pool is empty). The clock keeps running when you leave the game.",
+                    "Classic uses one-minute turns. An unfinished invalid turn is restored with up to three penalty tiles; otherwise expiry draws one tile or passes. The clock keeps running away from the game.",
                   )}
                 </p>
               )}

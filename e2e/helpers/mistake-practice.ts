@@ -86,10 +86,10 @@ export async function verifyMistakePractice(page: Page, context: BrowserContext,
   const copy = page.getByRole("dialog",{name:t("Practise this position"),exact:true});
   await expect(copy).toHaveCount(0);
   const reason = scenario === "opening" ? "Your opening meld must come entirely from your rack."
-    : scenario === "joker" ? "Replace a joker with its represented rack tile, then reuse it this turn."
+    : scenario === "joker" ? "Reuse every table joker in a valid group or run this turn."
       : "Add 1 more tile: a group or run needs at least three.";
   const next = scenario === "opening" ? "Choose New group or run for your opening."
-    : scenario === "joker" ? "Use Reset to restore the joker, then replace it with the matching rack tile."
+    : scenario === "joker" ? "Complete the joker’s group or run, or use Reset to restore this turn."
       : "Add red 6 from your rack to group/run 7.";
   await expect(help).toContainText(t(next));
   expect((await new AxeBuilder({page}).include(".move-help").analyze()).violations).toEqual([]);

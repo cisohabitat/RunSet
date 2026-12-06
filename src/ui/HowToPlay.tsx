@@ -22,6 +22,7 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
           "Based on the classic tile-rummy game. Your goal is simple: be the first to empty your rack.",
         )}
       </p>
+      <p>{t("Classic rules apply. Relaxed timers and score-target matches are optional RunSet settings.")}</p>
       <div className="guide-grid">
         <article>
           <span className="step">{t("01 / THE TILES")}</span>
@@ -59,7 +60,7 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
           <TileDemo ids={[...jokerExample.before]} />
           <p>
             {t(
-              "A joker stands in for a missing tile. Here it counts as 5. To retrieve a table joker, replace it with the exact rack tile it represents and reuse it in a valid meld that turn. For groups, the joker’s missing colour follows red, blue, orange, black order.",
+              "A joker replaces a missing tile. Free a table joker using tiles from your rack or the table, keeping every set valid. Reuse it in a new set this turn and play at least one rack tile. In a three-tile group, either missing colour can replace it.",
             )}
           </p>
           <details className="rule-example joker-example">
@@ -162,7 +163,7 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
           </p>
           <p>
             {t(
-              "Tap or click tiles to select, then choose a meld or “New meld”. You can also drag a tile or selection. To return tiles you placed this turn, choose More, then Return selected tiles to rack. Keyboard: Tab to tiles, Space to select, then activate a destination button.",
+              "Tap or click tiles to select, then choose a meld or “New group or run”. You can also drag a tile or selection. To return tiles you placed this turn, choose More, then Return selected tiles to rack. Keyboard: Tab to tiles, Space to select, then activate a destination button.",
             )}
           </p>
         </article>
@@ -171,7 +172,7 @@ export function HowToPlay({ onBack }: { onBack: () => void }) {
           <h2>{t("Leave nothing behind.")}</h2>
           <p>
             {t(
-              "First to empty their rack wins. Each other player loses their remaining tile total (jokers count as 30); the winner earns the sum. When the pool runs out and everyone passes, the lowest rack total wins; a tie goes to the first tied player in seat order.",
+              "First to empty their rack wins. Other players lose their rack values; the winner gains their losses. Jokers left in a rack count as 30. If nobody can play with an empty pool, the lowest rack wins: subtract that value from each other rack before scoring. RunSet breaks a lowest-value tie by seat order.",
             )}
           </p>
           <p>

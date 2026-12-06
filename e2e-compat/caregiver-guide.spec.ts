@@ -82,7 +82,7 @@ for (const locale of ["en", "zh-CN"] as const)
     await expect(language).toHaveValue(nextLocale);
     await expect(guide.locator("li").last()).toHaveText(
       t(
-        "Try Learn to play together first. New games default to one Easy opponent, no timer and guidance on.",
+        "Try Learn to play together first. New games use one Easy opponent, one-minute turns and guidance. Choose gentle defaults for relaxed play without a timer.",
       ),
     );
     expect(

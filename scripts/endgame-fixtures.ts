@@ -94,8 +94,8 @@ export const endgameCases = () => [
     finish: false,
   },
   {
-    id: "joker-without-replacement",
+    id: "joker-rearrangement-without-exact-replacement",
     state: endgamePosition([33, 34], [{ id: "run", tiles: [3, 4, 5, 104] }]),
-    finish: false,
+    finish: true,
   },
 ];

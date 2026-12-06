@@ -11,7 +11,7 @@ matching READY production and all 56 hosted checks in
 | 1 | Reduce initial startup assets and check slower-browser responsiveness | Complete: 366f6cd; CI 41159506733 and 64 matching hosted checks in 41160974451 passed |
 | 2 | Review 200% enlargement, large text, keyboard navigation and bilingual accessible labels | Complete: dff9251; CI 41175960142 and 72 matching hosted checks in 41177284740 passed |
 | 3 | Connect existing mistake guidance clearly to relevant practice | Complete: fa9e8ed; CI 41185578165 and 96 matching hosted checks in 41187009871 passed |
-| 4 | Review accumulated CSS overrides, duplicate guidance and regression coverage | Cascade cleanup implemented; its own exact-commit gate required |
+| 4 | Review accumulated CSS overrides, duplicate guidance and regression coverage | Complete: ca8c113; CI 41188642845 and 96 matching hosted checks in 41190022745 passed |
 
 Publish each phase separately to main, update README and AGENTS, and complete
 all twelve exact-commit CI jobs plus matching READY production and hosted

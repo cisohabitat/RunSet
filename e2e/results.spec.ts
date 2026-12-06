@@ -194,7 +194,7 @@ test("a blocked tie explains seat order and preserves the winner's own remaining
   );
   await expect(
     page.getByLabel("How scoring works", { exact: true }),
-  ).toContainText("their own remaining tiles are not deducted");
+  ).toContainText("difference between their rack value and the lowest rack value");
   await hit(
     page
       .locator(".scoreboard article")

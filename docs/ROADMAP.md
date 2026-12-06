@@ -2,17 +2,14 @@
 
 ## Current status
 
-The [reliability and accessibility cycle](RELIABILITY_ACCESSIBILITY_ROADMAP.md)
-is the latest approved cycle: startup headroom, enlargement/accessibility,
-mistake-to-practice guidance and release consolidation. Phase 1 completed at 366f6cd with
-full CI and 64 matching hosted checks passed. Phase 2 completed at dff9251 with
-all twelve CI jobs and 72 matching hosted checks passed. Phase 3 completed at
-fa9e8ed with all twelve CI jobs and 96 matching hosted checks passed. Phase 4
-removes superseded CSS declarations and reviews guidance/coverage; its own
-exact-commit gate is required. See the [startup review](STARTUP_REVIEW.md),
-[enlargement review](ENLARGEMENT_REVIEW.md) and
-[correction-to-practice review](MISTAKE_PRACTICE_REVIEW.md) and
-[cascade review](CASCADE_REVIEW.md).
+The current requested fix aligns gameplay with the publisher’s 2025 Classic
+rules: joker manipulation, valid ambiguous openings, blocked-game scoring and
+standard timed penalties. See [CLASSIC_RULES](CLASSIC_RULES.md). Implementation
+requires its own complete twelve-job CI and 104-case matching hosted gate.
+
+The [reliability/accessibility cycle](RELIABILITY_ACCESSIBILITY_ROADMAP.md)
+completed at ca8c113 with all twelve CI jobs in 41188642845 and 96 matching
+hosted checks in 41190022745 passed, plus matching READY production.
 
 The preceding [decision-clarity cycle](DECISION_CLARITY_ROADMAP.md) completed
 at `b63af0a`, with full CI and 56 matching hosted checks passed. The
@@ -23,10 +20,12 @@ procedure. Older implementation-time gate notes are historical.
 Implemented work includes bilingual guided lessons and focused exercises,
 readable phone/iPad/desktop layouts, safe delete/replace and backup recovery,
 Undo/Reset, hints, offline updates, historical-save upgrades, matches and timers.
-New games default to one Easy opponent, guidance on and no timer. See README
+New games default to one Easy opponent, guidance on and one-minute turns.
+Gentle defaults explicitly select relaxed untimed play. See README
 for player-facing controls and the linked phase records for detailed findings.
 
-The four reliability/accessibility phases are the approved scope. Physical
+The four reliability/accessibility phases are complete. The requested Classic
+rule correction is the current scope. Physical
 iPhone/iPad Safari, older Chinese-speaking beginner sessions and native Mandarin
 listening remain paused. Multiplayer remains deferred. Browser profiles and
 logical timing are not evidence of those studies.

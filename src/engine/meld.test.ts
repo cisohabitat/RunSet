@@ -42,7 +42,7 @@ describe("meld validation", () => {
   });
   it("keeps jokers within 1–13 and scores groups correctly", () => {
     expect(inspectMeld([11, 12, 104]).values[104]).toBe(11);
-    expect(inspectMeld([0, 104, 105]).points).toBe(3);
+    expect(inspectMeld([0, 104, 105]).points).toBe(6);
     expect(inspectMeld([9, 35, 104]).points).toBe(30);
     expect(inspectMeld(Array.from({ length: 13 }, (_, i) => i)).points).toBe(
       91,

@@ -20,6 +20,8 @@ export interface Match {
   rounds: { scores: number[]; winner: number }[];
 }
 export interface GameState {
+  /** Missing on historical completed games, whose recorded scores stay intact. */
+  rules?: "classic-2025";
   coach?: boolean;
   version: 1;
   seed: number;
@@ -86,6 +88,7 @@ export function newGame(
   );
   for (const p of players) p.rack = deck.splice(0, 14);
   return {
+    rules: "classic-2025",
     version: 1,
     seed,
     players,
@@ -148,33 +151,16 @@ export function turnCheck(s: GameState): {
   )
     reason = "Your opening meld must total at least 30 using only your rack.";
   if (unresolvedJokers(s, played).length)
-    reason = "Replace a joker with its represented rack tile, then reuse it this turn.";
+    reason = "Reuse every table joker in a valid group or run this turn.";
   return { valid: !reason, points, played, reason };
 }
-/** Physical jokers which fail the same replacement/reuse check as End turn. */
-export function unresolvedJokers(s: GameState, played: number[]): number[] {
-  const unresolved: number[] = [];
-  for (const m of s.turnStart.table) {
-    const before = inspectMeld(m.tiles);
-    for (const joker of m.tiles.filter((id) => tiles[id].joker)) {
-      const after = s.table.find((x) => x.tiles.includes(joker));
-      const unchanged =
-        after &&
-        m.tiles.some((id) => !tiles[id].joker && after.tiles.includes(id)) &&
-        inspectMeld(after.tiles).values[joker] === before.values[joker] &&
-        inspectMeld(after.tiles).jokerColors[joker] ===
-          before.jokerColors[joker];
-      if (!unchanged) {
-        const replacement = played.find(
-          (id) =>
-            tiles[id].num === before.values[joker] &&
-            tiles[id].color === before.jokerColors[joker],
-        );
-        if (replacement === undefined || !after) unresolved.push(joker);
-      }
-    }
-  }
-  return unresolved;
+/** Classic permits rack/table replacements and splitting. Final sets must be valid. */
+export function unresolvedJokers(s: GameState, _played?: number[]): number[] {
+  return s.turnStart.table.flatMap(m => m.tiles).filter(id => {
+    if (!tiles[id].joker) return false;
+    const after = s.table.find(m => m.tiles.includes(id));
+    return !after || !inspectMeld(after.tiles).valid;
+  });
 }
 function advance(
   s: GameState,
@@ -187,6 +173,7 @@ function advance(
   s.notice = message;
   s.passes = passed ? s.passes + 1 : 0;
   if (!s.players[s.current].rack.length || s.passes >= s.players.length) {
+    s.rules = "classic-2025";
     s.phase = "over";
     if (s.match && s.match.rounds.length < s.match.round) {
       const round = results(s);
@@ -211,13 +198,25 @@ function drawTurn(state: GameState, at: number): GameState {
   s.lastPlaced = [];
   return advance(s, `${p.name} ${tile === undefined ? "passed" : "drew a tile"}.`, tile === undefined, at);
 }
+/** An unfinished invalid draft at the deadline incurs the Classic three-tile penalty. */
+export function expiryPenalty(s: GameState): boolean {
+  return JSON.stringify(s.table) !== JSON.stringify(s.turnStart.table) && !turnCheck(s).valid;
+}
+function penaltyTurn(state: GameState, at: number): GameState {
+  const check = turnCheck(state), s = copy(state), p = s.players[s.current];
+  const passed = s.pool.length === 0;
+  s.table = copy(s.turnStart.table);
+  p.rack = [...s.turnStart.rack, ...s.pool.splice(0, 3)];
+  s.lastPlaced = [];
+  return advance(s, `${p.name}: invalid turn — ${check.reason} Drew penalty tiles.`, passed, at);
+}
 export function reducer(state: GameState, action: Action): GameState {
   if (action.type === "nextRound") return nextRound(state, action.at ?? 0);
   if (action.type === "dismissCoach") return { ...state, coach: false };
   if (state.phase === "over") return state;
   const now = action.type === "tick" ? action.now : action.at;
   if (state.turnSeconds && state.deadline !== undefined && now !== undefined && now >= state.deadline) {
-    const next = drawTurn(state, now);
+    const next = expiryPenalty(state) ? penaltyTurn(state, now) : drawTurn(state, now);
     next.notice = `Time’s up. ${next.notice}`;
     return next;
   }
@@ -332,15 +331,7 @@ export function reducer(state: GameState, action: Action): GameState {
       notice: "Play at least one rack tile, or draw to end your turn.",
     };
   if (!check.valid) {
-    s.table = copy(s.turnStart.table);
-    p.rack = [...s.turnStart.rack, ...s.pool.splice(0, 3)];
-    s.lastPlaced = [];
-    return advance(
-      s,
-      `${p.name}: invalid turn — ${check.reason} Drew penalty tiles.`,
-      false,
-      action.at ?? 0,
-    );
+    return penaltyTurn(s, action.at ?? 0);
   }
   if (!check.played.length)
     return {
@@ -359,14 +350,16 @@ export function reducer(state: GameState, action: Action): GameState {
 export function results(s: GameState) {
   const totals = s.players.map((p) => rackTotal(p.rack)),
     winner = totals.indexOf(Math.min(...totals));
+  const minimum = s.rules === "classic-2025" || s.phase === "playing"
+    ? totals[winner] : 0;
   return s.players.map((p, i) => ({
     ...p,
     total: totals[i],
     winner: i === winner,
     score:
       i === winner
-        ? totals.reduce((n, v, j) => n + (j === i ? 0 : v), 0)
-        : -totals[i],
+        ? totals.reduce((n, v, j) => n + (j === i ? 0 : v - minimum), 0)
+        : minimum - totals[i],
   }));
 }
 
@@ -393,6 +386,7 @@ function nextRound(s: GameState, at: number): GameState {
   const current = (round - 1) % players.length;
   return {
     ...s,
+    rules: "classic-2025",
     players,
     current,
     pool: deck,

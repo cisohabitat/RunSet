@@ -82,7 +82,7 @@ describe("search", () => {
     const s = fixture(
       [1],
       [
-        { id: "joker-run", tiles: [3, 4, 5, 104] },
+        { id: "joker-run", tiles: [4, 5, 6, 104] },
         { id: "other-run", tiles: [2, 16, 17] },
       ],
       true,

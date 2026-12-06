@@ -22,12 +22,13 @@ export function expectedRound(s: GameState) {
     p.rack.reduce((sum, id) => sum + (id >= 104 ? 30 : (id % 13) + 1), 0),
   );
   const winner = remaining.indexOf(Math.min(...remaining));
+  const minimum = s.rules === "classic-2025" || s.phase === "playing" ? remaining[winner] : 0;
   return {
     winner,
     scores: remaining.map((points, i) =>
       i === winner
-        ? remaining.reduce((sum, n, j) => sum + (j === i ? 0 : n), 0)
-        : -points,
+        ? remaining.reduce((sum, n, j) => sum + (j === i ? 0 : n - minimum), 0)
+        : minimum - points,
     ),
   };
 }

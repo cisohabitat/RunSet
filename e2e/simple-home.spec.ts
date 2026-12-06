@@ -182,7 +182,7 @@ for (const locale of ["en", "zh-CN"] as const)
           .filter((p: { bot: string | null }) => p.bot)
           .map((p: { bot: string }) => p.bot),
       ).toEqual(["easy"]);
-      expect(fresh.turnSeconds || 0).toBe(0);
+      expect(fresh.turnSeconds || 0).toBe(60);
       expect(fresh.coach).toBe(true);
       expect(errors).toEqual([]);
     });

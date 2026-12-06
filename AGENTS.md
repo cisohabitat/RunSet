@@ -1,5 +1,21 @@
 # Contributor and agent guidance
 
+Current work: standard Classic rules, documented in docs/CLASSIC_RULES.md. The
+user explicitly requested standard rules; this supersedes historical instructions
+requiring exact rack-only joker replacements, permanent displayed joker colours,
+full-rack blocked scoring, no-timer new-game defaults or universal one-tile expiry.
+Keep final-set conservation, the 30-point rack-only opening and one rack tile per
+accepted turn. Ambiguous joker melds use their highest-scoring legal reading.
+New UI deals default to 60 seconds; gentle defaults explicitly select relaxed
+untimed play. Invalid drafts at expiry draw up to three; other expiries draw one
+or pass. Optional score targets and relaxed timing are labelled extensions.
+`rules: "classic-2025"` marks new/continued completed games. Missing tags on old
+completed saves retain their original scores; nextRound and advance adopt the
+new rules without rewriting prior match rounds/totals. Validate unknown tags.
+Current expected gate is 237 units / 929 browser / 104 hosted cases (26/profile),
+retaining all previous cases and budgets. New native bilingual Classic journeys
+must run in main, all compatibility profiles and hosted acceptance.
+
 Use docs/ROADMAP.md for current scope and docs/RELEASE_STATUS.md for verified
 release evidence and the current publication procedure. Older phase notes retain
 release-time counts; do not treat their superseded gates as current requirements
@@ -20,7 +36,7 @@ Cold-CSS tests block service workers only in their own cases; retain all origina
 first-offline and upgrade journeys. Preserve the 100,000-byte initial gzip gate.
 Phase 1 completed at 366f6cd with CI 41159506733 and 64 matching hosted checks
 in 41160974451 passed. Phase 2 completed at dff9251 with CI 41175960142 and 72 matching hosted checks
-in 41177284740 passed. Current release review is 96 cases (24/profile), retaining
+in 41177284740 passed. That release review was 96 cases (24/profile), retaining
 every earlier case. Enlargement evidence lives in docs/ENLARGEMENT_REVIEW.md.
 Keep 12 px header/page-control/tile scroll clearance, inset header focus strokes, safe
 centering of overflowing desktop racks and geometric decorative colour/dot marks.

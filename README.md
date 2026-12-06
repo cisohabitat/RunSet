@@ -7,6 +7,11 @@ phone, tablet or desktop. No account, server or database is needed.
 [Play RunSet](https://run-set.vercel.app/) · [Current roadmap](docs/ROADMAP.md) ·
 [Verified releases and release gates](docs/RELEASE_STATUS.md)
 
+Gameplay follows the publisher’s 2025 Classic rules. The
+[standard-rules update](docs/CLASSIC_RULES.md) covers joker rearrangements,
+30-point openings, blocked-game difference scoring and timed penalties. New
+games use one-minute turns; optional relaxed timing remains available.
+
 The [cascade review](docs/CASCADE_REVIEW.md) removes superseded styling while
 preserving the current phone, iPad and desktop layouts. Contextual help and timer
 warnings remain available in both languages; the full regression gate is retained.
@@ -193,10 +198,14 @@ and ends the turn. An invalid **End turn** restores the table and draws three
 penalty tiles (or fewer if necessary). An empty pool changes Draw to Pass.
 
 Jokers fill run gaps first, then the high end, or the low end when 13 is reached.
-For ambiguous groups, missing colours are assigned in red/blue/orange/black order;
-retrieve a joker using that exact colour and number, then reuse it in a valid meld.
-When everyone passes, the lowest rack total wins. Ties use seat order. Jokers in
-racks score 30; loser totals are negative and their sum is awarded to the winner.
+A table joker can be freed using rack or table tiles, including by splitting
+sets, provided every final set is valid. In a three-tile group, either missing
+colour can replace it. Reuse the joker this turn and play at least one rack tile.
+Ambiguous joker melds use the highest-scoring valid interpretation (ties keep the
+group); displayed values are not permanent replacement restrictions.
+When everyone passes, the lowest rack total wins. Subtract that lowest total
+from each other rack before calculating losses; the winner gains those losses.
+RunSet uses seat order to resolve a tied lowest rack. Jokers in racks score 30.
 
 Saves stay in the current browser and origin. Private browsing, clearing site data,
 or unavailable/full browser storage may prevent persistence; the app reports storage
@@ -267,12 +276,15 @@ not create or link a Vercel project.
 
 ## Matches and timers
 
-Choose a single round or a match target in setup. Scores accumulate across rounds;
+Choose a single round or an optional RunSet score-target match in setup.
+The match format is an extension; individual games use Classic scoring. Scores accumulate across rounds;
 **Deal round N** keeps players and totals and rotates the starting seat. A unique
 leader reaching the target wins; ties continue into another round.
 
-Timers are off by default. In a timed game, an expired turn restores unfinished
-moves and draws one tile (or passes with an empty pool), not a three-tile penalty.
+New games use the standard one-minute turn limit. No timer and two-minute turns
+are explicitly relaxed options; Use gentle defaults chooses no timer. At expiry,
+an unfinished invalid turn is restored and draws up to three penalty tiles.
+Otherwise expiry restores the draft and draws one tile (or passes with an empty pool).
 The deadline persists across tab closure and leaving the game. On resume, an
 expired current turn is resolved. Practice is untimed. An expired turn closes an
 outdated penalty warning so it cannot apply a penalty to the next player.

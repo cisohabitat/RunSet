@@ -299,6 +299,9 @@ test("matches deal subsequent rounds and timed turns draw on expiry", async ({
 test("a timed-out penalty dialog cannot penalize the next player", async ({
   page,
 }) => {
+  const now = Date.now();
+  await page.clock.install({time:now});
+  await page.clock.setFixedTime(now);
   await page.goto("/");
   await page.evaluate(async () => {
     const { practiceGame } = await import("/src/engine/practice.ts");
@@ -318,6 +321,8 @@ test("a timed-out penalty dialog cannot penalize the next player", async ({
     .getByRole("button", { name: "+3 tiles · End turn", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toBeVisible();
+  await page.clock.setFixedTime(now + 2000);
+  await page.clock.runFor(501);
   await expect(page.getByRole("dialog")).not.toBeVisible();
   expect(
     await page.evaluate(
@@ -325,7 +330,8 @@ test("a timed-out penalty dialog cannot penalize the next player", async ({
         JSON.parse(localStorage.getItem("runset.save.v1")!).players[0].rack
           .length,
     ),
-  ).toBe(15);
+  ).toBe(17);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("runset.save.v1")!).players[1].rack.length)).toBe(14);
 });
 
 test("delete during a bot turn cancels work and storage errors preserve the game", async ({

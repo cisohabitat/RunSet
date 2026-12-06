@@ -126,3 +126,16 @@ cases and four selected built-Chromium offline cases. Both native complete
 matches finished two games (81004: 65 actions, 81005: 68 actions), preserving
 all score/recovery assertions. The final build measures 99,109 initial gzip
 bytes with 80 precached files. Its own full CI/live gate is still required.
+
+The `97975ff` [CI 47627217323](https://github.com/cisohabitat/RunSet/actions/runs/47627217323)
+passed all 357 Chromium cases, both 154-case WebKit profiles, quality, offline and
+upgrades. Firefox passed 153 cases but its new Chinese Classic case raced the
+background expiry interval against preparation of the native late Reset click.
+The game correctly advanced and disabled the old control before input arrived.
+The test now pauses interval delivery while its original deadline is crossed,
+performs the native late action, checks exact rack/pool/deadline and one advance,
+then resumes the test clock before subsequent navigation. Production timing and
+input handlers are unchanged. Local bundled Firefox could not create its profile
+in this managed environment; configured GitHub Firefox remains required evidence.
+Both local native Chromium cases and both built first-offline Classic cases
+passed with the controlled deadline boundary. All case budgets remain unchanged.

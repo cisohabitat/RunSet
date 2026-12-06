@@ -20,6 +20,10 @@ the timed toolbar's zero row gap / 4 px bottom margin preserves the original
 300 px visible board floor; tablet 450 px floors and all native targets remain.
 Full-match witnesses use distinct 81004/81005 deals for Classic scoring with the
 original 200-point target, four-game/400-action bounds and 180-second timeout.
+Classic's late Reset witness pauses interval delivery before crossing its fixed
+deadline, uses native input and asserts exact one-time rack/pool/deadline changes.
+Resume its test clock before later screen navigation; never force the old control
+after automatic expiry disables it or increase the case's timeout.
 
 Use docs/ROADMAP.md for current scope and docs/RELEASE_STATUS.md for verified
 release evidence and the current publication procedure. Older phase notes retain

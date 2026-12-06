@@ -78,11 +78,20 @@ export async function verifyClassic(page:Page,context:BrowserContext,info:TestIn
   source=position([9,35,61,0]);source.turnSeconds=60;source.deadline=now+60000;
   await load(source);await move([9,35]);
   await expect(page.getByRole("timer").first()).toContainText(t("draw up to 3"));
+  // Hold interval delivery while the native late action crosses the deadline.
+  // Otherwise Firefox may correctly expire and disable Reset before its click.
+  await page.clock.pauseAt(new Date(now+1000));
   await page.clock.setFixedTime(now+60000);
   // A native late action must process the original deadline before its requested reset.
   await activate(b("Reset turn"));
   await expect.poll(async()=>(await state()).players[0].rack).toEqual([...source.turnStart.rack,...source.pool.slice(0,3)]);
   const expired=await state();expect(expired.table).toEqual(source.turnStart.table);expect(validSave(expired)).toBe(true);
+  expect(expired.current).toBe(1);expect(expired.turn).toBe(source.turn+1);
+  expect(expired.deadline).toBe(now+120000);expect(expired.history).toEqual([]);
+  expect(expired.pool).toEqual(source.pool.slice(3));
+  await page.clock.runFor(501);expect(await state()).toEqual(expired);
+  // Subsequent lazy-screen loading uses real timers; the deadline check is done.
+  await page.clock.resume();
   await activate(page.locator(".site-header").getByRole("button",{name:t("Home"),exact:true}));
   await activate(b("New game →"));
   const options=page.locator(".setup-options");if(!(await options.evaluate(el=>(el as HTMLDetailsElement).open)))await activate(options.locator(":scope > summary"));

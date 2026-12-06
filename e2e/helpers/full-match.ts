@@ -28,7 +28,9 @@ export async function verifyFullMatch(
   offline: boolean,
 ) {
   const t = locale === "en" ? (s: string) => s : translator(messages),
-    initial = fourPlayerMatch(locale === "en" ? 81001 : 81002),
+    // Classic permits additional joker plays, changing the old deals' scores.
+    // These distinct deals finish a real fresh game within the retained bound.
+    initial = fourPlayerMatch(locale === "en" ? 81004 : 81005),
     names = initial.players.map((p) => p.name),
     errors: string[] = [];
   expect(validSave(initial)).toBe(true);

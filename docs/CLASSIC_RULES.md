@@ -83,7 +83,7 @@ Local checks passed: 237 units, 33 affected native browser cases plus the correc
 deadline-dialog case, and 14 selected built-Chromium first-use offline cases.
 The deadline-dialog check now holds the original two-second limit with a logical
 clock until the real dialog opens, then advances past the deadline; this removes
-a cold-compilation race without increasing its limit. Production build is
+a cold-compilation race without increasing its limit. The initial production build measured
 99,111 initial gzip bytes with 80 precached files. Type checking, static/dynamic
 translation checks, test discovery and documentation-link/diff checks pass.
 The new exact-commit CI and hosted gates remain required at publication time.
@@ -97,7 +97,32 @@ removed. The correction requires a fresh complete exact-commit gate.
 All four affected offline cases and the timed-break case passed locally after
 the correction, with unchanged timeouts and exact restored-rack/tile assertions.
 
+The `d458101` [CI 47624783384](https://github.com/cisohabitat/RunSet/actions/runs/47624783384)
+passed quality, all 70 offline checks and all 40 upgrades, then exposed additional
+expectations in the extended-session and fresh-setup journeys. The session now
+checks both the three physical drawn tiles and the remaining pool; fresh setup
+expects 60 seconds. Complete-match deals 81001/81002 were selected for the old
+rules; the new legal joker plays alter their scoring and duration. The native
+journeys now use distinct 81004/81005 deals, which a conserved reducer simulation
+completed in two games at the same 200-point target. The native journeys retain
+their four-game/400-action/180-second bounds and independent score, backup,
+recovery and real-worker checks. Historical reports retain their original seeds.
+
+The longer Chinese penalty wording also caused a real comfortable-phone Full
+screen regression: the timed toolbar wrapped, leaving less than the existing
+300 px visible table floor. Its timed phone row gap is now zero with a 4 px bottom
+margin. Fonts, tiles, controls, the selector width and complete penalty wording
+stay unchanged. The original 300/450 px geometry assertions remain. The iPad job
+reached its 20-minute limit while processing the old failing match/session cases;
+that limit and every browser case remain unchanged in the fresh gate.
+
 Physical Apple devices, older-player sessions and native Mandarin listening
 remain paused. The original uploaded specification was unavailable during this
 review; the user's request to follow standard rules selects the publisher's
 rulebook above as the rule reference.
+
+The toolbar/fixture correction passed all twelve affected local main-browser
+cases and four selected built-Chromium offline cases. Both native complete
+matches finished two games (81004: 65 actions, 81005: 68 actions), preserving
+all score/recovery assertions. The final build measures 99,109 initial gzip
+bytes with 80 precached files. Its own full CI/live gate is still required.

@@ -72,7 +72,7 @@ for (const [device, width, height] of [
               s.players
                 .filter((p: any) => p.bot)
                 .every((p: any) => p.bot === "easy") &&
-              !s.turnSeconds &&
+              s.turnSeconds === 60 &&
               s.coach
             );
           }),

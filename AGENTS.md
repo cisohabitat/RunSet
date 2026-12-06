@@ -15,6 +15,11 @@ new rules without rewriting prior match rounds/totals. Validate unknown tags.
 Current expected gate is 237 units / 929 browser / 104 hosted cases (26/profile),
 retaining all previous cases and budgets. New native bilingual Classic journeys
 must run in main, all compatibility profiles and hosted acceptance.
+Keep the full Classic penalty clock wording. In comfortable Full screen phones,
+the timed toolbar's zero row gap / 4 px bottom margin preserves the original
+300 px visible board floor; tablet 450 px floors and all native targets remain.
+Full-match witnesses use distinct 81004/81005 deals for Classic scoring with the
+original 200-point target, four-game/400-action bounds and 180-second timeout.
 
 Use docs/ROADMAP.md for current scope and docs/RELEASE_STATUS.md for verified
 release evidence and the current publication procedure. Older phase notes retain

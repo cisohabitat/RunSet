@@ -297,9 +297,9 @@ export async function verifyExtendedSession(
     expect(expired.table).toEqual(game.turnStart.table);
     expect(expired.players[0].rack).toEqual([
       ...game.turnStart.rack,
-      game.pool[0],
+      ...game.pool.slice(0, 3),
     ]);
-    expect(expired.pool).toEqual(game.pool.slice(1));
+    expect(expired.pool).toEqual(game.pool.slice(3));
     expect(expired.history).toEqual([]);
     expect(expired.deadline!).toBeGreaterThan(game.deadline!);
     expect(

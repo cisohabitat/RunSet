@@ -11,6 +11,7 @@ Gameplay follows the publisher’s 2025 Classic rules. The
 [standard-rules update](docs/CLASSIC_RULES.md) covers joker rearrangements,
 30-point openings, blocked-game difference scoring and timed penalties. New
 games use one-minute turns; optional relaxed timing remains available.
+Full-screen timed play retains the meld-area space with the full penalty warning.
 
 The [cascade review](docs/CASCADE_REVIEW.md) removes superseded styling while
 preserving the current phone, iPad and desktop layouts. Contextual help and timer

@@ -138,6 +138,12 @@
   .app.comfortable-reading > .game.table-expanded .view-picker select {
     width: clamp(112px, calc(100vw - 212px), 148px);
   }
+  /* Full penalty wording can put the timer on a second row. Keep the existing
+     board floor without shrinking text, tiles, targets or the view selector. */
+  .app.comfortable-reading > .game.table-expanded:has(.board-clock) .table-tools {
+    row-gap: 0;
+    margin-bottom: 4px;
+  }
 }
 
 .game .view-picker .view-picker-label { font: inherit; }

@@ -7,8 +7,7 @@ import {
 } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { readFile } from "node:fs/promises";
-import { fourPlayerMatch, expectedRound } from "../../scripts/match-fixtures";
-import { planBot } from "../../src/engine/bot";
+import { fourPlayerMatch, expectedRound, provedMatchOpening, provedMatchDeals } from "../../scripts/match-fixtures";
 import {
   matchWinner,
   reducer,
@@ -31,7 +30,7 @@ export async function verifyFullMatch(
   const t = locale === "en" ? (s: string) => s : translator(messages),
     // Classic permits additional joker plays, changing the old deals' scores.
     // These distinct deals finish a real fresh game within the retained bound.
-    initial = fourPlayerMatch(locale === "en" ? 81004 : 81030),
+    initial = fourPlayerMatch(provedMatchDeals[locale === "en" ? 0 : 1].seed),
     names = initial.players.map((p) => p.name),
     errors: string[] = [];
   expect(validSave(initial)).toBe(true);
@@ -219,6 +218,23 @@ export async function verifyFullMatch(
   let recoveredDraft = false,
     actions = 0,
     rounds = 1;
+  const recover = async (totals:number[]) => {
+    if(recoveredDraft)return;
+    await expect.poll(async()=>turnCheck(await state()).played.length).toBeGreaterThan(0);
+    await expect(page.locator(".game .save-indicator")).toHaveText(t("Saved"));
+    await leave();
+    await expect(page.locator(".home")).toBeVisible();
+    const draft=await bytes();
+    const [download]=await Promise.all([page.waitForEvent("download"),activate(b("Export game backup"))]);
+    const path=(await download.path())!;
+    await page.reload();await activate(b("Continue game →"));expect(await bytes()).toBe(draft);
+    await activate(b("Undo move"));
+    await activate(page.locator(".site-header").getByRole("button",{name:t("Home"),exact:true}));
+    await page.getByLabel(t("Import game backup"),{exact:true}).setInputFiles(path);
+    await activate(b("Restore backup"));await expect.poll(bytes).toBe(draft);
+    expect((await state()).match!.totals).toEqual(totals);
+    recoveredDraft=true;
+  };
   while (matchWinner(await state()) === null && actions < 400) {
     const s = await state();
     check(s);
@@ -252,19 +268,27 @@ export async function verifyFullMatch(
         safe.players.forEach((p, i) => {
           if (i !== safe.current) p.rack = [];
         });
-        const table = s.pool.length ? planBot(safe, 20) : s.table,
+        // Exact rack-only opening control avoids a host-dependent five-ms
+        // heuristic. After opening, use the player's actual native Hint controls.
+        const table = !s.players[s.current].melded ? provedMatchOpening(safe) : s.table,
           newMelds = table.filter((m) =>
             m.tiles.some((id) => s.players[s.current].rack.includes(id)),
           );
-        if (!newMelds.length) {
+        if (!newMelds.length && !s.players[s.current].melded) {
+          await activate(page.getByRole("button",{name:new RegExp(t(s.pool.length ? "Draw a tile" : "Pass"))}));
+        } else if (!newMelds.length) {
           // A human can use the actual hint when Easy's new-meld-only chooser
           // stalls. Passes alone no longer fabricate a blocked game. Keep the
           // original deals, bounds, real Worker and all recovery/score checks.
           await activate(b("Show a possible move"));
           await expect(page.getByRole("complementary",{name:t("Move hint"),exact:true})).toBeVisible();
           if(await b("Place hint").count()) {
+            const hinted=await page.locator(".rack .tile.glow").evaluateAll(els=>els.map(el=>Number(el.getAttribute("data-tile-id"))));
+            expect(hinted.length).toBeGreaterThan(0);
             await activate(b("Place hint"));
-            await expect.poll(async()=>turnCheck(await state()).valid).toBe(true);
+            await expect.poll(async()=>(await state()).players[s.current].rack).toEqual(s.players[s.current].rack.filter(id=>!hinted.includes(id)));
+            expect(turnCheck(await state()).valid).toBe(true);
+            await recover(s.match!.totals);
             await activate(b("End turn →"));
           } else {
             await activate(b("Dismiss hint"));
@@ -279,35 +303,12 @@ export async function verifyFullMatch(
               await activate(page.locator(`.rack [data-tile-id="${id}"]`));
             await activate(page.locator(".new-meld"));
           }
+          const physical=(table:GameState["table"])=>table.map(m=>[...m.tiles].sort((a,b)=>a-b).join(",")).sort();
+          await expect.poll(async()=>{const saved=await state();return {rack:saved.players[s.current].rack,table:physical(saved.table)};}).toEqual({rack:trial.players[s.current].rack,table:physical(trial.table)});
           await expect
             .poll(async () => turnCheck(await state()).valid)
             .toBe(true);
-          if (!recoveredDraft) {
-            await leave();
-            await expect(page.locator(".home")).toBeVisible();
-            const draft = await bytes();
-            const [d] = await Promise.all([
-              page.waitForEvent("download"),
-              activate(b("Export game backup")),
-            ]);
-            const path = (await d.path())!;
-            await page.reload();
-            await activate(b("Continue game →"));
-            expect(await bytes()).toBe(draft);
-            await activate(b("Undo move"));
-            await activate(
-              page
-                .locator(".site-header")
-                .getByRole("button", { name: t("Home"), exact: true }),
-            );
-            await page
-              .getByLabel(t("Import game backup"), { exact: true })
-              .setInputFiles(path);
-            await activate(b("Restore backup"));
-            await expect.poll(bytes).toBe(draft);
-            expect((await state()).match!.totals).toEqual(fresh.match!.totals);
-            recoveredDraft = true;
-          }
+          await recover(s.match!.totals);
           await activate(b("End turn →"));
         }
       } else {
@@ -326,6 +327,10 @@ export async function verifyFullMatch(
   over = await finishCheck();
   expect(matchWinner(over)).not.toBeNull();
   expect(over.match!.round).toBeGreaterThanOrEqual(2);
+  const proof=provedMatchDeals[locale==="en"?0:1];
+  expect(matchWinner(over)).toBe(0);
+  expect(over.match!.round).toBe(2);
+  expect(over.match!.totals[0]).toBeGreaterThanOrEqual(102+proof.minimums.reduce<number>((n,v)=>n+v,0));
   expect(recoveredDraft).toBe(true);
   await expect(page.locator(".match-scores")).toBeVisible();
   await expect(page.locator(".match-scores > p")).toHaveCount(4);

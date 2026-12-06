@@ -74,10 +74,10 @@ at `4f93162` after a complete 154-case phone WebKit rerun. Matching production
 review [47633250439](https://github.com/cisohabitat/RunSet/actions/runs/47633250439)
 passed 104 live checks. Neither verifies this follow-up commit.
 
-This follow-up adds 15 unit controls and two bilingual native journeys to main,
-all compatibility profiles and hosted acceptance. Expected gate: 252 units,
+This follow-up adds 17 unit controls and two bilingual native journeys to main,
+all compatibility profiles and hosted acceptance. Expected gate: 254 units,
 937 browser cases (359 main, 156 per compatibility profile, 70 offline,
-40 historical upgrades), and 112 live checks (28/profile). All previous cases,
+40 historical upgrades), and 120 live checks (30/profile). All previous cases,
 20-minute jobs, five-minute offline steps, native target/focus/board floors and
 the 100,000-byte initial gzip budget remain required.
 
@@ -99,7 +99,7 @@ are unchanged. Setup, rules and Opponent guide disclose this endgame exception.
 No unseen rack is used. The native match's human may also request and place the
 real hint when its simple new-meld chooser finds nothing; it retains the full 200-point target, four-game/
 400-action/180-second bounds, independent scoring and actual backup recovery.
-English retains 81004. Chinese uses distinct 81030: 81005's legal empty-rack
+Initial local controls used 81004/81030 (superseded by the proved deals below): 81005's legal empty-rack
 finishes no longer reached the target within the retained fixture limit. The
 same-input conserved reducer audit completed 81030 in two games at 389 points;
 that is discovery evidence, not native-browser acceptance or a strength sample.
@@ -131,6 +131,40 @@ Classic series label, with a regression assertion in the existing series test.
 The final label build passed at 99,892 initial gzip bytes with 80 cached assets;
 all 15 follow-up engine cases and both native bilingual journeys passed locally.
 
-Publish main, require its whole exact-SHA CI, matching READY production, all 112
+The first complete `7fef205` CI passed quality, offline, upgrades and iPad's
+156-case compatibility suite. Main exposed one legacy result fixture still
+expecting passes to end play and a recovery checkpoint confined to one placement
+branch; phone WebKit exposed browser-dependent match scores exceeding the fixture
+limit. The completed legacy fixture is now marked explicitly without pretending
+that its large hand has no legal move. Native full matches use an exact,
+current-rack-only opening control instead of a five-ms heuristic, then actual
+Hint controls. Both literal and hinted placements perform the original backup,
+reload, Undo and restore sequence, awaiting their full persisted rack/table
+checkpoint. Targets, deals, bounds, production AI and all old assertions remain.
+Complete matches now also run in all four release-review profiles: 120 total
+live cases, retaining every former case. A fresh exact-commit gate is required.
+
+The final bounded match controls use two distinct fresh deals, 107854/386592.
+Each has a literal four-meld opening using all 14 genuinely dealt human tiles.
+The actual first computer turns and their choices remain untouched. Independent
+exhaustive rack-only enumeration proves their minimum remaining rack values
+are [52,81,52] and [90,76,98]; no computer can empty its rack before the human.
+After the unchanged first game's 102-point win, the fresh game therefore
+guarantees at least 287/366 cumulative points, above the unchanged 200 target.
+Both witnesses are submitted through native individual tile/destination input,
+with the full backup/reload/Undo/restore checkpoint before legally ending play.
+Two new unit cases check the real shuffle, every physical ID, both lower bounds,
+legal acceptance, scores, save validity and no extra game. Expected units: 254.
+These are deliberately rare lucky opening deals and a lifecycle conformance
+control; they do not establish ordinary match duration or bot strength. Existing
+1,000/5,000-turn and extended-session coverage remains separate and unchanged.
+Local final checks passed all 254 units, both proved native matches and the
+legacy results case, then both built first-use offline matches. Observed totals
+were [288,-67,-101,-120] and [374,-108,-96,-170], each after two games with four
+personal turns in the fresh game. These outcomes satisfy the independently
+proved lower bounds; the production gate still needs all twelve CI jobs and
+120 matching live checks for the new exact SHA.
+
+Publish main, require its whole exact-SHA CI, matching READY production, all 120
 live checks and a final main/production SHA recheck before reporting released.
 Physical-device, older-player and native Mandarin studies remain paused.

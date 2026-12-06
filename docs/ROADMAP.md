@@ -8,7 +8,7 @@ standard timed penalties. See [CLASSIC_RULES](CLASSIC_RULES.md). Implementation
 requires its own complete twelve-job CI and matching hosted gate. The current
 [Classic follow-up](CLASSIC_FOLLOWUP.md) covers proved blocked endings, explicit
 joker/timeout interpretation and standard fixed-length series. Its expected gate
-is 252 units, 937 browser cases and 112 matching live checks.
+is 254 units, 937 browser cases and 120 matching live checks.
 
 The [reliability/accessibility cycle](RELIABILITY_ACCESSIBILITY_ROADMAP.md)
 completed at ca8c113 with all twelve CI jobs in 41188642845 and 96 matching

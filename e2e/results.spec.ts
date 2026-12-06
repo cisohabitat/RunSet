@@ -49,6 +49,8 @@ function blocked() {
   );
   s.turnStart = { table: [], rack: [0] };
   for (let i = 0; i < 3; i++) s = reducer(s, { type: "draw" });
+  // Completed legacy explanation fixture, not a proof that these hands cannot play.
+  s.phase = "over";
   expect(validSave(s)).toBe(true);
   return s;
 }
@@ -174,7 +176,7 @@ for (const [device, width, height, dark, reading] of [
       expect(errors).toEqual([]);
     });
   }
-test("a blocked tie explains seat order and preserves the winner's own remaining total", async ({
+test("a completed legacy blocked tie explains seat order and preserves the winner's own remaining total", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 640 });

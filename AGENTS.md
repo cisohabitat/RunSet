@@ -23,10 +23,19 @@ Hard repair paths inside the same original deadline. Preserve ordinary play
 while a draw remains and zero-budget fallback; disclose the exception in Setup,
 rules and Opponent guide. Native complete matches may use the actual human Hint
 controls at an empty pool, retaining every target/action/score/recovery bound.
-Current native complete-match deals are distinct 81004/81030; 81005's new legal
-empty-rack scores exceeded its fixture's game limit. Keep the 200-point target,
+The human full-match opening control is exact and rack-only, not a five-ms
+heuristic. Later turns use real native Hint controls. Recover both literal and
+hinted drafts with the original backup/reload/Undo/restore sequence and exact
+saved rack/table checkpoints. Full matches also run in release acceptance;
+120 live cases means 30 per profile. Never omit recovery when a hint finishes.
+Current native complete-match deals are distinct 107854/386592, with literal
+14-tile fresh-deal opening witnesses and independently proved opponent rack
+lower bounds. They guarantee a two-game win above 200 under every legal first
+opening choice, rather than depending on a timed heuristic. These are rare lucky
+deals, not a representative-duration or strength sample. Never edit the fresh
+racks or replace actual bot turns. Keep the 200-point target,
 four-game/400-turn/180-second bounds and independent score/recovery assertions.
-Current expected gate: 252 units / 937 browser / 112 live (28/profile), with all
+Current expected gate: 254 units / 937 browser / 120 live (30/profile), with all
 twelve CI jobs and the original geometry, bundle and time limits retained.
 New bilingual native follow-up cases run in main, all compatibility profiles
 and live acceptance, including first-use offline.

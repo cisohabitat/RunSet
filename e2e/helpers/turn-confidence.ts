@@ -141,7 +141,7 @@ export async function verifyTurnConfidence(
     await expect(status).toHaveAttribute("data-turn-state", "waiting");
     await expect.poll(async () => JSON.parse((await save())!).turn).toBe(2);
     const expired = JSON.parse((await save())!);
-    expect(expired.players[0].rack.length).toBe(3);
+    expect(expired.players[0].rack).toEqual([...game.turnStart.rack, ...game.pool.slice(0, 3)]);
     expect(expired.table).toEqual(game.table);
     expect(validSave(expired)).toBe(true);
   } else {

@@ -88,6 +88,15 @@ a cold-compilation race without increasing its limit. Production build is
 translation checks, test discovery and documentation-link/diff checks pass.
 The new exact-commit CI and hosted gates remain required at publication time.
 
+The initial `b3f6c5d` publication's [CI 47624009896](https://github.com/cisohabitat/RunSet/actions/runs/47624009896)
+passed quality and all four historical upgrades, but both offline shards exposed
+old one-tile expiry expectations in move-help and turn-confidence. Those and the
+matching session-comfort expectation now assert the exact restored rack plus the
+first three pool tiles. No case, native action, validity or deadline assertion is
+removed. The correction requires a fresh complete exact-commit gate.
+All four affected offline cases and the timed-break case passed locally after
+the correction, with unchanged timeouts and exact restored-rack/tile assertions.
+
 Physical Apple devices, older-player sessions and native Mandarin listening
 remain paused. The original uploaded specification was unavailable during this
 review; the user's request to follow standard rules selects the publisher's

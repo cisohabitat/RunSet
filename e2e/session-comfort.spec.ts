@@ -206,7 +206,7 @@ test("a timed break retains its deadline and applies one expiry when returning",
   const next = await read(page);
   expect(validSave(next)).toBe(true);
   expect(next.table).toEqual(game.table);
-  expect(next.players[0].rack).toHaveLength(game.players[0].rack.length + 1);
+  expect(next.players[0].rack).toEqual([...game.turnStart.rack, ...game.pool.slice(0, 3)]);
   expect(next.deadline).toBeGreaterThan(game.deadline!);
 });
 test("five-second pace persists and delays only the next opponent plan", async ({

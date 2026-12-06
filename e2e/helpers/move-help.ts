@@ -254,7 +254,7 @@ export async function verifyMoveHelp(
       .toBeGreaterThan(game.turn);
     const after = JSON.parse((await save())!);
     expect(after.table).toEqual(game.table);
-    expect(after.players[0].rack).toHaveLength(game.players[0].rack.length + 1);
+    expect(after.players[0].rack).toEqual([...game.turnStart.rack, ...game.pool.slice(0, 3)]);
     expect(validSave(after)).toBe(true);
   } else {
     await activate(back);

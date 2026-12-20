@@ -73,7 +73,11 @@ export async function verifyClassic(page:Page,context:BrowserContext,info:TestIn
   await expect(page.locator(".winner-calculation")).toContainText("7 = +7");
   await expect(page.getByLabel(t("How scoring works"),{exact:true})).toContainText(t("When nobody can play, each other player loses the difference between their rack value and the lowest rack value. The winner gains those differences."));
   expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
-  delete blocked.rules;await load(blocked);
+  delete blocked.rules;
+  expect(validSave(blocked)).toBe(false);
+  delete blocked.blockedVerified;
+  expect(validSave(blocked)).toBe(true);
+  await load(blocked);
   await expect(page.locator(".winner-card .round-score strong")).toHaveText("+12");
   expect(await state()).toEqual(blocked);
 

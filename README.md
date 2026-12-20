@@ -17,6 +17,7 @@ passes alone, requires retrieved jokers to help form new sets, and keeps valid
 plays at timeout. Existing scores and optional score-target matches are preserved.
 When the pool runs out and their usual chooser finds nothing, every computer
 level also tries table additions and rearrangements within its existing budget.
+If an invalid turn ends with an empty pool, the game restores the turn and reports that no tiles were drawn.
 Full-screen timed play retains the meld-area space with the full penalty warning.
 
 The [cascade review](docs/CASCADE_REVIEW.md) removes superseded styling while

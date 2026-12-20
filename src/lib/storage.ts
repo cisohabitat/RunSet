@@ -123,8 +123,17 @@ function validateSave(value: unknown): value is GameState {
   )
     return false;
   if (s.rules !== undefined && s.rules !== "classic-2025") return false;
-  if (s.phase === "playing" && s.passes === s.players.length && (s.pool.length > 0 || JSON.stringify(s.table) !== JSON.stringify(s.turnStart.table) || JSON.stringify(s.players[s.current].rack) !== JSON.stringify(s.turnStart.rack))) return false;
-  if (s.blockedVerified !== undefined && (s.blockedVerified !== true || s.phase !== "over" || s.pool.length > 0 || s.passes < s.players.length)) return false;
+  const pending = s.phase === "playing" && s.passes === s.players.length;
+  if (s.blockedVerified !== undefined && (
+    s.blockedVerified !== true || s.phase !== "over" ||
+    s.rules !== "classic-2025" || s.passes !== s.players.length
+  )) return false;
+  // Adjudication starts and ends on the same untouched turn boundary.
+  if ((pending || s.blockedVerified) && (
+    s.history?.length || s.players.some(p => !p.rack.length) || s.pool.length ||
+    JSON.stringify(s.table) !== JSON.stringify(s.turnStart.table) ||
+    JSON.stringify(s.players[s.current].rack) !== JSON.stringify(s.turnStart.rack)
+  )) return false;
   if (s.turnSeconds !== undefined && ![0, 60, 120].includes(s.turnSeconds))
     return false;
   if (s.turnSeconds && (!Number.isFinite(s.deadline) || s.deadline! < 0))

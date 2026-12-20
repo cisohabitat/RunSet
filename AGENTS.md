@@ -1,5 +1,7 @@
 # Contributor and agent guidance
 
+Keep all 106 tiles when replacing a partial bot draft. Pending and verified blocked saves must match the untouched turn snapshot with no Undo history. Preserve unmarked legacy results.
+
 Current work: the Classic follow-up in docs/CLASSIC_FOLLOWUP.md. Passes alone
 request a cancellable Worker review; only complete inability proofs end a game.
 Unknown/failed/timed-out searches continue without a winner. Preserve 10-second
@@ -35,7 +37,7 @@ opening choice, rather than depending on a timed heuristic. These are rare lucky
 deals, not a representative-duration or strength sample. Never edit the fresh
 racks or replace actual bot turns. Keep the 200-point target,
 four-game/400-turn/180-second bounds and independent score/recovery assertions.
-Current expected gate: 254 units / 937 browser / 120 live (30/profile), with all
+Current expected gate: 257 units / 937 browser / 120 live (30/profile), with all
 twelve CI jobs and the original geometry, bundle and time limits retained.
 New bilingual native follow-up cases run in main, all compatibility profiles
 and live acceptance, including first-use offline.

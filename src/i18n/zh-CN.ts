@@ -1181,6 +1181,8 @@ const messages: Record<string, string> = {
   "{name} passed.": "{name} 跳过本回合。",
   "{name} drew a tile.": "{name} 摸了一张牌。",
   "{name} played {n} tile{s}.": "{name} 出了 {n} 张牌。",
+  "{name}: invalid turn — {reason} Pool empty. No tiles drawn.":
+    "{name}：本回合不符合规则。{reason} 已撤回操作。牌池已空，没有摸牌。",
   "{name}: invalid turn — {reason} Drew penalty tiles.":
     "{name}：本回合不符合规则。{reason} 已撤回操作，并罚摸牌。",
   "Time’s up. {notice}": "时间到了。{notice}",

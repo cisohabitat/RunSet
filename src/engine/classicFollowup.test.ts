@@ -112,3 +112,37 @@ it("translates the new adjudication, joker, timeout and Classic series explanati
   for(const s of ["Legal play remains. The game continues.","The blocked-game check could not finish. Play continues; no winner was declared.","Reuse a retrieved joker in a new group or run this turn.","On expiry: valid plays stay; draw one if available. An empty rack wins.","Classic series: 4 games. Most game wins takes the series; points break a tie. Equal wins and points share victory.","Games won: 2","Deal game 3 →"])
     expect(t(s)).not.toMatch(/[a-z]/i);
 });
+
+it("returns unused draft tiles when a bot replaces a partial turn", () => {
+  const start = fixture([0, 9, 35, 61]);
+  const draft = reducer(start, { type: "move", ids: [0], target: "new" });
+  const next = reducer(draft, { type: "botTurn", table: [{ id: "tens", tiles: [9, 35, 61] }] });
+  expect(next.phase).toBe("playing");
+  expect(next.players[start.current].rack).toEqual([0]);
+  conserved(next);
+  expect(validSave(next)).toBe(true);
+});
+
+it("reports an empty pool accurately on invalid expiry in both languages", () => {
+  const start = blockedFixture();
+  start.turnSeconds = 60;
+  start.deadline = 60000;
+  const draft = reducer(start, { type: "move", ids: [4], target: "new" });
+  const next = reducer(draft, { type: "tick", now: 60000 });
+  expect(next.notice).toContain("Pool empty. No tiles drawn.");
+  expect(translator(messages)(next.notice)).toContain("牌池已空，没有摸牌。");
+  expect(next.players[start.current].rack).toEqual([4]);
+  expect(next.passes).toBe(1);
+  conserved(next);
+});
+
+it("rejects a blocked completion with a draft or undo history", () => {
+  let s = blockedFixture();
+  for (let i = 0; i < 2; i++) s = reducer(s, { type: "draw" });
+  const done = reducer(s, { type: "blockedReview", seed: s.seed, turn: s.turn, blocked: isBlocked(s) });
+  expect(validSave(done)).toBe(true);
+  expect(validSave({ ...done, history: [done.turnStart] })).toBe(false);
+  done.table[0].tiles.push(done.players[done.current].rack.pop()!);
+  conserved(done);
+  expect(validSave(done)).toBe(false);
+});

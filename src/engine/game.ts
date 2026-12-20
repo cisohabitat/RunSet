@@ -220,7 +220,7 @@ function penaltyTurn(state: GameState, at: number): GameState {
   s.table = copy(s.turnStart.table);
   p.rack = [...s.turnStart.rack, ...s.pool.splice(0, 3)];
   s.lastPlaced = [];
-  return advance(s, `${p.name}: invalid turn — ${check.reason} Drew penalty tiles.`, passed, at);
+  return advance(s, `${p.name}: invalid turn — ${check.reason} ${passed ? "Pool empty. No tiles drawn." : "Drew penalty tiles."}`, passed, at);
 }
 export function reducer(state: GameState, action: Action): GameState {
   if (action.type === "nextRound") return nextRound(state, action.at ?? 0);
@@ -348,7 +348,7 @@ export function reducer(state: GameState, action: Action): GameState {
         { table: copy(s.table), rack: [...p.rack] },
       ];
     s.table = copy(action.table);
-    p.rack = p.rack.filter((id) => !ids.includes(id));
+    p.rack = available.filter((id) => !ids.includes(id));
     if (!turnCheck(s).valid || !turnCheck(s).played.length)
       return action.type === "applyPlan"
         ? state

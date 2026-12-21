@@ -2,6 +2,8 @@
 
 Development and preview servers bind to localhost. Use the committed lockfile with npm ci and audit development dependencies as well as production dependencies.
 
+Vercel blocks framing and restricts scripts, workers and connections to the game origin. Inline CSS supports the game layout. Camera, microphone, location, payment and USB access are disabled.
+
 A free, browser-only tile-rummy game in English and Simplified Chinese. Learn
 with guided practice, then play against one to three computer opponents on
 phone, tablet or desktop. No account, server or database is needed.

@@ -4,6 +4,8 @@
 
 Development and preview servers bind to localhost. Use the committed lockfile with npm ci and audit development dependencies as well as production dependencies.
 
+Vercel blocks framing and restricts scripts, workers and connections to the game origin. Inline CSS supports the game layout. Camera, microphone, location, payment and USB access are disabled.
+
 The current requested fix aligns gameplay with the publisher’s 2025 Classic
 rules: joker manipulation, valid ambiguous openings, blocked-game scoring and
 standard timed penalties. See [CLASSIC_RULES](CLASSIC_RULES.md). Implementation

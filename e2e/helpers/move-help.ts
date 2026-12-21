@@ -46,7 +46,9 @@ export async function verifyMoveHelp(
     { game, locale },
   );
   const activate = async (control: Locator) => {
-    await control.scrollIntoViewIfNeeded();
+    // Centre the target in nested scroll regions so its tap point clears
+    // the sticky toolbar even after the selection changes the page height.
+    await control.evaluate(el => el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" }));
     // Native nested scrolling can settle after the reveal call in WebKit.
     // Poll the original hit condition without scrolling again or forcing input.
     await expect.poll(() => control.evaluate((el) => {

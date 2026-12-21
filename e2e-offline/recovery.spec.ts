@@ -72,6 +72,11 @@ test("a failed-install cache cannot displace the previous usable version during 
         async () => await (await fetch("/assets/prior-view-fixture.js")).text(),
       ),
     ).toBe("prior version kept");
+    expect(await page.evaluate(async () => {
+      const foreign = await caches.open("unrelated-app");
+      await foreign.put("/assets/unrelated.js", new Response("unrelated"));
+      return fetch("/assets/unrelated.js").then(() => "served", () => "offline");
+    })).toBe("offline");
   } finally {
     await writeFile("dist/sw.js", original);
   }

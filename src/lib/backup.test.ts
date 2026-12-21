@@ -43,3 +43,17 @@ it("rejects malformed visible state instead of importing a position that crashes
     ),
   ).toThrow();
 });
+
+it("applies the byte limit to multilingual JSON and rejects empty saved melds", () => {
+  const backup = JSON.parse(exportBackup(practiceGame()));
+  const large = JSON.stringify({ ...backup, extra: "牌".repeat(700000) });
+  expect(large.length).toBeLessThan(MAX_BACKUP_BYTES);
+  expect(() => importBackup(large)).toThrow(/too large/);
+  const empty = { id: "empty", tiles: [] };
+  const { table, players, current } = backup.game;
+  backup.game.history = [{ table: [...table, empty], rack: players[current].rack }];
+  expect(() => importBackup(JSON.stringify(backup))).toThrow();
+  backup.game.history = [];
+  table.push(empty);
+  expect(() => importBackup(JSON.stringify(backup))).toThrow();
+});

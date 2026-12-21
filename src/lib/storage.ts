@@ -59,9 +59,9 @@ function validateSave(value: unknown): value is GameState {
     !Number.isInteger(s.current) ||
     !s.players[s.current] ||
     !Array.isArray(s.pool) ||
-    !Array.isArray(s.table) ||
+    !Array.isArray(s.table) || s.table.length > 106 ||
     !s.turnStart ||
-    !Array.isArray(s.turnStart.table) ||
+    !Array.isArray(s.turnStart.table) || s.turnStart.table.length > 35 ||
     !Array.isArray(s.turnStart.rack) ||
     !Array.isArray(s.lastPlaced) ||
     !Array.isArray(s.log) ||
@@ -85,7 +85,7 @@ function validateSave(value: unknown): value is GameState {
         !Array.isArray(p.rack),
     ) ||
     s.players.filter((p) => p.bot === null).length !== 1 ||
-    s.table.some((m) => typeof m.id !== "string" || !Array.isArray(m.tiles))
+    s.table.some((m) => typeof m.id !== "string" || !Array.isArray(m.tiles) || !m.tiles.length)
   )
     return false;
   if (
@@ -190,9 +190,9 @@ function validateSave(value: unknown): value is GameState {
         if (
           !h ||
           !Array.isArray(h.rack) ||
-          !Array.isArray(h.table) ||
+          !Array.isArray(h.table) || h.table.length > 106 ||
           h.table.some(
-            (m) => !m || typeof m.id !== "string" || !Array.isArray(m.tiles),
+            (m) => !m || typeof m.id !== "string" || !Array.isArray(m.tiles) || !m.tiles.length,
           )
         )
           return true;

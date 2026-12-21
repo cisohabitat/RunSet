@@ -8,13 +8,15 @@ Vercel blocks framing and restricts scripts, workers and connections to the game
 
 GitHub Actions use pinned commits, read-only repository access and temporary checkout credentials. CI audits the lockfile before installation in the quality job. Dependabot checks npm and action versions weekly.
 
+Backups and profiles use a 2 MiB UTF-8 limit. Saved layouts reject empty meld containers. Older open tabs can retrieve assets only from RunSet caches containing an app shell.
+
 The current requested fix aligns gameplay with the publisher’s 2025 Classic
 rules: joker manipulation, valid ambiguous openings, blocked-game scoring and
 standard timed penalties. See [CLASSIC_RULES](CLASSIC_RULES.md). Implementation
 requires its own complete twelve-job CI and matching hosted gate. The current
 [Classic follow-up](CLASSIC_FOLLOWUP.md) covers proved blocked endings, explicit
 joker/timeout interpretation and standard fixed-length series. Its expected gate
-is 257 units, 937 browser cases and 120 matching live checks.
+is 258 units, 937 browser cases and 120 matching live checks.
 
 The [reliability/accessibility cycle](RELIABILITY_ACCESSIBILITY_ROADMAP.md)
 completed at ca8c113 with all twelve CI jobs in 41188642845 and 96 matching

@@ -16,7 +16,7 @@ export function exportBackup(game: GameState): string {
   );
 }
 export function importBackup(raw: string): GameState {
-  if (raw.length > MAX_BACKUP_BYTES)
+  if (raw.length > MAX_BACKUP_BYTES || new TextEncoder().encode(raw).byteLength > MAX_BACKUP_BYTES)
     throw Error(
       "This backup is too large. Choose a RunSet JSON file smaller than 2 MB.",
     );

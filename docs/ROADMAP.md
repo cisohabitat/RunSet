@@ -2,6 +2,8 @@
 
 ## Current status
 
+Development and preview servers bind to localhost. Use the committed lockfile with npm ci and audit development dependencies as well as production dependencies.
+
 The current requested fix aligns gameplay with the publisher’s 2025 Classic
 rules: joker manipulation, valid ambiguous openings, blocked-game scoring and
 standard timed penalties. See [CLASSIC_RULES](CLASSIC_RULES.md). Implementation

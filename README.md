@@ -1,5 +1,7 @@
 # RunSet
 
+Development and preview servers bind to localhost. Use the committed lockfile with npm ci and audit development dependencies as well as production dependencies.
+
 A free, browser-only tile-rummy game in English and Simplified Chinese. Learn
 with guided practice, then play against one to three computer opponents on
 phone, tablet or desktop. No account, server or database is needed.
@@ -73,7 +75,7 @@ contains reproduced defects, fixes and verification limits.
 
 ## Play locally
 
-Use Node.js **20.19+ or 22.12+** (Node 22 LTS recommended).
+Use Node.js **22.12+ on Node 22, Node 24, or Node 26+** for Vitest 5.
 
 ```sh
 git clone https://github.com/cisohabitat/RunSet.git

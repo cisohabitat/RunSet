@@ -1,5 +1,7 @@
 # Contributor and agent guidance
 
+Development and preview servers bind to localhost. Use the committed lockfile with npm ci and audit development dependencies as well as production dependencies.
+
 Keep all 106 tiles when replacing a partial bot draft. Pending and verified blocked saves must match the untouched turn snapshot with no Undo history. Preserve unmarked legacy results.
 
 Current work: the Classic follow-up in docs/CLASSIC_FOLLOWUP.md. Passes alone

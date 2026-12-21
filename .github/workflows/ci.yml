@@ -1,5 +1,7 @@
 name: CI
 on: [push, pull_request]
+permissions:
+  contents: read
 concurrency:
   group: runset-ci-${{ github.ref }}
   cancel-in-progress: true
@@ -8,11 +10,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
+      - run: npm audit --audit-level=moderate
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -22,7 +27,7 @@ jobs:
         run: |
           mkdir -p test-results
           npm run benchmark -- --seeds=1 --budget=20 --out=test-results/benchmark-smoke.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: quality-failure-details
@@ -46,8 +51,10 @@ jobs:
             offline-2,
           ]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -80,7 +87,7 @@ jobs:
           RUNSET_OFFLINE_SHARD: ${{ matrix.suite == 'offline' && '1/2' || '2/2' }}
         run: npx playwright test --config=playwright.offline.config.ts --shard="$RUNSET_OFFLINE_SHARD"
         timeout-minutes: 5
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: browser-failure-${{ matrix.suite }}
@@ -100,11 +107,12 @@ jobs:
       matrix:
         project: [chromium, webkit-phone, webkit-ipad, firefox-desktop]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # Immutable historical ancestors are required; never substitute HEAD.
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -128,7 +136,7 @@ jobs:
         env:
           RUNSET_UPGRADE_PROJECT: ${{ matrix.project }}
         run: npm run test:upgrade -- --project="$RUNSET_UPGRADE_PROJECT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: upgrade-failure-${{ matrix.project }}

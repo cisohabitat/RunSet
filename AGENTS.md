@@ -4,6 +4,8 @@ Development and preview servers bind to localhost. Use the committed lockfile wi
 
 Vercel blocks framing and restricts scripts, workers and connections to the game origin. Inline CSS supports the game layout. Camera, microphone, location, payment and USB access are disabled.
 
+GitHub Actions use pinned commits, read-only repository access and temporary checkout credentials. CI audits the lockfile before installation in the quality job. Dependabot checks npm and action versions weekly.
+
 Keep all 106 tiles when replacing a partial bot draft. Pending and verified blocked saves must match the untouched turn snapshot with no Undo history. Preserve unmarked legacy results.
 
 Current work: the Classic follow-up in docs/CLASSIC_FOLLOWUP.md. Passes alone

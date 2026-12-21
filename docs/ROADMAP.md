@@ -6,6 +6,8 @@ Development and preview servers bind to localhost. Use the committed lockfile wi
 
 Vercel blocks framing and restricts scripts, workers and connections to the game origin. Inline CSS supports the game layout. Camera, microphone, location, payment and USB access are disabled.
 
+GitHub Actions use pinned commits, read-only repository access and temporary checkout credentials. CI audits the lockfile before installation in the quality job. Dependabot checks npm and action versions weekly.
+
 The current requested fix aligns gameplay with the publisher’s 2025 Classic
 rules: joker manipulation, valid ambiguous openings, blocked-game scoring and
 standard timed penalties. See [CLASSIC_RULES](CLASSIC_RULES.md). Implementation

@@ -14,6 +14,7 @@ await rm(output, {recursive: true, force: true});
 await mkdir(output, {recursive: true});
 const run = (file, args, cwd) => execFileSync(file, args, {cwd, stdio: 'pipe', maxBuffer: 32 * 1024 * 1024});
 const fixtures = [];
+const installs = new Map();
 async function workerInfo(dir) {
   const body = await readFile(join(dir, 'dist/sw.js'));
   const cache = body.toString().match(/CACHE=("[^"]+")/)?.[1];
@@ -28,9 +29,22 @@ for (const release of releases) {
     // CI checks out full history. Do not fetch arbitrary refs or substitute HEAD.
     const archive = run('git', ['archive', release.sha], root);
     execFileSync('tar', ['-xf', '-', '-C', source], {input: archive});
-    if (!(await readFile(join(source, 'package-lock.json'))).equals(lock)) throw Error(`${release.id}: historical lock differs; use a separate locked install`);
-    await symlink(join(root, 'node_modules'), join(source, 'node_modules'), 'dir');
-    run(process.execPath, [join(root, 'node_modules/vite/bin/vite.js'), 'build'], source);
+    if ((await readFile(join(source, 'package-lock.json'))).equals(lock)) {
+      await symlink(join(root, 'node_modules'), join(source, 'node_modules'), 'dir');
+    } else {
+      // Pinned clients are build-only. Never start their dev servers.
+      const key = createHash('sha256').update(await readFile(join(source, 'package-lock.json'))).digest('hex');
+      const prefix = join(output, key);
+      if (!installs.has(key)) {
+        await mkdir(prefix);
+        for (const file of ['package.json', 'package-lock.json'])
+          await cp(join(source, file), join(prefix, file));
+        run('npm', ['ci', '--prefix', prefix, '--include=dev', '--ignore-scripts', '--no-audit', '--no-fund'], prefix);
+        installs.set(key, prefix);
+      }
+      await symlink(join(prefix, 'node_modules'), join(source, 'node_modules'), 'dir');
+    }
+    run(process.execPath, [join(source, 'node_modules/vite/bin/vite.js'), 'build'], source);
     await writeFile(join(source, 'dist/upgrade-probe.json'), JSON.stringify({release: release.sha, testOnly: true}));
     // The one labelled probe is the only addition to each historical app/worker.
     run(process.execPath, ['scripts/build-offline.mjs'], source);
@@ -56,6 +70,7 @@ for (const release of releases) {
     await rm(source, {recursive: true, force: true});
   }
 }
+for (const prefix of installs.values()) await rm(prefix, {recursive:true, force:true});
 const candidate = join(output, 'candidate');
 await mkdir(candidate);
 await cp(join(root, 'dist'), join(candidate, 'dist'), {recursive: true});

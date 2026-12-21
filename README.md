@@ -8,6 +8,8 @@ GitHub Actions use pinned commits, read-only repository access and temporary che
 
 Backups and profiles use a 2 MiB UTF-8 limit. Saved layouts reject empty meld containers. Older open tabs can retrieve assets only from RunSet caches containing an app shell.
 
+Run `node scripts/check-security.mjs` to verify repository settings. Add `--live` to check production headers and content types for HTML, JavaScript and the service worker.
+
 A free, browser-only tile-rummy game in English and Simplified Chinese. Learn
 with guided practice, then play against one to three computer opponents on
 phone, tablet or desktop. No account, server or database is needed.

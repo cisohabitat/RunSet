@@ -48,6 +48,9 @@ jobs:
           pactl load-module module-null-sink sink_name=runset
           pactl set-default-sink runset
       - run: npm run build
+      - name: Verify production security headers
+        if: matrix.project == 'chromium' && (github.event_name == 'create' || inputs.production == true)
+        run: node scripts/check-security.mjs --live
       - name: Check connected release journey
         env:
           RUNSET_REVIEW_PROJECT: ${{ matrix.project }}

@@ -17,6 +17,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - run: node scripts/check-security.mjs
       - run: npm audit --audit-level=moderate
       - run: npm ci
       - run: npm run typecheck

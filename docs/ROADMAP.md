@@ -10,6 +10,8 @@ GitHub Actions use pinned commits, read-only repository access and temporary che
 
 Backups and profiles use a 2 MiB UTF-8 limit. Saved layouts reject empty meld containers. Older open tabs can retrieve assets only from RunSet caches containing an app shell.
 
+Run `node scripts/check-security.mjs` to verify repository settings. Add `--live` to check production headers and content types for HTML, JavaScript and the service worker.
+
 The current requested fix aligns gameplay with the publisher’s 2025 Classic
 rules: joker manipulation, valid ambiguous openings, blocked-game scoring and
 standard timed penalties. See [CLASSIC_RULES](CLASSIC_RULES.md). Implementation

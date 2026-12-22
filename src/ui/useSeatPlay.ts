@@ -19,7 +19,7 @@ export function useSeatPlay(root: RefObject<HTMLElement | null>, game:GameState,
     const reduced=matchMedia("(prefers-reduced-motion: reduce)");
     if(reduced.matches || !el.animate) return;
     const index=before.players.slice(0,before.current).filter(p=>p.bot).length;
-    const seat=el.querySelectorAll(".opponent")[index]?.getBoundingClientRect();
+    const seat=el.querySelectorAll(el.classList.contains("table-expanded") ? ".strip-seat" : ".opponent")[index]?.getBoundingClientRect();
     const area=el.querySelector(".table")?.getBoundingClientRect();
     if (!seat?.width || !area) return;
     const ghosts:HTMLElement[]=[];

@@ -1,5 +1,7 @@
 # Contributor and agent guidance
 
+Full screen includes opponent names, rack counts, the active seat and the remaining pool on a compact rail. Only public information is displayed.
+
 Valid melds sit directly on felt. The magnifying glass opens the tile inspector. Selecting tiles brings out placement controls. Invalid groups keep their warning panels.
 
 Immersive landscape play groups the turn and opponent information above the felt. Use Full screen for maximum space. Coaching and comfortable reading remain available.

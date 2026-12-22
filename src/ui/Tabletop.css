@@ -1,4 +1,4 @@
-.game .seat-backs, .game .more-actions .board-choice { display:none }
+.game .seat-strip, .game .seat-backs, .game .more-actions .board-choice { display:none }
 @media (min-width:960px) and (min-height:600px) and (orientation:landscape) {
   .game .more-actions .board-choice { display:inline-flex; align-items:center; min-height:44px }
   .app.playing > .game[data-tabletop] { max-width:none; padding-inline:clamp(12px,1.6vw,32px) }
@@ -150,4 +150,16 @@
       & .board-handle:not([aria-pressed=true]) { color:#fffbe6; background:#0c453966; margin:0 }
     }
   }
+}
+@media (min-width:960px) and (min-height:600px) and (orientation:landscape) {
+
+  .game[data-tabletop] .seat-strip {
+    display:flex; justify-content:space-evenly; align-items:center; flex-wrap:wrap;
+    gap:4px; padding-bottom:6px; font-size:15px; font-weight:600; color:#fff9e4;
+  }
+  .seat-strip > span { padding:3px 12px; background:#103f35; border-radius:16px; overflow-wrap:anywhere }
+  .seat-strip .strip-seat[aria-current] { background:#ffe4a5; color:#203720 }
+  .comfortable-reading .seat-strip > span { font-size:18px }
+  .app.playing:not(.comfortable-reading) .game[data-tabletop].table-expanded .table { padding-block:6px 10px }
+
 }

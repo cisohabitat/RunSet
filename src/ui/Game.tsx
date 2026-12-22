@@ -750,6 +750,15 @@ export function Game({
         aria-label={t("Table melds")}
         tabIndex={0}
       >
+        {tabletop && tableView === "wide" && <div className="seat-strip">
+          {s.players.filter(x=>x.bot).map((x,i)=>
+            <span key={i} className="strip-seat" aria-current={x===p ? "true" : undefined}>
+              <span aria-hidden="true">{x===p ? "▶ " : "▥ "}</span>
+              {x.name} · {x.rack.length}{t(" tiles")}
+              {x===p && <span> · {t("Taking a turn")}</span>}
+            </span>)}
+          <span>{s.pool.length} {t("in the pool")}</span>
+        </div>}
         <div className="table-topline">
           <span>
             {t(

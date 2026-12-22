@@ -1,5 +1,7 @@
 # RunSet improvement roadmap
 
+Visible opponent plays briefly travel from their seat to the table. Reduced motion skips flights. The short tile clack follows the existing sound preference and uses no downloaded audio.
+
 In Tabletop, choose Free layout to drag tiles onto felt or another meld. Drag the dotted grip to position a whole meld. Positions snap and avoid overlaps. Auto arrange restores the flowing layout. Positions are local to the open board and do not affect scores or saved moves.
 
 Tabletop uses emerald felt, an ivory tile finish and a walnut rack. High contrast and forced colours retain their accessible palettes.

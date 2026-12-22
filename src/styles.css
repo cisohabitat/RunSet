@@ -894,27 +894,6 @@ legend {
   font-family: var(--font-ui);
   vertical-align: middle;
 }
-.confetti {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.confetti i {
-  position: absolute;
-  top: -20px;
-  left: calc(var(--i) * 4.2%);
-  width: 6px;
-  height: 12px;
-  background: #d3a55b;
-  animation: confetti 2s ease-in calc(var(--i) * 0.04s) both;
-}
-.confetti i:nth-child(3n) {
-  background: #6f936d;
-}
-.confetti i:nth-child(3n + 1) {
-  background: #bf6756;
-}
 @keyframes tile-in {
   from {
     opacity: 0;
@@ -935,12 +914,6 @@ legend {
 @keyframes pulse {
   50% {
     opacity: 0.3;
-  }
-}
-@keyframes confetti {
-  to {
-    transform: translateY(550px) rotate(540deg);
-    opacity: 0;
   }
 }
 @media (min-width: 1450px) {

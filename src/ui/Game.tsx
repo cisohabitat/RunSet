@@ -1,5 +1,6 @@
 import "./GameLayout.css";
 import "./Tabletop.css";
+import { useSeatPlay } from "./useSeatPlay";
 import { useBoard } from "./useBoard";
 import "./GameStates.css";
 import { useI18n } from "../i18n/I18n";
@@ -100,6 +101,7 @@ export function Game({
     catch { return true; }
   });
   const tabletop = coaching && !embedded && !positionCopy && boardStyle;
+  useSeatPlay(feedbackRoot,s,tabletop,muted);
   const [tableOrder, setTableOrder] = useState<TableOrder>(readTableOrder);
   const displayTable = useMemo(
     () => orderedTable(s.table, coaching ? tableOrder : "placed"),

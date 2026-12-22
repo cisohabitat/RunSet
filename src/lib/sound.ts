@@ -1,6 +1,7 @@
 import { results, type GameState } from "../engine/game";
 export type Cue =
   | "select"
+  | "clack"
   | "place"
   | "draw"
   | "invalid"
@@ -63,6 +64,7 @@ export function sound(cue: Cue, muted: boolean) {
   try {
     const notes: Record<Cue, number[]> = {
       select: [520],
+      clack: [980],
       place: [440, 660],
       draw: [300, 240],
       invalid: [190, 150],
@@ -70,7 +72,7 @@ export function sound(cue: Cue, muted: boolean) {
       win: [523, 659, 784, 1047],
       lose: [392, 330, 262],
     };
-    const duration = cue === "select" ? 0.06 : cue === "place" ? 0.12 : 0.18;
+    const duration = cue === "clack" || cue === "select" ? 0.06 : cue === "place" ? 0.12 : 0.18;
     const volume = cue === "select" ? 0.015 : cue === "win" ? 0.04 : 0.028;
     notes[cue].forEach((freq, i) => {
       const osc = context!.createOscillator(),
@@ -79,7 +81,7 @@ export function sound(cue: Cue, muted: boolean) {
       osc.connect(gain);
       gain.connect(context!.destination);
       osc.frequency.value = freq;
-      osc.type = "sine";
+      osc.type = cue === "clack" ? "triangle" : "sine";
       gain.gain.setValueAtTime(0.0001, t);
       gain.gain.exponentialRampToValueAtTime(volume, t + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);

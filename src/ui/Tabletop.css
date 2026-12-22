@@ -77,3 +77,9 @@
   .game[data-arranging] .landing { outline:3px solid #ecb84d; outline-offset:-3px }
   .game[data-arranging] .empty-table { display:none }
 }
+.seat-play {
+  position:fixed; z-index:42; pointer-events:none; border:3px solid #fff6dc; border-radius:6px;
+  background:repeating-linear-gradient(45deg,#276959 0 3px,#388274 3px 6px);
+  box-shadow:0 4px 8px #142c2866;
+}
+@media (prefers-reduced-motion:reduce) { .seat-play { display:none } }

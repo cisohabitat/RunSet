@@ -4,10 +4,32 @@ type Point = { x: number; y: number };
 const snap = (value: number) => Math.max(0, Math.round(value / 12) * 12);
 export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
   turn: string, play: (target: string, id?: number, to?:number) => void) {
-  const [manual, setManual] = useState(false);
+  const identity = turn.split("/").filter((_,i)=>i!==1).join("/");
+  const storage = "runset.boardPositions.v1";
+  const [initial] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storage) ?? "null");
+      if (saved?.identity===identity && Array.isArray(saved.points) && saved.points.length<=106 &&
+          saved.points.every(([id,p]:[string,Point])=>typeof id==="string" && id.length<=200 &&
+            [p.x,p.y].every(n=>Number.isInteger(n)&&n>=0&&n<=20000)))
+        return new Map<string,Point>(saved.points);
+    } catch { /* Unavailable or damaged layout. */ }
+    return null;
+  });
+  const [manual, setManual] = useState(!!initial);
   const [wide, setWide] = useState(false);
   const [armed, arm] = useState<string|null>(null);
-  const positions = useRef(new Map<string, Point>());
+  const positions = useRef(initial ?? new Map<string, Point>());
+  const remember = () => {
+    try { localStorage.setItem(storage, JSON.stringify({identity,points:[...positions.current]})); }
+    catch { /* Retain positions for this visit. */ }
+  };
+  const gameId = useRef(identity);
+  useLayoutEffect(()=>{
+    if (gameId.current!==identity) {
+      positions.current.clear(); arm(null); setManual(false); gameId.current=identity;
+    }
+  },[identity]);
   const place = useRef(play);
   useLayoutEffect(() => { place.current = play; });
   useLayoutEffect(() => {
@@ -59,6 +81,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       spots.set(key(card),{x:snap(x),y:snap(y)});
       for (const [id,pos] of rest) spots.set(id,pos);
       layout();
+      remember();
       arm(null);
     };
     const keyboard = (e:KeyboardEvent) => {
@@ -83,7 +106,38 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     refresh();
     let drag: {pointer:number; node:HTMLElement; card:HTMLElement|null; x:number; y:number; moved:boolean} | undefined;
     let ghost: HTMLElement | undefined;
+    let frame=0;
+    const table=board.parentElement!;
+    const marker=document.createElement("div");
+    marker.className="board-preview";
+    marker.setAttribute("aria-hidden","true");
+    let latest:PointerEvent|undefined;
+    const follow = () => {
+      frame=0;
+      if(!latest || !drag?.moved || !ghost) return;
+      const e=latest, area=table.getBoundingClientRect();
+      const rack=game.querySelector<HTMLElement>(".rack-tiles");
+      const r=rack?.getBoundingClientRect();
+      const edge=(n:number,a:number,b:number)=>n<a||n>b?0:n<a+36?-6:n>b-36?6:0;
+      const dy=e.clientX>=area.left && e.clientX<=area.right ? edge(e.clientY,area.top,area.bottom):0;
+      const dx=r && e.clientY>=r.top && e.clientY<=r.bottom ? edge(e.clientX,r.left,r.right):0;
+      if(dy) table.scrollTop+=dy;
+      if(dx && rack) rack.scrollLeft+=dx;
+      const target=destination(e);
+      game.querySelector(".landing")?.classList.remove("landing");
+      if (!drag.card && target?.matches(".meld,.rack,.new-meld")) target.classList.add("landing");
+      if (target?.closest(".table") && (drag.card || target.matches(".melds,.table"))) {
+        const bounds=board.getBoundingClientRect(), rect=ghost.getBoundingClientRect();
+        const pos=drag.card ? point(rect.left,rect.top) : point(e.clientX-30,e.clientY-30);
+        const width=Math.min(bounds.width,drag.card?rect.width:146);
+        Object.assign(marker.style,{left:bounds.left+Math.min(pos.x,bounds.width-width)+"px",
+          top:bounds.top+pos.y+"px",width:width+"px",height:(drag.card?rect.height:94)+"px"});
+        if (!marker.isConnected) game.append(marker);
+      } else marker.remove();
+      if(dy||dx) frame=requestAnimationFrame(follow);
+    };
     const reset = () => {
+      cancelAnimationFrame(frame); frame=0; latest=undefined; marker.remove();
       ghost?.remove();
       ghost = undefined;
       if (drag) {
@@ -134,8 +188,8 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
         drag.moved = true;
       }
       if (ghost) ghost.style.translate = dx+"px "+dy+"px";
-      game.querySelector(".landing")?.classList.remove("landing");
-      if (!drag.card) destination(e)?.classList.add("landing");
+      latest=e;
+      if (!frame) frame=requestAnimationFrame(follow);
     };
     const point = (x:number,y:number) => {
       const rect=board.getBoundingClientRect();
@@ -189,10 +243,15 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
   useLayoutEffect(() => {
     const ids = Array.from(root.current?.querySelectorAll<HTMLElement>(".meld[data-meld-id]") ?? [], el=>el.dataset.meldId!);
     const added = ids.find(id=>!previous.current.includes(id));
-    if (pending.current && active && added) positions.current.set(added,pending.current);
+    if (pending.current && active && added) {
+      positions.current.set(added,pending.current);
+      remember();
+    }
     pending.current=null;
     previous.current=ids;
     for (const id of positions.current.keys()) if (!ids.includes(id)) positions.current.delete(id);
   });
-  return {active, wide, manual, armed, arm, toggle:()=>{arm(null);positions.current.clear();setManual(!manual)}};
+  return {active, wide, manual, armed, arm, toggle:()=>{arm(null);positions.current.clear();
+    try { if(manual) localStorage.removeItem(storage); else remember(); } catch { /* optional */ }
+    setManual(!manual)}};
 }

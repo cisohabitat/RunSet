@@ -35,6 +35,11 @@ test("tabletop moves whole melds visually and plays a tile on free felt", async 
   await page.mouse.click(area.x+400,area.y+250);
   await expect(grip).toHaveAttribute("aria-pressed","false");
   expect(await saved()).toBe(before);
+  const placed=await grip.boundingBox();
+  await page.reload();
+  await page.getByRole("button",{name:"Continue game →"}).click();
+  await expect.poll(async()=> (await grip.boundingBox())?.x).toBe(placed!.x);
+  await expect.poll(async()=> (await grip.boundingBox())?.y).toBe(placed!.y);
   const tile=(await page.locator('.rack [data-tile-id="3"]').boundingBox())!;
   await drag(tile.x+20,tile.y+20,area.x+600,area.y+224);
   await expect(page.locator('.table [data-tile-id="3"]')).toBeVisible();

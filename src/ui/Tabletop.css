@@ -143,7 +143,7 @@
       }
       & .meld-actions > button:focus-visible { outline:3px solid #ffdb88; outline-offset:-3px }
       & .meld-actions > .inspect-meld .zoom-word {
-        position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden;
+        display:none;
       }
       & .inspect-meld .zoom-symbol { display:inline-block; width:19px; height:19px; vertical-align:middle }
       & .inspect-meld:is(:hover,:focus-visible) .zoom-symbol {stroke-width:2.6}

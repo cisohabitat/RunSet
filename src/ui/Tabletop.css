@@ -96,3 +96,35 @@
   .game[data-arranging] .board-handle { width:100%; border-radius:6px; background:var(--soft); margin-bottom:8px }
   .game[data-arranging] .board-handle[aria-pressed=true] { outline:2px solid var(--focus); outline-offset:-3px }
 }
+@media (min-width:960px) and (min-height:600px) and (orientation:landscape) {
+
+  .app.playing:not(.comfortable-reading) > .game[data-tabletop]:not(.table-expanded) {
+    padding-block:3px;
+    & .game-context:not(:has(.coach-card)) {
+      display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 12px; align-items:center;
+      & > * { grid-column:1/-1; grid-row:auto }
+      & .game-heading { grid-area:1/1; gap:12px; margin:0 }
+      & .opponents { grid-area:1/2; margin:0; gap:6px }
+      & .opponent { padding:3px 8px }
+      & .turn-help { margin:0; padding:2px }
+      & .turn-clock { margin:0 }
+    }
+    & .table-tools { margin-block:0 }
+    & .status-line { padding-block:2px; min-height:26px }
+    & .rack { padding:0 6px 3px }
+    & .action-bar { padding-block:1px }
+    & .rack-tiles { padding-block:10px 7px }
+  }
+  .app.playing > .game[data-tabletop] .table { padding:10px 12px 14px }
+  .app.playing > .game[data-tabletop] .table-topline { margin-bottom:6px }
+  .app.playing:not(.comfortable-reading) > .game[data-tabletop] .table-tools > span:not(.board-save,.board-clock) { display:none }
+
+}
+@media (min-width:960px) and (min-height:600px) and (orientation:landscape) {
+  .app.playing:not(.comfortable-reading) > .game[data-tabletop].table-expanded {
+    & .status-line { padding-block:1px; min-height:24px }
+    & .rack { padding-block:1px }
+    & .action-bar { padding-block:1px }
+    & .table-tools { margin:0 }
+  }
+}

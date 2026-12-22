@@ -1,5 +1,7 @@
 # Contributor and agent guidance
 
+Valid melds sit directly on felt. The magnifying glass opens the tile inspector. Selecting tiles brings out placement controls. Invalid groups keep their warning panels.
+
 Immersive landscape play groups the turn and opponent information above the felt. Use Full screen for maximum space. Coaching and comfortable reading remain available.
 
 Tabletop acceptance covers English and Simplified Chinese, switching views, screen rotation, zoom, saved moves and keyboard positioning. Chromium also exercises a touch drag and Undo. Browser profiles simulate mobile layouts and do not certify physical hardware.

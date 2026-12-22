@@ -128,3 +128,26 @@
     & .table-tools { margin:0 }
   }
 }
+@media (min-width:960px) and (min-height:600px) and (orientation:landscape) {
+
+  @media (forced-colors:none) {
+    :root:not([data-contrast="high"]) .game[data-tabletop] .table .meld:not(.invalid) {
+      background:transparent; border-color:transparent; box-shadow:none; padding:5px 3px 0;
+      & .meld-actions > :is(.meld-target,.inspect-meld):not([data-suggested-destination]) {
+        color:#fffae9; opacity:1; background:transparent; border-color:transparent;
+      }
+      & .meld-actions > .meld-target:disabled > span:last-child { visibility:hidden }
+      & .meld-actions > .meld-target:enabled:not([data-suggested-destination]),
+      & .meld-actions > .inspect-meld:is(:hover,:focus-visible) {
+        color:white; background:#0d4339; border-radius:8px;
+      }
+      & .meld-actions > button:focus-visible { outline:3px solid #ffdb88; outline-offset:-3px }
+      & .meld-actions > .inspect-meld .zoom-word {
+        position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden;
+      }
+      & .inspect-meld .zoom-symbol { display:inline-block; width:19px; height:19px; vertical-align:middle }
+      & .inspect-meld:is(:hover,:focus-visible) .zoom-symbol {stroke-width:2.6}
+      & .board-handle:not([aria-pressed=true]) { color:#fffbe6; background:#0c453966; margin:0 }
+    }
+  }
+}

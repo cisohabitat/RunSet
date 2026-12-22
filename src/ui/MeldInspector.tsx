@@ -72,7 +72,11 @@ export function MeldInspector({
         disabled={disabled}
         onClick={() => setOpen(true)}
       >
-        {selection ? countLabel : t("Zoom")}
+        {selection ? countLabel : <>
+          <svg className="zoom-symbol" aria-hidden="true" width="0" height="0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <circle cx="10" cy="10" r="7"/><path d="M15 15l7 7M6 10h8m-4-4v8"/>
+          </svg><span className="zoom-word">{t("Zoom")}</span>
+        </>}
       </button>
       {open && (
         <dialog

@@ -69,7 +69,7 @@ production and [live review 47633250439](https://github.com/cisohabitat/RunSet/a
 Counts at that release: 237 units, 929 browser cases and 104 live checks.
 The review subsequently identified additional Classic gaps; see
 [CLASSIC_FOLLOWUP](CLASSIC_FOLLOWUP.md). Its current expected gate is 258 units,
-937 browser cases (359 main, 156 per compatibility profile, 70 offline,
+938 browser cases (360 main, 156 per compatibility profile, 70 offline,
 40 upgrades), and 120 live checks (30/profile). Retain all prior journeys.
 The preceding commit's success does not verify this follow-up.
 

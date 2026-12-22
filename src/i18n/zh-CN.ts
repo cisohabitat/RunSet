@@ -4,6 +4,10 @@ import { translator } from "./translate";
 const messages: Record<string, string> = {
   "Switch to Classic view": "切换到经典视图",
   "Switch to Tabletop mode": "切换到桌面模式",
+  "Free layout": "自由摆放",
+  "Auto arrange": "自动排列",
+  "Move meld": "移动牌组",
+  "Drag to move this meld": "拖动此处移动整组牌",
   "Replay recent turns": "回看最近回合",
   "Recent public turns": "回看已完成的回合",
   "Last six completed turns from this visit. Reloading or replacing a game clears this replay. Timed games keep running.": "这次打开页面后，最多回看六个已完成回合。重新载入或更换牌局会清空记录。限时牌局仍会计时。",

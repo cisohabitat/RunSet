@@ -1,5 +1,6 @@
 import "./GameLayout.css";
 import "./Tabletop.css";
+import { useBoard } from "./useBoard";
 import "./GameStates.css";
 import { useI18n } from "../i18n/I18n";
 import {
@@ -390,6 +391,8 @@ export function Game({
     dispatch({ type: "move", ids, target });
     clearSelection();
   };
+  const board = useBoard(feedbackRoot, tabletop, [s.seed,s.turn,s.match?.round].join("/"),
+    (target,id) => { if (id !== undefined) move(target, activeSelected.includes(id) ? activeSelected : [id]); });
   const newMeldTouch = useTouchClick(() => move("new"));
   const drop = (e: React.DragEvent, target: string) => {
     e.preventDefault();
@@ -441,6 +444,7 @@ export function Game({
       aria-label={embedded ? t("Practice table") : undefined}
       ref={feedbackRoot}
       aria-describedby={coachTarget ? "practice-instructions" : undefined}
+      data-arranging={board.active || undefined}
       data-tabletop={tabletop || undefined}
       className={`game ${touch ? "touch-friendly" : ""} ${tableView === "wide" ? "table-expanded" : ""}`}
       onKeyDown={(e) => {
@@ -703,6 +707,8 @@ export function Game({
           >
             {t("Table end ↓")}
           </button>
+          {tabletop && <button className="text-button board-arrange" aria-pressed={board.manual}
+            onClick={board.toggle}>{t(board.manual ? "Auto arrange" : "Free layout")}</button>}
           <span>{t("Scroll the table to see more groups and runs.")}</span>
           {tableView === "wide" && (
             <span className="board-save" role="status">
@@ -776,6 +782,7 @@ export function Game({
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => drop(e, m.id)}
               >
+                {board.active && <span className="board-handle" title={t("Drag to move this meld")}>⠿ {t("Move meld")}</span>}
                 <div className="meld-tiles">
                   {info.ordered.map((id) => (
                     <Tile

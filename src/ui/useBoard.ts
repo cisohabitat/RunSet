@@ -1,0 +1,172 @@
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+
+type Point = { x: number; y: number };
+const snap = (value: number) => Math.max(0, Math.round(value / 12) * 12);
+export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
+  turn: string, play: (target: string, id?: number) => void) {
+  const [manual, setManual] = useState(false);
+  const [wide, setWide] = useState(false);
+  const positions = useRef(new Map<string, Point>());
+  const place = useRef(play);
+  useLayoutEffect(() => { place.current = play; });
+  useLayoutEffect(() => {
+    const query = matchMedia("(min-width:960px) and (min-height:600px) and (orientation:landscape)");
+    const update = () => setWide(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  const active = enabled && wide && manual;
+  useLayoutEffect(() => {
+    const game = root.current;
+    const board = game?.querySelector<HTMLElement>(".table > .melds");
+    if (!game || !board || !active) return;
+    const spots = positions.current;
+    const cards = () => Array.from(board.children) as HTMLElement[];
+    const key = (el: HTMLElement) => el.dataset.meldId ?? "";
+    const layout = () => {
+      const items = cards();
+      const width = board.clientWidth;
+      if (!width) return;
+      const occupied: (Point & {w:number; h:number})[] = [];
+      let bottom = 0;
+      const order = Array.from(spots.keys());
+      const rank = (el: HTMLElement) => spots.has(key(el)) ? order.indexOf(key(el)) : order.length;
+      for (const el of items.sort((a,b) => rank(a) - rank(b))) {
+        const w = el.offsetWidth, h = el.offsetHeight;
+        const saved = spots.get(key(el));
+        let x = Math.min(saved?.x ?? 0, Math.max(0,width-w)), y = saved?.y ?? 0;
+        for (;;) {
+          const conflict = occupied.find(r => x < r.x+r.w+10 && x+w+10 > r.x && y < r.y+r.h+10 && y+h+10 > r.y);
+          if (!conflict) break;
+          x = conflict.x + conflict.w + 12;
+          if (x+w > width) {
+            x = 0;
+            y = Math.min(...occupied.filter(r => r.y+r.h+10 > y).map(r => r.y+r.h+12));
+          }
+        }
+        occupied.push({x,y,w,h});
+        el.style.left = x+"px";
+        el.style.top = y+"px";
+        bottom = Math.max(bottom,y+h);
+      }
+      board.style.height = bottom + 84 + "px";
+    };
+    const observer = new ResizeObserver(layout);
+    const refresh = () => {
+      observer.disconnect();
+      observer.observe(board);
+      cards().forEach(el => observer.observe(el));
+      layout();
+    };
+    const mutation = new MutationObserver(refresh);
+    mutation.observe(board, {childList:true});
+    refresh();
+    let drag: {pointer:number; node:HTMLElement; card:HTMLElement|null; x:number; y:number; moved:boolean} | undefined;
+    let ghost: HTMLElement | undefined;
+    const reset = () => {
+      ghost?.remove();
+      ghost = undefined;
+      if (drag) {
+        drag.node.style.removeProperty("translate");
+        drag.node.classList.remove("lifting");
+        drag = undefined;
+      }
+      game.querySelector(".landing")?.classList.remove("landing");
+    };
+    let dragged = false;
+    const click = (e:MouseEvent) => {
+      if (dragged && e.detail) { e.preventDefault(); e.stopPropagation(); }
+      dragged = false;
+    };
+    const down = (e: PointerEvent) => {
+      dragged = false;
+      if (!e.isPrimary || e.button || !(e.target instanceof Element) || e.target.closest("dialog")) return;
+      const node = e.target.closest<HTMLElement>(".board-handle,.tile[data-tile-id]:not(:disabled)");
+      if (!node || !node.closest(".rack-tiles,.melds")) return;
+      const card = node.classList.contains("board-handle") ? node.closest<HTMLElement>(".meld") : null;
+      reset();
+      drag = {pointer:e.pointerId,node:card ?? node,card,x:e.clientX,y:e.clientY,moved:false};
+      node.setPointerCapture(e.pointerId);
+    };
+    const destination = (e:PointerEvent) => document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>(".meld,.new-meld,.rack,.melds,.table");
+    const move = (e:PointerEvent) => {
+      if (!drag || drag.pointer!==e.pointerId) return;
+      const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+      if (!drag.moved && Math.hypot(dx,dy)<=8) return;
+      if (!drag.moved) {
+        const rect = drag.node.getBoundingClientRect();
+        ghost = drag.node.cloneNode(true) as HTMLElement;
+        ghost.inert = true;
+        ghost.setAttribute("aria-hidden", "true");
+        ghost.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+        ghost.classList.add("board-ghost");
+        Object.assign(ghost.style, {position:"fixed", left:rect.left+"px", top:rect.top+"px",
+          width:rect.width+"px", height:rect.height+"px", zIndex:"100", transform:"none"});
+        game.append(ghost);
+        drag.node.classList.add("lifting");
+        drag.moved = true;
+      }
+      if (ghost) ghost.style.translate = dx+"px "+dy+"px";
+      game.querySelector(".landing")?.classList.remove("landing");
+      if (!drag.card) destination(e)?.classList.add("landing");
+    };
+    const point = (x:number,y:number) => {
+      const rect=board.getBoundingClientRect();
+      return {x:snap(x-rect.left),y:snap(y-rect.top)};
+    };
+    const up = (e:PointerEvent) => {
+      if (!drag || drag.pointer!==e.pointerId) return;
+      const {card,node,moved}=drag;
+      dragged = moved;
+      const target=destination(e);
+      const rect=(ghost ?? node).getBoundingClientRect();
+      reset();
+      if (!moved || !target || !game.contains(target)) return;
+      if (card) {
+        if (target.closest(".table")) {
+          const rest = Array.from(spots).filter(([id]) => id !== key(card));
+          spots.clear();
+          spots.set(key(card),point(rect.left,rect.top));
+          for (const [id,pos] of rest) spots.set(id,pos);
+          layout();
+        }
+        return;
+      }
+      const dest = target.closest(".rack") ? "rack" : target.dataset.meldId ?? "new";
+      if (dest==="new") pending.current=point(e.clientX-30,e.clientY-30);
+      place.current(dest, Number(node.dataset.tileId));
+    };
+    const prevent = (e:DragEvent) => { if (drag) e.preventDefault(); };
+    game.addEventListener("click",click,true);
+    game.addEventListener("dragstart",prevent,true);
+    game.addEventListener("pointerdown",down,true);
+    game.addEventListener("pointermove",move,true);
+    game.addEventListener("pointerup",up,true);
+    game.addEventListener("pointercancel",reset,true);
+    window.addEventListener("blur", reset);
+    return () => {
+      reset(); observer.disconnect(); mutation.disconnect();
+      game.removeEventListener("click",click,true);
+      game.removeEventListener("dragstart",prevent,true);
+      game.removeEventListener("pointerdown",down,true);
+      game.removeEventListener("pointermove",move,true);
+      game.removeEventListener("pointerup",up,true);
+      game.removeEventListener("pointercancel",reset,true);
+      window.removeEventListener("blur",reset);
+      board.style.removeProperty("height");
+      cards().forEach(el=>{el.style.removeProperty("left");el.style.removeProperty("top")});
+    };
+  }, [root, active, turn]);
+  const pending = useRef<Point | null>(null);
+  const previous = useRef<string[]>([]);
+  useLayoutEffect(() => {
+    const ids = Array.from(root.current?.querySelectorAll<HTMLElement>(".meld[data-meld-id]") ?? [], el=>el.dataset.meldId!);
+    const added = ids.find(id=>!previous.current.includes(id));
+    if (pending.current && active && added) positions.current.set(added,pending.current);
+    pending.current=null;
+    previous.current=ids;
+    for (const id of positions.current.keys()) if (!ids.includes(id)) positions.current.delete(id);
+  });
+  return {active, manual, toggle:()=>{positions.current.clear();setManual(!manual)}};
+}

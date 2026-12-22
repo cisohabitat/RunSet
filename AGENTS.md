@@ -1,5 +1,7 @@
 # Contributor and agent guidance
 
+In Tabletop, choose Free layout to drag tiles onto felt or another meld. Drag the dotted grip to position a whole meld. Positions snap and avoid overlaps. Auto arrange restores the flowing layout. Positions are local to the open board and do not affect scores or saved moves.
+
 Tabletop uses emerald felt, an ivory tile finish and a walnut rack. High contrast and forced colours retain their accessible palettes.
 
 Tabletop mode is the default for landscape play from 960 × 600. More → Find and arrange tiles switches to Classic view. Full screen and Table only remain available from View. Seat backs are decorative and reveal no private tiles.
@@ -51,7 +53,7 @@ opening choice, rather than depending on a timed heuristic. These are rare lucky
 deals, not a representative-duration or strength sample. Never edit the fresh
 racks or replace actual bot turns. Keep the 200-point target,
 four-game/400-turn/180-second bounds and independent score/recovery assertions.
-Current expected gate: 258 units / 937 browser / 120 live (30/profile), with all
+Current expected gate: 258 units / 938 browser / 120 live (30/profile), with all
 twelve CI jobs and the original geometry, bundle and time limits retained.
 New bilingual native follow-up cases run in main, all compatibility profiles
 and live acceptance, including first-use offline.

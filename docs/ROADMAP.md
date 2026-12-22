@@ -1,5 +1,7 @@
 # RunSet improvement roadmap
 
+In Tabletop, choose Free layout to drag tiles onto felt or another meld. Drag the dotted grip to position a whole meld. Positions snap and avoid overlaps. Auto arrange restores the flowing layout. Positions are local to the open board and do not affect scores or saved moves.
+
 Tabletop uses emerald felt, an ivory tile finish and a walnut rack. High contrast and forced colours retain their accessible palettes.
 
 Tabletop mode is the default for landscape play from 960 × 600. More → Find and arrange tiles switches to Classic view. Full screen and Table only remain available from View. Seat backs are decorative and reveal no private tiles.
@@ -22,7 +24,7 @@ standard timed penalties. See [CLASSIC_RULES](CLASSIC_RULES.md). Implementation
 requires its own complete twelve-job CI and matching hosted gate. The current
 [Classic follow-up](CLASSIC_FOLLOWUP.md) covers proved blocked endings, explicit
 joker/timeout interpretation and standard fixed-length series. Its expected gate
-is 258 units, 937 browser cases and 120 matching live checks.
+is 258 units, 938 browser cases and 120 matching live checks.
 
 The [reliability/accessibility cycle](RELIABILITY_ACCESSIBILITY_ROADMAP.md)
 completed at ca8c113 with all twelve CI jobs in 41188642845 and 96 matching

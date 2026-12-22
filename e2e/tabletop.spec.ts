@@ -1,0 +1,32 @@
+import { test, expect } from "@playwright/test";
+import { landscapePosition } from "./helpers/landscape";
+
+test("tabletop moves whole melds visually and plays a tile on free felt", async ({page}) => {
+  const game = landscapePosition();
+  delete game.turnSeconds;
+  delete game.deadline;
+  await page.setViewportSize({width:1440,height:960});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),game);
+  await page.goto("/");
+  await page.getByRole("button",{name:"Continue game →"}).click();
+  const saved = ()=>page.evaluate(()=>localStorage.getItem("runset.save.v1"));
+  const before=await saved();
+  await page.getByRole("button",{name:"Free layout"}).click();
+  const grip=page.locator(".board-handle").first();
+  const first=(await grip.boundingBox())!;
+  const area=(await page.locator(".melds").boundingBox())!;
+  const drag=async(x:number,y:number,toX:number,toY:number)=>{
+    await page.mouse.move(x,y);await page.mouse.down();
+    await page.mouse.move(toX,toY,{steps:10});await page.mouse.up();
+  };
+  await drag(first.x+20,first.y+20,area.x+200,area.y+222);
+  await expect.poll(async()=> (await grip.boundingBox())!.y).toBeGreaterThan(first.y+100);
+  expect(await saved()).toBe(before);
+  const tile=(await page.locator('.rack [data-tile-id="3"]').boundingBox())!;
+  await drag(tile.x+20,tile.y+20,area.x+600,area.y+224);
+  await expect(page.locator('.table [data-tile-id="3"]')).toBeVisible();
+  await expect.poll(async()=>JSON.parse((await saved())!).history?.length).toBe(1);
+  await page.getByRole("button",{name:"Auto arrange"}).click();
+  await page.getByRole("button",{name:"Undo move"}).click();
+  await expect(page.locator('.rack [data-tile-id="3"]')).toBeVisible();
+});

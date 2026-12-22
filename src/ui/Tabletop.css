@@ -34,17 +34,16 @@
 
 @media (min-width:960px) and (min-height:600px) and (orientation:landscape) and (forced-colors:none) {
   :root:not([data-contrast="high"]) .game[data-tabletop] {
-    --wood: repeating-linear-gradient(178deg,#3b190e20 0 1px,transparent 2px 6px),
+    --wood: linear-gradient(#3b190e20 1px,transparent 1px) 0 0 / 100% 6px,
       linear-gradient(175deg,#925634,#60341f 58%,#814329);
     & > .table {
       background:
-        repeating-linear-gradient(55deg,transparent 0 2px,#ffffff06 2px 3px),
-        repeating-linear-gradient(125deg,transparent 0 3px,#001b150b 3px 4px),
-        radial-gradient(ellipse at 48% 25%,#267860,#125947 64%,#0c4539) padding-box,
-        var(--wood);
+        radial-gradient(#ffffff0a 0.65px,transparent 0.8px) 0 0 / 5px 5px,
+        radial-gradient(ellipse at 48% 25%,#267860,#125947 64%,#0c4539);
       border:1px solid #7d4a2c;
       box-shadow:inset 0 0 0 3px #7d4a2c,inset 0 0 0 4px #e4bd7799,inset 0 4px 16px #05281f99,0 2px 0 #482714;
     }
+    & .meld-inspector[open] { position:fixed; inset:0; margin:auto; transform:none }
     & .table .table-topline { background:#104638; padding-inline:8px; border-radius:6px }
     & .table :is(.empty-table,.empty-table h2,.empty-table p,.table-topline) { color:#fff7de }
     & .table .new-meld:not([data-suggested-destination]) {
@@ -54,7 +53,7 @@
     & .table .meld:not(.invalid) {
       background:var(--paper); border-color:var(--line); box-shadow:0 3px 6px #041e1844;
     }
-    & .table .meld.invalid { background:var(--paper); border:2px solid var(--red) }
+    & .table .meld.invalid { background:var(--paper); border-color:var(--red) }
     & .rack-tiles {
       background:var(--wood); border-radius:10px;
       box-shadow:inset 0 4px 7px #35190988,inset 0 -4px #492412,inset 0 -6px #d29760;

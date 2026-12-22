@@ -1,5 +1,7 @@
 # Contributor and agent guidance
 
+Tabletop mode is the default for landscape play from 960 × 600. More → Find and arrange tiles switches to Classic view. Full screen and Table only remain available from View. Seat backs are decorative and reveal no private tiles.
+
 Development and preview servers bind to localhost. Use the committed lockfile with npm ci and audit development dependencies as well as production dependencies.
 
 Vercel blocks framing and restricts scripts, workers and connections to the game origin. Inline CSS supports the game layout. Camera, microphone, location, payment and USB access are disabled.

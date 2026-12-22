@@ -1,5 +1,7 @@
 # RunSet improvement roadmap
 
+Tabletop mode is the default for landscape play from 960 × 600. More → Find and arrange tiles switches to Classic view. Full screen and Table only remain available from View. Seat backs are decorative and reveal no private tiles.
+
 ## Current status
 
 Development and preview servers bind to localhost. Use the committed lockfile with npm ci and audit development dependencies as well as production dependencies.

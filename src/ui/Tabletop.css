@@ -1,0 +1,33 @@
+.game .seat-backs, .game .more-actions .board-choice { display:none }
+@media (min-width:960px) and (min-height:600px) and (orientation:landscape) {
+  .game .more-actions .board-choice { display:inline-flex; align-items:center; min-height:44px }
+  .app.playing > .game[data-tabletop] { max-width:none; padding-inline:clamp(12px,1.6vw,32px) }
+  .game[data-tabletop] .opponents { justify-content:center }
+  .game[data-tabletop] .opponent { justify-content:center; border-radius:20px; min-width:0 }
+  .game[data-tabletop] [data-seat=west] { order:-1 }
+  .game[data-tabletop] .pool-count { margin-inline-start:auto }
+  .game[data-tabletop] .table { border-radius:24px }
+  .game[data-tabletop] .seat-backs { display:flex; padding-left:5px; flex:none }
+  .game[data-tabletop] .seat-backs i {
+    width:13px; height:23px; border:1px solid #fff3cb; border-radius:3px; margin-left:-6px;
+    background:repeating-linear-gradient(45deg,#276959 0 2px,#388274 2px 4px);
+    box-shadow:0 2px 1px #142c2866;
+  }
+  .game[data-tabletop] .opponent.is-turn { box-shadow:inset 0 0 0 2px #af873f }
+  .game[data-tabletop] .pool-count strong { border:1px solid currentColor; padding:0 6px; border-radius:4px; box-shadow:-3px 2px var(--paper),-4px 3px currentColor }
+}
+@media (min-width:1200px) and (min-height:800px) and (orientation:landscape) {
+  .app.playing:not(.comfortable-reading) > .game[data-tabletop]:not(.table-expanded):has([data-seat=west]) {
+    position:relative; padding-inline:136px;
+  }
+  .app.playing:not(.comfortable-reading) > .game[data-tabletop]:not(.table-expanded) .opponent:is([data-seat=west],[data-seat=east]) {
+    position:absolute; top:42%; width:116px; flex-direction:column; text-align:center;
+    padding:16px 6px; gap:8px; border-radius:16px; overflow-wrap:anywhere;
+  }
+  .game[data-tabletop] [data-seat=west] { left:10px }
+  .game[data-tabletop] [data-seat=east] { right:10px }
+}
+@media (max-width:1199px), (max-height:799px) {
+  .game[data-tabletop] .opponents:has([data-seat=west]) .seat-backs { display:none }
+  .game[data-tabletop] .opponent > div { min-width:0; overflow-wrap:anywhere }
+}

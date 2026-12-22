@@ -2,6 +2,8 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Switch to Classic view": "切换到经典视图",
+  "Switch to Tabletop mode": "切换到桌面模式",
   "Replay recent turns": "回看最近回合",
   "Recent public turns": "回看已完成的回合",
   "Last six completed turns from this visit. Reloading or replacing a game clears this replay. Timed games keep running.": "这次打开页面后，最多回看六个已完成回合。重新载入或更换牌局会清空记录。限时牌局仍会计时。",

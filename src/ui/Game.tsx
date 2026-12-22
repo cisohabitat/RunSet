@@ -1,4 +1,5 @@
 import "./GameLayout.css";
+import "./Tabletop.css";
 import "./GameStates.css";
 import { useI18n } from "../i18n/I18n";
 import {
@@ -93,6 +94,11 @@ export function Game({
     guidance?: Pick<MoveHelpData, "reason" | "next">;
   } | null>(null);
   const practiceOpener = useRef<HTMLButtonElement>(null);
+  const [boardStyle, setBoardStyle] = useState(() => {
+    try { return localStorage.getItem("runset.boardStyle") !== "classic"; }
+    catch { return true; }
+  });
+  const tabletop = coaching && !embedded && !positionCopy && boardStyle;
   const [tableOrder, setTableOrder] = useState<TableOrder>(readTableOrder);
   const displayTable = useMemo(
     () => orderedTable(s.table, coaching ? tableOrder : "placed"),
@@ -435,6 +441,7 @@ export function Game({
       aria-label={embedded ? t("Practice table") : undefined}
       ref={feedbackRoot}
       aria-describedby={coachTarget ? "practice-instructions" : undefined}
+      data-tabletop={tabletop || undefined}
       className={`game ${touch ? "touch-friendly" : ""} ${tableView === "wide" ? "table-expanded" : ""}`}
       onKeyDown={(e) => {
         if (
@@ -531,8 +538,12 @@ export function Game({
               .map((x, i) => (
                 <div
                   className={`opponent ${x === p ? "is-turn" : ""}`}
+                  data-seat={["north","west","east"][i]}
                   key={x.name}
                 >
+                  {tabletop && <span className="seat-backs" aria-hidden="true">
+                    {Array.from({length: Math.min(x.rack.length, 7)}, (_, n) => <i key={n}/>)}
+                  </span>}
                   <span className="avatar">{t(["✳", "◈", "✦"][i])}</span>
                   <div>
                     <strong>{x.name}</strong>
@@ -1207,6 +1218,14 @@ export function Game({
                     aria-label={t("Find and arrange tiles")}
                   >
                     <h3>{t("Find and arrange tiles")}</h3>
+                    {coaching && !embedded && !positionCopy && (
+                      <button className="text-button board-choice" aria-pressed={boardStyle}
+                        onClick={() => {
+                          setBoardStyle(!boardStyle);
+                          try { localStorage.setItem("runset.boardStyle", boardStyle ? "classic" : "tabletop"); }
+                          catch { /* Session preference remains usable. */ }
+                        }}>{t(boardStyle ? "Switch to Classic view" : "Switch to Tabletop mode")}</button>
+                    )}
                     {coaching && (
                       <details className="tile-markings">
                         <summary>{t("Tile markings")}</summary>

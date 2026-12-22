@@ -83,3 +83,16 @@
   box-shadow:0 4px 8px #142c2866;
 }
 @media (prefers-reduced-motion:reduce) { .seat-play { display:none } }
+@media (min-width:960px) and (min-height:600px) and (orientation:landscape) {
+  .game .more-actions .board-zoom { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px }
+  .board-zoom select { min-height:44px; max-width:100%; font:inherit; background:var(--paper); color:var(--ink) }
+  .game[data-board-zoom=fit] .melds { gap:6px }
+  .game[data-board-zoom=fit] .melds > .meld { padding-inline:4px; padding-block-start:5px }
+  .game[data-board-zoom="125"] { --face:60px; --tall:82px; --numeral:34px }
+  .game[data-board-zoom="150"] { --face:72px; --tall:98px; --numeral:40px }
+  .app.playing > .game:is([data-board-zoom="125"],[data-board-zoom="150"]) .table .meld .meld-tiles .tile {
+    width:var(--face); min-width:var(--face); height:var(--tall); min-height:var(--tall); font-size:var(--numeral);
+  }
+  .game[data-arranging] .board-handle { width:100%; border-radius:6px; background:var(--soft); margin-bottom:8px }
+  .game[data-arranging] .board-handle[aria-pressed=true] { outline:2px solid var(--focus); outline-offset:-3px }
+}

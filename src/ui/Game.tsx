@@ -96,6 +96,7 @@ export function Game({
     guidance?: Pick<MoveHelpData, "reason" | "next">;
   } | null>(null);
   const practiceOpener = useRef<HTMLButtonElement>(null);
+  const [zoom, setZoom] = useState("100");
   const [boardStyle, setBoardStyle] = useState(() => {
     try { return localStorage.getItem("runset.boardStyle") !== "classic"; }
     catch { return true; }
@@ -446,6 +447,7 @@ export function Game({
       aria-label={embedded ? t("Practice table") : undefined}
       ref={feedbackRoot}
       aria-describedby={coachTarget ? "practice-instructions" : undefined}
+      data-board-zoom={tabletop ? zoom : undefined}
       data-arranging={board.active || undefined}
       data-tabletop={tabletop || undefined}
       className={`game ${touch ? "touch-friendly" : ""} ${tableView === "wide" ? "table-expanded" : ""}`}
@@ -784,7 +786,12 @@ export function Game({
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => drop(e, m.id)}
               >
-                {board.active && <span className="board-handle" title={t("Drag to move this meld")}>⠿ {t("Move meld")}</span>}
+                {board.active && <button className="board-handle"
+                  aria-pressed={board.armed===m.id}
+                  aria-label={t("Move meld")+" "+(s.table.indexOf(m)+1)}
+                  aria-description={t("Drag, use arrow keys, or tap here then tap empty felt.")}
+                  onClick={()=>board.arm(board.armed===m.id ? null : m.id)}>
+                  ⠿ {t(board.armed===m.id ? "Tap empty felt" : "Move meld")}</button>}
                 <div className="meld-tiles">
                   {info.ordered.map((id) => (
                     <Tile
@@ -1244,10 +1251,16 @@ export function Game({
                         <p>{t("Highlighted tile: part of the hint, not a move already played.")}</p>
                       </details>
                     )}
+                    {tabletop && <label className="board-choice board-zoom">{t("Board zoom")}
+                      <select value={zoom} onChange={e=>setZoom(e.currentTarget.value)}>
+                        <option value="fit">{t("Fit more melds")}</option>
+                        <option value="100">100%</option><option value="125">125%</option><option value="150">150%</option>
+                      </select>
+                    </label>}
                     {coaching && (
                       <TableArrangement
                         value={tableOrder}
-                        onChange={setTableOrder}
+                        onChange={order=>{if(board.active) board.toggle(); setTableOrder(order)}}
                       />
                     )}
                     <div

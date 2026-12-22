@@ -6,6 +6,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
   turn: string, play: (target: string, id?: number) => void) {
   const [manual, setManual] = useState(false);
   const [wide, setWide] = useState(false);
+  const [armed, arm] = useState<string|null>(null);
   const positions = useRef(new Map<string, Point>());
   const place = useRef(play);
   useLayoutEffect(() => { place.current = play; });
@@ -52,6 +53,24 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       }
       board.style.height = bottom + 84 + "px";
     };
+    const shift = (card:HTMLElement,x:number,y:number) => {
+      const rest = Array.from(spots).filter(([id]) => id !== key(card));
+      spots.clear();
+      spots.set(key(card),{x:snap(x),y:snap(y)});
+      for (const [id,pos] of rest) spots.set(id,pos);
+      layout();
+      arm(null);
+    };
+    const keyboard = (e:KeyboardEvent) => {
+      if (!(e.target instanceof Element) || !e.target.closest(".board-handle")) return;
+      const card = e.target.closest<HTMLElement>(".meld");
+      if (!card || !["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) return;
+      e.preventDefault();
+      const step = e.shiftKey ? 96 : 24;
+      shift(card,card.offsetLeft + (e.key==="ArrowRight"?step:e.key==="ArrowLeft"?-step:0),
+        card.offsetTop + (e.key==="ArrowDown"?step:e.key==="ArrowUp"?-step:0));
+      card.scrollIntoView({block:"nearest",inline:"nearest"});
+    };
     const observer = new ResizeObserver(layout);
     const refresh = () => {
       observer.disconnect();
@@ -76,6 +95,13 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     };
     let dragged = false;
     const click = (e:MouseEvent) => {
+      if (!dragged && e.target === board) {
+        const current = board.querySelector<HTMLElement>('.board-handle[aria-pressed="true"]')?.closest<HTMLElement>(".meld");
+        if (current) {
+          const pos = point(e.clientX-current.offsetWidth/2,e.clientY-current.offsetHeight/2);
+          shift(current,pos.x,pos.y);
+        }
+      }
       if (dragged && e.detail) { e.preventDefault(); e.stopPropagation(); }
       dragged = false;
     };
@@ -125,11 +151,8 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       if (!moved || !target || !game.contains(target)) return;
       if (card) {
         if (target.closest(".table")) {
-          const rest = Array.from(spots).filter(([id]) => id !== key(card));
-          spots.clear();
-          spots.set(key(card),point(rect.left,rect.top));
-          for (const [id,pos] of rest) spots.set(id,pos);
-          layout();
+          const pos = point(rect.left,rect.top);
+          shift(card,pos.x,pos.y);
         }
         return;
       }
@@ -138,6 +161,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       place.current(dest, Number(node.dataset.tileId));
     };
     const prevent = (e:DragEvent) => { if (drag) e.preventDefault(); };
+    board.addEventListener("keydown",keyboard);
     game.addEventListener("click",click,true);
     game.addEventListener("dragstart",prevent,true);
     game.addEventListener("pointerdown",down,true);
@@ -147,6 +171,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     window.addEventListener("blur", reset);
     return () => {
       reset(); observer.disconnect(); mutation.disconnect();
+      board.removeEventListener("keydown",keyboard);
       game.removeEventListener("click",click,true);
       game.removeEventListener("dragstart",prevent,true);
       game.removeEventListener("pointerdown",down,true);
@@ -168,5 +193,5 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     previous.current=ids;
     for (const id of positions.current.keys()) if (!ids.includes(id)) positions.current.delete(id);
   });
-  return {active, manual, toggle:()=>{positions.current.clear();setManual(!manual)}};
+  return {active, manual, armed, arm, toggle:()=>{arm(null);positions.current.clear();setManual(!manual)}};
 }

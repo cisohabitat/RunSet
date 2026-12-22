@@ -21,6 +21,13 @@ test("tabletop moves whole melds visually and plays a tile on free felt", async 
   };
   await drag(first.x+20,first.y+20,area.x+200,area.y+222);
   await expect.poll(async()=> (await grip.boundingBox())!.y).toBeGreaterThan(first.y+100);
+  await grip.focus();
+  const left=(await grip.boundingBox())!.x;
+  await grip.press("ArrowRight");
+  await expect.poll(async()=> (await grip.boundingBox())!.x).toBeGreaterThan(left);
+  await grip.click();
+  await page.mouse.click(area.x+400,area.y+250);
+  await expect(grip).toHaveAttribute("aria-pressed","false");
   expect(await saved()).toBe(before);
   const tile=(await page.locator('.rack [data-tile-id="3"]').boundingBox())!;
   await drag(tile.x+20,tile.y+20,area.x+600,area.y+224);

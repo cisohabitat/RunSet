@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 type Point = { x: number; y: number };
 const snap = (value: number) => Math.max(0, Math.round(value / 12) * 12);
 export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
-  turn: string, play: (target: string, id?: number) => void) {
+  turn: string, play: (target: string, id?: number, to?:number) => void) {
   const [manual, setManual] = useState(false);
   const [wide, setWide] = useState(false);
   const [armed, arm] = useState<string|null>(null);
@@ -146,6 +146,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       const {card,node,moved}=drag;
       dragged = moved;
       const target=destination(e);
+      const over = document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>("[data-tile-id]");
       const rect=(ghost ?? node).getBoundingClientRect();
       reset();
       if (!moved || !target || !game.contains(target)) return;
@@ -158,7 +159,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       }
       const dest = target.closest(".rack") ? "rack" : target.dataset.meldId ?? "new";
       if (dest==="new") pending.current=point(e.clientX-30,e.clientY-30);
-      place.current(dest, Number(node.dataset.tileId));
+      place.current(dest, Number(node.dataset.tileId),Number(over?.dataset.tileId));
     };
     const prevent = (e:DragEvent) => { if (drag) e.preventDefault(); };
     board.addEventListener("keydown",keyboard);
@@ -193,5 +194,5 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     previous.current=ids;
     for (const id of positions.current.keys()) if (!ids.includes(id)) positions.current.delete(id);
   });
-  return {active, manual, armed, arm, toggle:()=>{arm(null);positions.current.clear();setManual(!manual)}};
+  return {active, wide, manual, armed, arm, toggle:()=>{arm(null);positions.current.clear();setManual(!manual)}};
 }

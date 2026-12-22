@@ -394,8 +394,20 @@ export function Game({
     dispatch({ type: "move", ids, target });
     clearSelection();
   };
+  const [twoRows, setTwoRows] = useState(false);
+  const reorder = (id:number, to:number) => {
+    if (!myTurn || !displayRack.includes(id) || id===to) return;
+    const ids=displayRack.filter(tile=>tile!==id);
+    const index=ids.indexOf(to);
+    ids.splice(index<0 ? ids.length : index,0,id);
+    saveOrder("manual",ids);
+  };
   const board = useBoard(feedbackRoot, tabletop, [s.seed,s.turn,s.match?.round].join("/"),
-    (target,id) => { if (id !== undefined) move(target, activeSelected.includes(id) ? activeSelected : [id]); });
+    (target,id,to) => {
+      if (id === undefined) return;
+      if (target==="rack" && displayRack.includes(id)) return reorder(id,to ?? -1);
+      move(target, activeSelected.includes(id) ? activeSelected : [id]);
+    });
   const newMeldTouch = useTouchClick(() => move("new"));
   const drop = (e: React.DragEvent, target: string) => {
     e.preventDefault();
@@ -403,6 +415,10 @@ export function Game({
     if (!raw) return;
     const id = Number(raw);
     if (!Number.isInteger(id)) return;
+    if (board.wide && tabletop && target==="rack" && displayRack.includes(id)) {
+      const tile=(e.target as Element).closest<HTMLElement>("[data-tile-id]");
+      return reorder(id,Number(tile?.dataset.tileId));
+    }
     move(target, activeSelected.includes(id) ? activeSelected : [id]);
   };
   const act = (a: Action) => {
@@ -965,6 +981,7 @@ export function Game({
           id={positionCopy ? "copy-player-rack" : "player-rack"}
           data-placed-destination={placement?.group === null || undefined}
           hidden={tableView === "wide" && rackHidden}
+          data-rows={twoRows && displayRack.length>1 ? 2 : undefined}
           className={`rack ${expanded ? "expanded-rack" : ""}`}
           aria-label={t("Your rack")}
           onDragOver={(e) => e.preventDefault()}
@@ -982,7 +999,7 @@ export function Game({
               </span>
             </div>
             <div className="sort">
-              <button onClick={() => setExpanded((x) => !x)}>
+              <button onClick={() => {setTwoRows(false);setExpanded((x) => !x)}}>
                 {t(expanded ? "Compact rack" : "Expand rack")}
               </button>
               <span>{t("Sort")}</span>
@@ -1007,6 +1024,7 @@ export function Game({
             </div>
           </div>
           <div
+            style={tabletop && board.wide && twoRows && displayRack.length>1 ? {gridTemplateColumns:`repeat(${Math.ceil(displayRack.length/2)}, max-content)`} : undefined}
             className="rack-tiles"
             ref={rackRef}
             role="group"
@@ -1261,6 +1279,8 @@ export function Game({
                         <p>{t("Highlighted tile: part of the hint, not a move already played.")}</p>
                       </details>
                     )}
+                    {tabletop && <button className="text-button board-choice" aria-pressed={twoRows}
+                      onClick={()=>{setTwoRows(!twoRows); setExpanded(false)}}>{t("Two-row rack")}</button>}
                     {tabletop && <label className="board-choice board-zoom">{t("Board zoom")}
                       <select value={zoom} onChange={e=>setZoom(e.currentTarget.value)}>
                         <option value="fit">{t("Fit more melds")}</option>
@@ -1404,6 +1424,8 @@ export function Game({
                   <button
                     className="secondary"
                     disabled={!myTurn}
+                    aria-label={tabletop && myTurn && s.pool.length ? t("Draw a tile")+" ↓" : undefined}
+                    data-pile={tabletop && myTurn && s.pool.length ? s.pool.length : undefined}
                     data-coach-target={coachTarget === "draw" || undefined}
                     onClick={() => act({ type: "draw" })}
                   >

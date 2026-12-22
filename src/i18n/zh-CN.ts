@@ -12,6 +12,7 @@ const messages: Record<string, string> = {
   "Fit more melds": "紧凑排列",
   "Tap empty felt": "轻点牌桌空白处",
   "Drag, use arrow keys, or tap here then tap empty felt.": "可以拖动、使用方向键，或先点这里再点牌桌空白处。",
+  "Two-row rack": "双排手牌",
   "Replay recent turns": "回看最近回合",
   "Recent public turns": "回看已完成的回合",
   "Last six completed turns from this visit. Reloading or replacing a game clears this replay. Timed games keep running.": "这次打开页面后，最多回看六个已完成回合。重新载入或更换牌局会清空记录。限时牌局仍会计时。",

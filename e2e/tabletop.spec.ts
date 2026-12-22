@@ -14,6 +14,10 @@ test("tabletop moves whole melds visually and plays a tile on free felt", async 
   const saved = ()=>page.evaluate(()=>localStorage.getItem("runset.save.v1"));
   const before=await saved();
   await page.getByRole("button",{name:"Free layout"}).click();
+  const startRack=page.locator(".rack .tile");
+  await startRack.nth(2).dragTo(startRack.first());
+  await expect(startRack.first()).toHaveAttribute("data-tile-id","5");
+  expect(await saved()).toBe(before);
   const grip=page.locator(".board-handle").first();
   const first=(await grip.boundingBox())!;
   const area=(await page.locator(".melds").boundingBox())!;

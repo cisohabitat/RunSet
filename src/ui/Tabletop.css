@@ -163,3 +163,20 @@
   .app.playing:not(.comfortable-reading) .game[data-tabletop].table-expanded .table { padding-block:6px 10px }
 
 }
+@media (min-width:960px) and (min-height:600px) and (orientation:landscape) {
+
+  .app.playing .game[data-tabletop] .rack[data-rows] .rack-tiles {
+    display:grid; justify-content:safe center; overflow:auto; row-gap:14px;
+    max-height:min(210px,29dvh); padding:12px 10px 13px;
+  }
+  .game[data-tabletop] .primary-actions button[data-pile]::before {
+    content:attr(data-pile); display:inline-grid; place-items:center; vertical-align:middle;
+    background:#175c4d; color:#fff5d5; border:1px solid #f6ddaa; border-radius:4px;
+    box-shadow:-2px 2px #925634,-4px 4px #53301f; margin:0 8px 2px 4px;
+    min-width:24px; height:28px; font-size:14px;
+  }
+  :root:not([data-contrast=high]) .game[data-tabletop] .rack-tiles {
+    border-inline:5px solid #71412b; border-bottom:4px solid #5a3321;
+    box-shadow:inset 0 3px 5px #31170899,inset 0 -5px #a86a3e,inset 0 -7px #e4aa70;
+  }
+}

@@ -68,7 +68,10 @@ jobs:
             fi
           done
           printf '%s\n' 'Acquire::Retries "2";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/99-runset-downloads
-      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Install the browser used by this suite
+        env:
+          BROWSER: ${{ startsWith(matrix.suite, 'webkit-') && 'webkit' || matrix.suite == 'firefox-desktop' && 'firefox' || 'chromium' }}
+        run: npx playwright install --with-deps "$BROWSER"
       - name: Provide virtual audio output for browser playback
         run: |
           sudo apt-get install -y pulseaudio pulseaudio-utils
@@ -81,7 +84,10 @@ jobs:
       - if: matrix.suite == 'webkit-phone' || matrix.suite == 'webkit-ipad' || matrix.suite == 'firefox-desktop'
         env:
           RUNSET_COMPAT_PROJECT: ${{ matrix.suite }}
-        run: npx playwright test --config=playwright.compat.config.ts --project="$RUNSET_COMPAT_PROJECT"
+        run: |
+          workers=1
+          if [ "$RUNSET_COMPAT_PROJECT" = "webkit-ipad" ]; then workers=2; fi
+          npx playwright test --config=playwright.compat.config.ts --project="$RUNSET_COMPAT_PROJECT" --workers="$workers"
       # Separate checkouts/builds isolate the real-worker update fixtures.
       - if: matrix.suite == 'offline' || matrix.suite == 'offline-2'
         env:

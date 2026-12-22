@@ -32,9 +32,19 @@ for (const locale of ["en","zh-CN"]) test(locale+" tabletop keeps saved moves th
   }
   const menu=game.locator(".more-actions > summary");
   await menu.click();
+  await game.locator(".board-guide summary").click();
+  await expect(game.locator(".board-guide p").first()).toHaveText(t("Tap a tile, then tap + under a meld or choose New group or run."));
+  await game.locator(".board-guide summary").click();
+  await button("Two-row rack").click();
+  await expect.poll(()=>game.locator(".rack .tile").evaluateAll(nodes=>new Set(nodes.map(n=>n.getBoundingClientRect().top)).size)).toBe(2);
+  await button("Two-row rack").click();
   await game.getByLabel(t("Board zoom")).selectOption("150");
   await expect.poll(async()=> (await tile.boundingBox())!.width).toBeGreaterThan(initial);
   await menu.click();
+  await game.locator(".view-picker select").selectOption("wide");
+  await expect(game.locator(".strip-seat")).toHaveCount(3);
+  await expect(game.locator(".strip-seat").first()).toBeVisible();
+  await game.locator(".view-picker select").selectOption("normal");
   await button("Free layout").click();
   const grip=game.locator(".board-handle").first();
   await grip.focus();

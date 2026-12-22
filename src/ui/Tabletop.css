@@ -145,7 +145,7 @@
       & .meld-actions > .inspect-meld .zoom-word {
         display:none;
       }
-      & .inspect-meld .zoom-symbol { display:inline-block; width:19px; height:19px; vertical-align:middle }
+      & .inspect-meld .zoom-symbol { display:inline-block; width:22px; height:22px; vertical-align:middle }
       & .inspect-meld:is(:hover,:focus-visible) .zoom-symbol {stroke-width:2.6}
       & .board-handle:not([aria-pressed=true]) { color:#fffbe6; background:#0c453966; margin:0 }
     }
@@ -182,4 +182,15 @@
 }
 @media (min-width:960px) and (min-height:600px) and (orientation:landscape) {
   .board-preview { position:fixed; z-index:95; pointer-events:none; border:3px dashed #ffe7a0; background:#ffefb125; border-radius:12px }
+}
+@media (min-width:960px) and (min-height:600px) and (orientation:landscape) {
+
+  .game[data-tabletop] .board-guide { width:100%; line-height:1.55; font-size:16px }
+  .game[data-tabletop] .board-guide summary { min-height:48px; line-height:1.5; padding-block:12px; cursor:pointer; font-weight:650 }
+  .game[data-tabletop] .board-guide p { margin:0 0 12px; color:var(--ink) }
+  .comfortable-reading .game[data-tabletop] .board-guide { font-size:19px }
+  .app.playing.comfortable-reading .game[data-tabletop] :is(.rack-tiles,.meld-tiles) .tile:not(.joker) > .tile-mark + span { font-size:max(35px,1em); line-height:1; font-variant-numeric:tabular-nums }
+
+  .game[data-tabletop] .rack[data-rows] .rack-tiles { align-items:center }
+
 }

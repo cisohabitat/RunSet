@@ -1,5 +1,7 @@
 # Contributor and agent guidance
 
+For a short English or Simplified Chinese walkthrough, open More → How to use the tabletop. Comfortable reading enlarges the numerals while preserving colour and shape cues.
+
 More → Two-row rack splits the rack into two lines. Drag within the rack to place a tile before another, using Free layout for touch. The saved rack order is independent of scored moves.
 
 Full screen includes opponent names, rack counts, the active seat and the remaining pool on a compact rail. Only public information is displayed.

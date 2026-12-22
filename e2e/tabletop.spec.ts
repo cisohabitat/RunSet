@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { landscapePosition } from "./helpers/landscape";
 
+test.use({hasTouch:true});
+
 test("tabletop moves whole melds visually and plays a tile on free felt", async ({page}) => {
   const game = landscapePosition();
   delete game.turnSeconds;
@@ -33,6 +35,17 @@ test("tabletop moves whole melds visually and plays a tile on free felt", async 
   await drag(tile.x+20,tile.y+20,area.x+600,area.y+224);
   await expect(page.locator('.table [data-tile-id="3"]')).toBeVisible();
   await expect.poll(async()=>JSON.parse((await saved())!).history?.length).toBe(1);
+  const touch=await page.context().newCDPSession(page);
+  const send=(type:"touchStart"|"touchMove"|"touchEnd",x:number,y:number)=>
+    touch.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x,y}]});
+  const next=(await page.locator('.rack [data-tile-id="4"]').boundingBox())!;
+  const dest=(await page.locator('.table [data-tile-id="3"]').boundingBox())!;
+  await send("touchStart",next.x+18,next.y+18);
+  await send("touchMove",dest.x+18,dest.y+18);
+  await send("touchEnd",0,0);
+  await expect(page.locator('.meld:has([data-tile-id="3"]) [data-tile-id="4"]')).toBeVisible();
+  await page.getByRole("button",{name:"Undo move"}).click();
+  await expect(page.locator('.rack [data-tile-id="4"]')).toBeVisible();
   await page.getByRole("button",{name:"Auto arrange"}).click();
   await page.getByRole("button",{name:"Undo move"}).click();
   await expect(page.locator('.rack [data-tile-id="3"]')).toBeVisible();

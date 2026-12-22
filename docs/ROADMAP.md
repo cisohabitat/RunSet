@@ -1,5 +1,7 @@
 # RunSet improvement roadmap
 
+Tabletop acceptance covers English and Simplified Chinese, switching views, screen rotation, zoom, saved moves and keyboard positioning. Chromium also exercises a touch drag and Undo. Browser profiles simulate mobile layouts and do not certify physical hardware.
+
 More → Board zoom offers compact spacing or enlarged board tiles. In Free layout, tap Move meld then empty felt, or use the arrow keys on the handle. Changing the table sort returns to automatic arrangement.
 
 Visible opponent plays briefly travel from their seat to the table. Reduced motion skips flights. The short tile clack follows the existing sound preference and uses no downloaded audio.
@@ -28,7 +30,7 @@ standard timed penalties. See [CLASSIC_RULES](CLASSIC_RULES.md). Implementation
 requires its own complete twelve-job CI and matching hosted gate. The current
 [Classic follow-up](CLASSIC_FOLLOWUP.md) covers proved blocked endings, explicit
 joker/timeout interpretation and standard fixed-length series. Its expected gate
-is 258 units, 938 browser cases and 120 matching live checks.
+is 258 units, 944 browser cases and 128 matching live checks.
 
 The [reliability/accessibility cycle](RELIABILITY_ACCESSIBILITY_ROADMAP.md)
 completed at ca8c113 with all twelve CI jobs in 41188642845 and 96 matching

@@ -1,5 +1,7 @@
 # RunSet
 
+Tabletop acceptance covers English and Simplified Chinese, switching views, screen rotation, zoom, saved moves and keyboard positioning. Chromium also exercises a touch drag and Undo. Browser profiles simulate mobile layouts and do not certify physical hardware.
+
 More → Board zoom offers compact spacing or enlarged board tiles. In Free layout, tap Move meld then empty felt, or use the arrow keys on the handle. Changing the table sort returns to automatic arrangement.
 
 Visible opponent plays briefly travel from their seat to the table. Reduced motion skips flights. The short tile clack follows the existing sound preference and uses no downloaded audio.

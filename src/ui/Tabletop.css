@@ -27,7 +27,7 @@
   .game[data-tabletop] [data-seat=west] { left:10px }
   .game[data-tabletop] [data-seat=east] { right:10px }
 }
-@media (max-width:1199px), (max-height:799px) {
+@media (min-width:960px) and (min-height:600px) and (orientation:landscape) and ((max-width:1199px) or (max-height:799px)) {
   .game[data-tabletop] .opponents:has([data-seat=west]) .seat-backs { display:none }
   .game[data-tabletop] .opponent > div { min-width:0; overflow-wrap:anywhere }
 }

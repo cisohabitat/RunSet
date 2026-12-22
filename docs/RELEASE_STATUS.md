@@ -69,8 +69,8 @@ production and [live review 47633250439](https://github.com/cisohabitat/RunSet/a
 Counts at that release: 237 units, 929 browser cases and 104 live checks.
 The review subsequently identified additional Classic gaps; see
 [CLASSIC_FOLLOWUP](CLASSIC_FOLLOWUP.md). Its current expected gate is 258 units,
-938 browser cases (360 main, 156 per compatibility profile, 70 offline,
-40 upgrades), and 120 live checks (30/profile). Retain all prior journeys.
+944 browser cases (360 main, 158 per compatibility profile, 70 offline,
+40 upgrades), and 128 live checks (32/profile). Retain all prior journeys.
 The preceding commit's success does not verify this follow-up.
 
 Commit `72a0bc3` passed [CI](https://github.com/cisohabitat/RunSet/actions/runs/47662486312) after an offline shard rerun and [120 live checks](https://github.com/cisohabitat/RunSet/actions/runs/47665018924). The subsequent patch adds three regression tests and needs independent verification.
@@ -93,7 +93,7 @@ Commit `72a0bc3` passed [CI](https://github.com/cisohabitat/RunSet/actions/runs/
    `codex/live-release-review/<SHA>` from that exact commit. The workflow only
    tests the existing production site; it does not deploy or promote.
 5. Require the exact-SHA Release review to finish successfully in all four
-   profiles, with all 120 live cases. Recheck main and production still match;
+   profiles, with all 128 live cases. Recheck main and production still match;
    report the commit and both run links before beginning the next phase.
    Fix failures and repeat the complete gate on any correction commit.
 

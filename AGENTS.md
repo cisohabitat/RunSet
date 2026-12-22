@@ -1,5 +1,7 @@
 # Contributor and agent guidance
 
+Tabletop acceptance covers English and Simplified Chinese, switching views, screen rotation, zoom, saved moves and keyboard positioning. Chromium also exercises a touch drag and Undo. Browser profiles simulate mobile layouts and do not certify physical hardware.
+
 More → Board zoom offers compact spacing or enlarged board tiles. In Free layout, tap Move meld then empty felt, or use the arrow keys on the handle. Changing the table sort returns to automatic arrangement.
 
 Visible opponent plays briefly travel from their seat to the table. Reduced motion skips flights. The short tile clack follows the existing sound preference and uses no downloaded audio.
@@ -49,7 +51,7 @@ The human full-match opening control is exact and rack-only, not a five-ms
 heuristic. Later turns use real native Hint controls. Recover both literal and
 hinted drafts with the original backup/reload/Undo/restore sequence and exact
 saved rack/table checkpoints. Full matches also run in release acceptance;
-120 live cases means 30 per profile. Never omit recovery when a hint finishes.
+128 live cases means 32 per profile. Never omit recovery when a hint finishes.
 Current native complete-match deals are distinct 107854/386592, with literal
 14-tile fresh-deal opening witnesses and independently proved opponent rack
 lower bounds. They guarantee a two-game win above 200 under every legal first
@@ -57,7 +59,7 @@ opening choice, rather than depending on a timed heuristic. These are rare lucky
 deals, not a representative-duration or strength sample. Never edit the fresh
 racks or replace actual bot turns. Keep the 200-point target,
 four-game/400-turn/180-second bounds and independent score/recovery assertions.
-Current expected gate: 258 units / 938 browser / 120 live (30/profile), with all
+Current expected gate: 258 units / 944 browser / 128 live (32/profile), with all
 twelve CI jobs and the original geometry, bundle and time limits retained.
 New bilingual native follow-up cases run in main, all compatibility profiles
 and live acceptance, including first-use offline.

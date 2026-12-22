@@ -862,6 +862,7 @@ export function Game({
                   </MeldTarget>
                   {coaching && (
                     <MeldInspector
+                      icon={tabletop && info.valid}
                       ids={m.tiles}
                       index={s.table.indexOf(m)}
                       disabled={!myTurn}

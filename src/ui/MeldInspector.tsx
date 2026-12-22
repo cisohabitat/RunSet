@@ -9,12 +9,14 @@ export function MeldInspector({
   index = 0,
   disabled,
   selection = false,
+  icon = false,
   source,
 }: {
   ids: number[];
   index?: number;
   disabled: boolean;
   selection?: boolean;
+  icon?: boolean;
   source?: Meld[];
 }) {
   const { t } = useI18n();
@@ -72,7 +74,7 @@ export function MeldInspector({
         disabled={disabled}
         onClick={() => setOpen(true)}
       >
-        {selection ? countLabel : <>
+        {selection ? countLabel : !icon ? t("Zoom") : <>
           <svg className="zoom-symbol" aria-hidden="true" width="0" height="0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="10" cy="10" r="7"/><path d="M15 15l7 7M6 10h8m-4-4v8"/>
           </svg><span className="zoom-word">{t("Zoom")}</span>

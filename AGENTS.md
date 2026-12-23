@@ -1,6 +1,7 @@
 # Contributor and agent guidance
 
 ## Tabletop controls
+- From 12 melds, Overview opens the public board list and new placements scroll into view. Free layout retains its saved coordinates on rotation.
 - Focus (专注) expands the felt and keeps a floating exit control. Exit focus returns to Standard. The choice lasts for the browser tab.
 - Interrupted drags cancel without placing tiles. Regression checks exercise 84 public tiles, touch zoom and a face-down opponent draw across a turn change.
 - More → Tile numbers enlarges numerals independently. Simple tabletop offers spoken next steps on the toolbar using your device voice. Settings → Learning help → Explain penalties before ending a turn controls the invalid-turn confirmation.

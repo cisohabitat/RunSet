@@ -7,10 +7,11 @@ import "./TableOverview.css";
 export function TableOverview({
   game,
   disabled,
-  onFind,
+  onFind, onDismiss,
 }: {
   game: GameState;
   disabled: boolean;
+  onDismiss?:()=>void;
   onFind: (id: number) => void;
 }) {
   const { t } = useI18n(),
@@ -36,6 +37,7 @@ export function TableOverview({
     done.current?.focus();
     return () => {
       modal?.close();
+      onDismiss?.();
       if (target?.isConnected) {
         target.focus({ preventScroll: true });
         requestAnimationFrame(() => {

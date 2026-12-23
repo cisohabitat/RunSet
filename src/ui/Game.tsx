@@ -511,6 +511,21 @@ export function Game({
     for(const type of events) table.addEventListener(type,pinch,{passive:false});
     return ()=>{for(const type of events) table.removeEventListener(type,pinch)};
   },[tabletop,board.wide]);
+  const overviewShortcut=useRef(false);
+  const crowded=tabletop && board.wide && s.table.length>=12;
+  useEffect(()=>{
+    if(!crowded || !placement?.group) return;
+    const frame=requestAnimationFrame(()=>{
+      const table=tableRef.current;
+      const target=table?.querySelector<HTMLElement>(".meld[data-placed-destination]");
+      if(!table || !target) return;
+      const box=target.getBoundingClientRect(), area=table.getBoundingClientRect();
+      const top=table.querySelector(".seat-strip")?.getBoundingClientRect().bottom ?? area.top;
+      if(box.top<top || box.bottom>area.bottom)
+        table.scrollTop+=box.top-top-Math.max(0,(area.bottom-top-box.height)/2);
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[crowded,placement]);
   const guided=tabletop && board.wide && simpleTable;
   const newMeldTouch = useTouchClick(() => move("new"));
   const drop = (e: React.DragEvent, target: string) => {
@@ -844,6 +859,16 @@ export function Game({
           >
             {t("Table end ↓")}
           </button>
+          {crowded && !guided && <button className="text-button mini-overview" disabled={!myTurn}
+            onClick={()=>{
+              const button=feedbackRoot.current?.querySelector<HTMLButtonElement>(".table-overview-button");
+              const menu=button?.closest("details");
+              overviewShortcut.current=true;
+              if(menu) menu.open=true;
+              button?.click();
+            }}>
+            {t("Overview")} · {s.table.length}
+          </button>}
           {guided && <div className="spoken-step">
             <ReadAloud reminder text={t(guidance.compactMessage)}/>
           </div>}
@@ -1536,6 +1561,13 @@ export function Game({
                     </button>
                     {coaching && (
                       <TableOverview
+                        onDismiss={()=>{
+                          if(!overviewShortcut.current) return;
+                          overviewShortcut.current=false;
+                          const menu=feedbackRoot.current?.querySelector<HTMLDetailsElement>(".more-actions");
+                          if(menu) menu.open=false;
+                          feedbackRoot.current?.querySelector<HTMLButtonElement>(".mini-overview")?.focus();
+                        }}
                         game={s}
                         disabled={!myTurn}
                         onFind={(id) => findTile(id, 1, 1, "overview")}

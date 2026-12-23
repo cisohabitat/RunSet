@@ -53,13 +53,14 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       const items = cards();
       const width = board.clientWidth;
       if (!width) return;
-      const gap=game.hasAttribute("data-dense")?6:12;
+      const gap=game.hasAttribute("data-dense")?(items.length>20?4:6):12;
       const occupied: (Point & {w:number; h:number})[] = [];
       let bottom = 0;
       const order = Array.from(spots.keys());
       const rank = (el: HTMLElement) => spots.has(key(el)) ? order.indexOf(key(el)) : order.length;
-      for (const el of items.sort((a,b) => rank(a) - rank(b))) {
-        const w = el.offsetWidth, h = el.offsetHeight;
+      // Measure once before writing positions to avoid repeated layout on rotation.
+      const sizes=items.sort((a,b)=>rank(a)-rank(b)).map(el=>({el,w:el.offsetWidth,h:el.offsetHeight}));
+      for (const {el,w,h} of sizes) {
         const saved = spots.get(key(el));
         let x = Math.min(saved?.x ?? 0, Math.max(0,width-w)), y = saved?.y ?? 0;
         for (;;) {

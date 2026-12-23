@@ -2,6 +2,7 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Overview": "总览",
   "Focus": "专注",
   "Exit focus": "退出专注",
   "Tile numbers": "牌面数字",

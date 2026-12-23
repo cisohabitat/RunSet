@@ -386,3 +386,5 @@
   & .player-dock { padding:0 0 2px }
   & .action-bar { padding:0 8px }
 }
+.game[data-dense] .mini-overview { min-height:44px; white-space:nowrap }
+.game[data-dense] .table .melds:has(> .meld:nth-child(21)) { gap:4px }

@@ -134,6 +134,10 @@ for (const [locale,width,height] of [["zh-CN",1024,768],["en",1440,900]] as cons
     const before=await saved();
     const actions=page.locator(".primary-actions");
     await expect(actions).toBeInViewport({ratio:0.98});
+    await page.locator(".mini-overview").click();
+    await expect(page.locator("dialog.table-overview")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".more-actions")).not.toHaveAttribute("open","");
     if(height>=850) await expect(page.locator(".rack")).toHaveAttribute("data-rows","2");
     await page.locator(".board-arrange").click();
     const grips=page.locator(".board-handle");

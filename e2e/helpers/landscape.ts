@@ -39,3 +39,27 @@ export function landscapePosition(crowded = false, bots = 1) {
   if (!validSave(s)) throw Error("Invalid landscape fixture");
   return s;
 }
+
+export function lateTabletopPosition() {
+  const state = landscapePosition(false, 3);
+  delete state.turnSeconds;
+  delete state.deadline;
+  delete state.match;
+  state.coach = false;
+  // Five disjoint three-tile runs per colour, crossing neither copy boundary.
+  state.table = [0, 26, 52, 78].flatMap(base =>
+    [0, 3, 6, 9, 13].map(start => ({
+      id: "run-" + (base + start),
+      tiles: [0, 1, 2].map(i => base + start + i),
+    })),
+  );
+  const used = new Set(state.table.flatMap(m => m.tiles));
+  state.pool = Array.from({length:106}, (_,i)=>i).filter(id => !used.has(id));
+  state.players.forEach((p,i)=>{
+    p.rack = state.pool.splice(0, i===0 ? 30 : 4);
+    if (i) p.name = ["Juniper","Atlas","Cleo"][i-1];
+  });
+  state.turnStart = structuredClone({rack:state.players[0].rack, table:state.table});
+  if (!validSave(state)) throw Error("Invalid late tabletop fixture");
+  return state;
+}

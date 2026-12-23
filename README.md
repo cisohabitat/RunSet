@@ -1,11 +1,15 @@
 # RunSet
 
-In Free layout, swipe tiles to scroll or hold for 300 ms before dragging. Tap to select. Meld grips and mouse drags respond immediately.
-More → Simple tabletop (更多 → 简易桌面) saves a quieter toolbar and larger next-step prompts. Undo and Reset stand out during recovery. Use More for optional spoken guidance in your selected language.
-Tabletop uses woven felt, a wood-grain rack and shaded ivory tiles. High contrast bypasses these finishes. Reduced motion skips the brief placement effect.
-When dragging a tile on Free felt, the preview shows the resulting tile order and whether that meld is complete. The full turn is checked separately.
-In landscape tabletop play the Full screen opponent strip stays visible while scrolling. Overflowing racks can use two rows automatically on displays at least 850 CSS pixels tall. More → Two-row rack overrides this.
-Free layout puts the 44px move grip beside the meld caption. Tap the grip and then empty felt to reposition a group.
+## Tabletop controls
+
+- More → Simple tabletop (更多 → 简易桌面) saves a quieter toolbar and larger next-step prompts. Undo and Reset stand out during recovery. Use More for optional spoken guidance in your selected language.
+- In Free layout, swipe tiles to scroll or hold for 300 ms before dragging. Tap to select. Meld grips and mouse drags respond immediately.
+- Free layout puts the 44px move grip beside the meld caption. Tap the grip and then empty felt to reposition a group.
+- When dragging a tile in Free layout, the preview shows the resulting tile order and whether that meld is complete. The full turn is checked separately.
+- In landscape tabletop play the Full screen opponent strip stays visible while scrolling. Overflowing racks can use two rows automatically on displays at least 850 CSS pixels tall. More → Two-row rack overrides this.
+- Tabletop uses woven felt, a wood-grain rack and shaded ivory tiles. High contrast bypasses these finishes. Reduced motion skips the brief placement effect.
+
+Run `npx playwright test tabletop.spec.ts` to check Free layout and Simple tabletop. The crowded scenarios rotate a board with 20 melds and a 30-tile rack, check for overlaps, and verify that changing the view leaves the saved game intact.
 
 For a short English or Simplified Chinese walkthrough, open More → How to use the tabletop. Comfortable reading enlarges the numerals while preserving colour and shape cues.
 

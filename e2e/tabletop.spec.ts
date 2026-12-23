@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { landscapePosition } from "./helpers/landscape";
+import { landscapePosition, lateTabletopPosition } from "./helpers/landscape";
 
 test.use({hasTouch:true});
 
@@ -107,3 +107,42 @@ test("简易桌面 keeps next steps visible across a reload", async ({page})=>{
   await page.getByRole("button",{name:"简易桌面"}).click();
   await expect(page.locator(".board-arrange")).toBeVisible();
 });
+
+for (const [locale,width,height] of [["zh-CN",1024,768],["en",1440,900]] as const)
+  test(locale+" crowded tabletop preserves 20 melds and 30 rack tiles through rotation", async ({page})=>{
+    await page.setViewportSize({width,height});
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.addInitScript(({game,locale})=>{
+      localStorage.setItem("runset.language",locale);
+      localStorage.setItem("runset.reading",String(locale==="zh-CN"));
+      localStorage.setItem("runset.save.v1",JSON.stringify(game));
+    },{game:lateTabletopPosition(),locale});
+    await page.goto("/");
+    await page.getByRole("button",{name:/继续游戏 →|Continue game →/}).click();
+    const saved=()=>page.evaluate(()=>localStorage.getItem("runset.save.v1"));
+    const before=await saved();
+    const actions=page.locator(".primary-actions");
+    await expect(actions).toBeInViewport({ratio:0.98});
+    if(height>=850) await expect(page.locator(".rack")).toHaveAttribute("data-rows","2");
+    await page.locator(".board-arrange").click();
+    const grips=page.locator(".board-handle");
+    await expect(grips).toHaveCount(20);
+    await page.locator(".view-picker select").selectOption("wide");
+    const table=page.locator(".table");
+    await table.evaluate(el=>el.scrollTop=el.scrollHeight);
+    await expect(page.locator(".strip-seat").first()).toBeInViewport({ratio:0.95});
+    await expect(grips.last()).toBeInViewport();
+    await expect(actions).toBeInViewport({ratio:0.98});
+    await page.setViewportSize({width:height,height:width});
+    await expect(grips).toHaveCount(0);
+    await page.setViewportSize({width,height});
+    await expect(grips).toHaveCount(20);
+    await expect.poll(()=>page.locator(".table .meld").evaluateAll(nodes=>{
+      const boxes=nodes.map(n=>n.getBoundingClientRect());
+      return boxes.every((a,i)=>boxes.slice(i+1).every(b=>
+        a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top));
+    })).toBe(true);
+    await expect(table.locator(".tile")).toHaveCount(60);
+    await expect(page.locator(".rack .tile")).toHaveCount(30);
+    expect(await saved()).toBe(before);
+  });

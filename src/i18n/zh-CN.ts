@@ -2,6 +2,17 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Help me": "帮助我",
+  "Speech speed": "语速",
+  "Slower speech": "慢一些",
+  "Faster speech": "快一些",
+  "Almost there. Let's check the tiles together.": "还差一点，再看看吧。",
+  "Well done! This play is ready.": "很好，这组牌可以出！",
+  "Open with at least thirty points from your rack.": "第一次出牌需要用手牌凑满三十分。",
+  "You can draw a tile if you like.": "可以考虑摸一张牌哦。",
+  "Your turn. Take your time.": "轮到你啦，慢慢来。",
+  "Victory message": "胜利祝福",
+  "Wonderful! You won!": "太棒了！你赢啦！",
   "Placement vibration": "出牌时轻震",
   "Rack rows": "手牌行数",
   "Automatic rows": "自动调整行数",

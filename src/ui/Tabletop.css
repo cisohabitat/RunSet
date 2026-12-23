@@ -396,3 +396,12 @@
   .game .board-ghost { animation:pickup 130ms ease-out }
 }
 @keyframes pickup { from { scale:.94 } to { scale:1 } }
+.game .help-step summary, .win-message summary {
+  cursor:pointer; font-weight:750; min-height:44px; padding:10px; color:var(--ink); background:var(--soft); border-radius:10px;
+}
+.game .table-tools .help-step .companion {
+  position:absolute; z-index:30; left:5vw; width:min(460px,85vw); max-height:50dvh;
+  overflow:auto; background:var(--paper); padding:14px; border:2px solid var(--ink); border-radius:12px;
+}
+.companion { font-size:18px; line-height:1.55; color:var(--ink) }
+.companion select { min-height:44px; margin-inline-start:12px; font:inherit }

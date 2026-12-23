@@ -111,6 +111,13 @@ test("简易桌面 keeps next steps visible across a reload", async ({page})=>{
   await expect(page.locator(".game")).toHaveAttribute("data-digits","largest");
   await page.getByRole("button",{name:"听一听提示"}).click();
   expect(await page.evaluate(()=>(window as any).__speech.spoken[0].lang)).toBe("zh-CN");
+  await page.locator(".help-step summary").click();
+  await page.getByLabel("语速").selectOption("0.75");
+  await page.locator(".companion").getByRole("button",{name:"听一听提示"}).click();
+  const spoken=await page.evaluate(()=>(window as any).__speech.spoken.at(-1));
+  expect(spoken.rate).toBe(.75);
+  expect(spoken.text).toContain("轮到你啦");
+  await page.locator(".help-step summary").click();
   await expect(page.locator(".game[data-guided] .status-line")).toContainText("轮到你出牌");
   await expect(page.locator(".primary-actions")).toBeInViewport({ratio:0.98});
   await expect(page.locator(".board-arrange")).toHaveCount(0);

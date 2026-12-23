@@ -25,6 +25,7 @@ import { Tile } from "./Tile";
 import { MoveReview } from "./MoveReview";
 import { MeldInspector } from "./MeldInspector";
 import { HintPreview } from "./HintPreview";
+import { Companion } from "./Companion";
 import { ReadAloud } from "./ReadAloud";
 import { useTileFeedback } from "./useTileFeedback";
 import { sound } from "../lib/sound";
@@ -579,6 +580,13 @@ export function Game({
     return ()=>cancelAnimationFrame(frame);
   },[crowded,placement]);
   const guided=tabletop && board.wide && simpleTable;
+  const greeting=!myTurn ? "" :
+    dirty && !check.valid ? t("Almost there. Let's check the tiles together.") :
+    check.valid && check.played.length ? t("Well done! This play is ready.") :
+    !human.melded ? t("Open with at least thirty points from your rack.") :
+    hint && !hint.table && s.pool.length && !dirty ? t("You can draw a tile if you like.") :
+    t("Your turn. Take your time.");
+  const companionText=[greeting,t(guidance.compactMessage)].filter(Boolean).join(" ");
   const newMeldTouch = useTouchClick(() => move("new"));
   const drop = (e: React.DragEvent, target: string) => {
     e.preventDefault();
@@ -921,8 +929,12 @@ export function Game({
             }}>
             {t("Overview")} · {s.table.length}
           </button>}
+          {guided && !(immersive && tableView==="wide") && <details className="help-step">
+            <summary>{t("Help me")}</summary>
+            <Companion text={companionText}/>
+          </details>}
           {guided && <div className="spoken-step">
-            <ReadAloud reminder text={t(guidance.compactMessage)}/>
+            <ReadAloud reminder text={companionText}/>
           </div>}
           {tabletop && board.wide && (!guided || tidied) && <button className="text-button tidy-board"
             onClick={()=>{
@@ -1471,6 +1483,10 @@ export function Game({
                       </p>
                     </details>
 
+                    {tabletop && board.wide && (!guided || (immersive && tableView==="wide")) && <details className="help-step">
+                      <summary>{t("Help me")}</summary>
+                      <Companion text={companionText}/>
+                    </details>}
                     {coaching && !guided && (
                       <ReadAloud
                         reminder

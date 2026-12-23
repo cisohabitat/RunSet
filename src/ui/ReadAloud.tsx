@@ -7,10 +7,10 @@ import { RecordedGuide } from "./RecordedGuide";
 /** A user gesture starts every utterance. Never enqueue automatic narration. */
 function DeviceReadAloud({
   text,
-  reminder = false,
+  reminder = false, rate = 0.92,
 }: {
   text: string;
-  reminder?: boolean;
+  reminder?: boolean; rate?:number;
 }) {
   const { locale, t } = useI18n();
   const [speaking, setSpeaking] = useState(false);
@@ -69,6 +69,8 @@ function DeviceReadAloud({
     };
   }, [text, locale, supported]);
   const listen = () => {
+    let pace=rate;
+    if(reminder) { try {const value=Number(localStorage.getItem("runset.speechRate")); if([0.75,0.92,1.05].includes(value)) pace=value;} catch {/* Use selected rate. */} }
     stop();
     if (!supported) return;
     try {
@@ -89,7 +91,7 @@ function DeviceReadAloud({
       utterance.voice = voice;
       utterance.lang = voice.lang;
       // A light, welcoming delivery without rushing older learners.
-      utterance.rate = 0.92;
+      utterance.rate = pace;
       utterance.pitch = 1.06;
       current.current = utterance;
       utterance.onend = () => {
@@ -180,10 +182,10 @@ function voicePreference() {
 }
 export function ReadAloud({
   text,
-  reminder = false,
+  reminder = false, rate = 0.92,
 }: {
   text: string;
-  reminder?: boolean;
+  reminder?: boolean; rate?:number;
 }) {
   const { locale, t } = useI18n();
   const [voice, setVoice] = useState(voicePreference);
@@ -229,7 +231,7 @@ export function ReadAloud({
           reminder={reminder}
         />
       ) : (
-        <DeviceReadAloud text={text} reminder={reminder} />
+        <DeviceReadAloud rate={rate} text={text} reminder={reminder} />
       )}
     </div>
   );

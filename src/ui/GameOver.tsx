@@ -1,4 +1,5 @@
 import "./GameOverFeedback.css";
+import { Companion } from "./Companion";
 import { lazy, Suspense } from "react";
 import { useRecentTurns } from "./useRecentTurns";
 const RoundHistory = lazy(() => import("./RoundHistory"));
@@ -61,6 +62,10 @@ export function GameOver({
       <h1>
         {t(!winner.bot ? "Beautifully played." : `${winner.name} takes it.`)}
       </h1>
+      {!winner.bot && <details className="win-message">
+        <summary>{t("Victory message")}</summary>
+        <Companion text={t("Wonderful! You won!")}/>
+      </details>}
       <section className="round-summary" aria-label={t("Why the round ended")}>
         <h2>{t("Why this round ended")}</h2>
         <p>{t(summary.message)}</p>

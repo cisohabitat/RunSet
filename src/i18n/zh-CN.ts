@@ -16,7 +16,7 @@ const messages: Record<string, string> = {
   "How to use the tabletop": "牌桌怎么用",
   "Tap a tile, then tap + under a meld or choose New group or run.": "先点选手牌，再点牌组下方的加号。想另起一组，就点“新建同数组或顺子”。",
   "Tap the magnifying glass to see larger numbers. Use Board zoom to enlarge all melds.": "点放大镜可以看清这一组牌。想放大所有牌组，请用“牌桌缩放”。",
-  "In Free layout, tap Move meld, then tap an empty space. You can also drag. Auto arrange puts the melds back in rows.": "在“自由摆放”中，先点“移动牌组”，再点牌桌空白处，也可以直接拖动。点“自动排列”就能重新排整齐。",
+  "In Free layout, tap Move meld, then tap an empty space. Swipe to scroll. Hold a tile briefly before dragging it. Auto arrange puts the melds back in rows.": "在“自由摆放”中，先点“移动牌组”，再点牌桌空白处。滑动可滚动查看，按住单张牌片刻再拖动。点“自动排列”就能重新排整齐。",
   "Moving a whole meld only changes its position. End turn confirms your play.": "移动整组牌只会改变位置。出好牌后，点“结束回合”确认。",
   "Replay recent turns": "回看最近回合",
   "Recent public turns": "回看已完成的回合",

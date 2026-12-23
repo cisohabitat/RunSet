@@ -50,6 +50,7 @@ test("tabletop moves whole melds visually and plays a tile on free felt", async 
   const next=(await page.locator('.rack [data-tile-id="4"]').boundingBox())!;
   const dest=(await page.locator('.table [data-tile-id="3"]').boundingBox())!;
   await send("touchStart",next.x+18,next.y+18);
+  await page.waitForTimeout(350);
   await send("touchMove",dest.x+18,dest.y+18);
   await send("touchEnd",0,0);
   await expect(page.locator('.meld:has([data-tile-id="3"]) [data-tile-id="4"]')).toBeVisible();
@@ -58,4 +59,23 @@ test("tabletop moves whole melds visually and plays a tile on free felt", async 
   await page.getByRole("button",{name:"Auto arrange"}).click();
   await page.getByRole("button",{name:"Undo move"}).click();
   await expect(page.locator('.rack [data-tile-id="3"]')).toBeVisible();
+});
+
+test("quick touch swipes scroll the Free rack without changing order", async ({page})=>{
+  const game=landscapePosition(true);
+  await page.setViewportSize({width:1024,height:768});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),game);
+  await page.goto("/");
+  await page.getByRole("button",{name:"Continue game →"}).click();
+  await page.locator(".view-picker select").selectOption("wide");
+  await page.locator(".board-arrange").click();
+  const rack=page.locator(".rack-tiles");
+  const order=()=>rack.locator(".tile").evaluateAll(xs=>xs.map(x=>x.getAttribute("data-tile-id")));
+  const before=await order();
+  const {x,y}= (await rack.locator(".tile").nth(7).boundingBox())!;
+  const cdp=await page.context().newCDPSession(page);
+  for (const type of ["touchStart","touchMove","touchEnd"] as const)
+    await cdp.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:[{x:x+(type==="touchStart"?15:-165),y:y+20}]});
+  await expect.poll(()=>rack.evaluate(r=>r.scrollLeft)).toBeGreaterThan(100);
+  expect(await order()).toEqual(before);
 });

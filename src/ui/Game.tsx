@@ -1283,7 +1283,7 @@ export function Game({
                       <summary>{t("How to use the tabletop")}</summary>
                       <p>{t("Tap a tile, then tap + under a meld or choose New group or run.")}</p>
                       <p>{t("Tap the magnifying glass to see larger numbers. Use Board zoom to enlarge all melds.")}</p>
-                      <p>{t("In Free layout, tap Move meld, then tap an empty space. You can also drag. Auto arrange puts the melds back in rows.")}</p>
+                      <p>{t("In Free layout, tap Move meld, then tap an empty space. Swipe to scroll. Hold a tile briefly before dragging it. Auto arrange puts the melds back in rows.")}</p>
                       <p>{t("Moving a whole meld only changes its position. End turn confirms your play.")}</p>
                     </details>}
                     {tabletop && <button className="text-button board-choice" aria-pressed={twoRows}

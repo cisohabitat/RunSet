@@ -104,7 +104,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     const mutation = new MutationObserver(refresh);
     mutation.observe(board, {childList:true});
     refresh();
-    let drag: {pointer:number; node:HTMLElement; card:HTMLElement|null; x:number; y:number; moved:boolean} | undefined;
+    let drag: {pointer:number; node:HTMLElement; card:HTMLElement|null; x:number; y:number; moved:boolean; holdUntil:number; pan?:HTMLElement; left:number; top:number; scrolling?:boolean} | undefined;
     let ghost: HTMLElement | undefined;
     let frame=0;
     const table=board.parentElement!;
@@ -118,7 +118,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       const e=latest, area=table.getBoundingClientRect();
       const rack=game.querySelector<HTMLElement>(".rack-tiles");
       const r=rack?.getBoundingClientRect();
-      const edge=(n:number,a:number,b:number)=>n<a||n>b?0:n<a+36?-6:n>b-36?6:0;
+      const edge=(n:number,a:number,b:number)=>n<a||n>b?0:Math.max(0,36-b+n)/4-Math.max(0,36-n+a)/4;
       const dy=e.clientX>=area.left && e.clientX<=area.right ? edge(e.clientY,area.top,area.bottom):0;
       const dx=r && e.clientY>=r.top && e.clientY<=r.bottom ? edge(e.clientX,r.left,r.right):0;
       if(dy) table.scrollTop+=dy;
@@ -166,14 +166,22 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       if (!node || !node.closest(".rack-tiles,.melds")) return;
       const card = node.classList.contains("board-handle") ? node.closest<HTMLElement>(".meld") : null;
       reset();
-      drag = {pointer:e.pointerId,node:card ?? node,card,x:e.clientX,y:e.clientY,moved:false};
+      const scroll = node.closest<HTMLElement>(".rack-tiles,.table")!;
+      drag = {holdUntil:e.pointerType==="touch" && !card ? e.timeStamp+300 : 0,
+        pan:scroll,left:scroll.scrollLeft,top:scroll.scrollTop,pointer:e.pointerId,node:card ?? node,card,x:e.clientX,y:e.clientY,moved:false};
       node.setPointerCapture(e.pointerId);
     };
     const destination = (e:PointerEvent) => document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>(".meld,.new-meld,.rack,.melds,.table");
     const move = (e:PointerEvent) => {
       if (!drag || drag.pointer!==e.pointerId) return;
       const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
-      if (!drag.moved && Math.hypot(dx,dy)<=8) return;
+      if (!drag.moved && !drag.scrolling && Math.hypot(dx,dy)<=8) return;
+      if (drag.pan && (drag.scrolling || (!drag.moved && e.timeStamp < drag.holdUntil))) {
+        drag.scrolling=true;
+        drag.pan.scrollLeft=drag.left-dx;
+        drag.pan.scrollTop=drag.top-dy;
+        return;
+      }
       if (!drag.moved) {
         const rect = drag.node.getBoundingClientRect();
         ghost = drag.node.cloneNode(true) as HTMLElement;
@@ -198,7 +206,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     const up = (e:PointerEvent) => {
       if (!drag || drag.pointer!==e.pointerId) return;
       const {card,node,moved}=drag;
-      dragged = moved;
+      dragged = moved || !!drag.scrolling;
       const target=destination(e);
       const over = document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>("[data-tile-id]");
       const rect=(ghost ?? node).getBoundingClientRect();

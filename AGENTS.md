@@ -1,6 +1,7 @@
 # Contributor and agent guidance
 
 ## Tabletop controls
+- In Free layout, drag a rack selection into the open planning area or drag a planned group back to the rack to remove it. Tap empty felt with two fingers to Undo. Placement vibration is opt-in on supported devices.
 - More → Group runs and sets arranges natural runs first, then sets, remaining singles, duplicate copies and jokers. Select one rack tile to toggle a gap or several to drag them together. Lock rack order prevents sorting. Rack rows offers automatic or one to three rows.
 - From 12 melds, Overview opens the public board list and new placements scroll into view. Free layout retains its saved coordinates on rotation.
 - Focus (专注) expands the felt and keeps a floating exit control. Exit focus returns to Standard. The choice lasts for the browser tab.

@@ -1,17 +1,13 @@
-import { useEffect, useState } from "react";
+
 import { inspectMeld } from "../engine/meld";
 import { useI18n } from "../i18n/I18n";
 import { TileArt } from "./TileFace";
 
-export function PlanningStrip({ rack, selected, clear, play, visible, close }:{
-  rack:number[]; selected:number[]; clear:()=>void; play:(ids:number[])=>void;
+export function PlanningStrip({ plans,setPlans,rack, selected, clear, play, visible, close }:{
+  plans:number[][]; setPlans:(plans:number[][])=>void; rack:number[]; selected:number[]; clear:()=>void; play:(ids:number[])=>void;
   visible:boolean; close:()=>void;
 }){
   const {t}=useI18n();
-  const [plans,setPlans]=useState<number[][]>([]);
-  useEffect(()=>{
-    setPlans(groups=>groups.filter(group=>group.every(id=>rack.includes(id))));
-  },[rack]);
   if(!visible) return null;
   const reserved=plans.flat();
   const canAdd=selected.length>0 && selected.every(id=>rack.includes(id) && !reserved.includes(id));
@@ -26,7 +22,7 @@ export function PlanningStrip({ rack, selected, clear, play, visible, close }:{
         const info=inspectMeld(group);
         const remove=()=>setPlans(plans.filter(plan=>plan!==group));
         return <div className="plan-group" key={group.join(",")}>
-          <TileArt ids={info.ordered}/>
+          <div data-plan-id={group[0]}><TileArt ids={info.ordered}/></div>
           <span>{info.valid ? "✓ "+info.points : t("Needs fixing")}</span>
           <button className="secondary" onClick={()=>{play(group); remove();}}>{t("Place")}</button>
           <button className="text-button" onClick={remove}>{t("Remove plan")}</button>

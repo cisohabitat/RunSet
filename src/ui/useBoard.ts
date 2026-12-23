@@ -139,7 +139,10 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       const target=destination(e);
       clearLanding();
       if(!target?.closest(".table")) marker.remove();
-      if (target && !drag.card && target.closest(".rack")) {
+      if(drag.node.dataset.planId || target?.matches(".planning-strip")){
+        marker.remove();
+        if(drag.node.dataset.planId ? target?.matches(".rack") : drag.node.closest(".rack")) target?.classList.add("landing");
+      } else if (target && !drag.card && target.closest(".rack")) {
         target.classList.add("landing");
         const before=document.elementFromPoint(e.clientX,e.clientY)?.closest(".tile");
         if(before && before!==drag.node) before.classList.add("insert-before");
@@ -211,17 +214,17 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       dragged = false;
       if (!e.isPrimary) { reset(); return; }
       if (e.button || !(e.target instanceof Element) || e.target.closest("dialog")) return;
-      const node = e.target.closest<HTMLElement>(".board-handle,.tile[data-tile-id]:not(:disabled)");
-      if (!node || !node.closest(".rack-tiles,.melds")) return;
+      const node = e.target.closest<HTMLElement>(".board-handle,[data-plan-id],.tile[data-tile-id]:not(:disabled)");
+      if (!node || !node.closest(".rack-tiles,.melds,.planning-strip")) return;
       const card = node.classList.contains("board-handle") ? node.closest<HTMLElement>(".meld") : null;
       reset();
-      const scroll = node.closest<HTMLElement>(".rack-tiles,.table")!;
+      const scroll = node.closest<HTMLElement>(".rack-tiles,.table,.plan-scroll")!;
       drag = {holdUntil:e.pointerType==="touch" && !card ? e.timeStamp+300 : 0,
         pan:scroll,left:scroll.scrollLeft,top:scroll.scrollTop,pointer:e.pointerId,node:card ?? node,card,x:e.clientX,y:e.clientY,moved:false};
       node.setPointerCapture(e.pointerId);
     };
     const destination = (e:PointerEvent) => {
-      const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>(".meld,.new-meld,.rack,.melds,.table");
+      const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>(".meld,.new-meld,.rack,.melds,.table,.planning-strip");
       if(!drag || drag.card || !hit?.matches(".melds,.table")) return hit;
       const id=Number(drag.node.dataset.tileId);
       const nearest=cards().find(card=>{
@@ -246,7 +249,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       if (!drag.moved) {
         const rect = drag.node.getBoundingClientRect();
         ghost = drag.node.cloneNode(true) as HTMLElement;
-        if(!drag.card){
+        if(!drag.card && !drag.node.dataset.planId){
           const id=Number(drag.node.dataset.tileId);
           const group=describe.current("new",id).moving;
           if(group.length>1){
@@ -292,6 +295,14 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
           const pos = point(rect.left,rect.top);
           shift(card,pos.x,pos.y);
         }
+        return;
+      }
+      if(node.dataset.planId){
+        if(target.closest(".rack")) place.current("unplan",Number(node.dataset.planId));
+        return;
+      }
+      if(target.matches(".planning-strip")){
+        if(node.closest(".rack")) place.current("plan",Number(node.dataset.tileId));
         return;
       }
       const dest = target.closest(".rack") ? "rack" : target.dataset.meldId ?? "new";

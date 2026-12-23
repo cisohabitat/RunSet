@@ -390,3 +390,9 @@
 .game[data-dense] .table .melds:has(> .meld:nth-child(21)) { gap:4px }
 .game[data-tabletop] .rack-tiles .tile[data-gap] { margin-inline-start:16px }
 .app.playing .game[data-tabletop] .rack[data-rows="3"] .rack-tiles { max-height:min(320px,36dvh) }
+.game[data-arranging] [data-plan-id] { touch-action:none; cursor:grab; user-select:none }
+.game[data-arranging] .board-ghost { filter:drop-shadow(2px 5px 5px #0005) }
+@media (prefers-reduced-motion:no-preference) {
+  .game .board-ghost { animation:pickup 130ms ease-out }
+}
+@keyframes pickup { from { scale:.94 } to { scale:1 } }

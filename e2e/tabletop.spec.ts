@@ -196,6 +196,13 @@ test("private plans survive collapse and only Place changes the game",async({pag
   };
   await open();
   for(const id of [3,4,5]) await page.locator(`.rack [data-tile-id="${id}"]`).click();
+  await page.locator(".board-arrange").click();
+  const tile=page.locator('.rack [data-tile-id="3"]');
+  await tile.dragTo(page.locator(".plan-scroll"));
+  await expect(page.locator(".plan-group .tile")).toHaveCount(3);
+  await page.locator("[data-plan-id]").dragTo(tile);
+  await expect(page.locator(".plan-group")).toHaveCount(0);
+  for(const id of [3,4,5]) await page.locator(`.rack [data-tile-id="${id}"]`).click();
   await button("Plan selected").click();
   await button("Collapse").click();
   await open();
@@ -331,4 +338,31 @@ test("rack groups, gaps, locks and three rows change only layout",async({page})=
   await button("Lock rack order").click();
   await expect(button("Group runs and sets")).toBeDisabled();
   expect(await saved()).toBe(before);
+});
+
+test("pinch retains an edit and a two-finger felt tap undoes it",async({page})=>{
+  await page.setViewportSize({width:1440,height:960});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),landscapePosition());
+  await page.goto("/");
+  await page.getByRole("button",{name:"Continue game →"}).click();
+  await page.locator('.rack [data-tile-id="3"]').click();
+  await page.locator(".meld-target").first().click();
+  const edit=page.locator('.table [data-tile-id="3"]');
+  await expect(edit).toBeVisible();
+  const cdp=await page.context().newCDPSession(page);
+  const points=async()=>page.locator(".table").evaluate(el=>{
+    const box=el.getBoundingClientRect();
+    for(let y=box.bottom-25;y>box.top;y-=20){
+      const pair=[0,1].map(id=>({id,x:box.left+200+id*120,y}));
+      if(pair.every(p=>document.elementFromPoint(p.x,p.y)?.matches(".table,.melds"))) return pair;
+    }
+    throw Error("No empty felt");
+  });
+  for(const zoom of [true,false]){
+    const touchPoints=await points();
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints});
+    if(zoom) await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:touchPoints.map(p=>({...p,x:p.x+p.id*80}))});
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await expect(edit).toHaveCount(zoom?1:0);
+  }
 });

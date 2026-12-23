@@ -112,6 +112,9 @@ export function Game({
   const [immersive,setImmersive]=useState(()=>{
     try {return sessionStorage.getItem("runset.focus")==="true";} catch {return false;}
   });
+  const [haptic,setHaptic]=useState(()=>{
+    try {return localStorage.getItem("runset.haptic")==="true";} catch {return false;}
+  });
   const [showPlan,setShowPlan]=useState(false);
   const [tidied,setTidied]=useState(false);
   const priorZoom=useRef("100");
@@ -277,7 +280,10 @@ export function Game({
       pending.target,
     );
     setPlacement(result);
-    if (result) setBlockedMove(null);
+    if (result) {
+      setBlockedMove(null);
+      if(tabletop && haptic) navigator.vibrate?.(15);
+    }
     if (
       !result &&
       pending.before.seed === s.seed &&
@@ -396,6 +402,7 @@ export function Game({
     if (myTurn && !embedded) focusRack();
   }, [s.turn, myTurn, embedded]);
   const clearSelection = () => {
+    lastTap.current=null;
     setSelected([]);
     onSelectionChange?.([]);
   };
@@ -473,9 +480,19 @@ export function Game({
     ids.splice(index<0 ? ids.length : index,0,...group);
     saveOrder("manual",ids);
   };
+  const [plans,setPlans]=useState<number[][]>([]);
+  useEffect(()=>setPlans(groups=>groups.filter(g=>g.every(id=>human.rack.includes(id)))),[human.rack]);
   const board = useBoard(feedbackRoot, tabletop && !tidied, [s.seed,s.turn,s.match?.round].join("/"),
     (target,id,to) => {
       if (id === undefined) return;
+      if(target==="plan"){
+        const group=activeSelected.includes(id)?activeSelected:[id];
+        if(group.every(x=>displayRack.includes(x) && !plans.flat().includes(x))){
+          setPlans([...plans,group]); clearSelection();
+        }
+        return;
+      }
+      if(target==="unplan"){setPlans(plans.filter(g=>!g.includes(id)));return;}
       if (target==="rack" && displayRack.includes(id)) return reorder(id,to ?? -1);
       move(target, activeSelected.includes(id) ? activeSelected : [id]);
     }, (target,id)=>{
@@ -514,12 +531,27 @@ export function Game({
   useLayoutEffect(()=>{
     const table=tableRef.current;
     if(!table || !tabletop || !board.wide) return;
-    let start=0;
+    let start=0, time=0;
+    let fingers:Touch[]=[];
+    const onEnd=(event:TouchEvent)=>{
+      if(event.type==="touchend" && fingers.length===2 && event.timeStamp-time<300 &&
+          myTurn && s.history?.length){
+        clearSelection();
+        dispatch({type:"undo"});
+      }
+      start=0; fingers=[];
+    };
     const pinch=(event:TouchEvent)=>{
-      if(event.touches.length!==2){start=0; return;}
+      if(event.type==="touchend" || event.type==="touchcancel") return onEnd(event);
+      if(event.touches.length!==2){start=0; fingers=[]; return;}
       const [a,b]=Array.from(event.touches);
       const distance=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
-      if(!start) start=distance;
+      if(!start && event.type==="touchstart"){
+        start=distance; time=event.timeStamp;
+        fingers=[a,b].every(t=>t.target instanceof Element && t.target.matches(".table,.melds")) ? [a,b] : [];
+      }
+      if(!start) return;
+      if([a,b].some((t,i)=>fingers[i] && Math.hypot(t.clientX-fingers[i].clientX,t.clientY-fingers[i].clientY)>8)) fingers=[];
       if(event.cancelable) event.preventDefault();
       if(Math.abs(distance-start)<48) return;
       const direction=distance>start?1:-1;
@@ -530,7 +562,7 @@ export function Game({
     const events=["touchstart","touchmove","touchend","touchcancel"] as const;
     for(const type of events) table.addEventListener(type,pinch,{passive:false});
     return ()=>{for(const type of events) table.removeEventListener(type,pinch)};
-  },[tabletop,board.wide]);
+  },[tabletop,board.wide,s]);
   const overviewShortcut=useRef(false);
   const crowded=tabletop && board.wide && s.table.length>=12;
   useEffect(()=>{
@@ -1159,7 +1191,7 @@ export function Game({
           )}
         </span>
       </div>
-      {tabletop && myTurn && <PlanningStrip key={s.seed+"-"+s.turn} rack={human.rack}
+      {tabletop && myTurn && <PlanningStrip plans={plans} setPlans={setPlans} key={s.seed+"-"+s.turn} rack={human.rack}
         visible={board.wide && showPlan && !rackHidden} selected={activeSelected} clear={clearSelection}
         play={ids=>move("new",ids)} close={()=>setShowPlan(false)}/> }
       <div className="player-dock">
@@ -1511,6 +1543,8 @@ export function Game({
                     </>}
                     {tabletop && <button className="text-button board-choice" aria-pressed={twoRows}
                       onClick={()=>{setTwoRows(!twoRows); setExpanded(false)}}>{t("Two-row rack")}</button>}
+                    {tabletop && typeof navigator.vibrate==="function" && <button className="text-button board-choice" aria-pressed={haptic}
+                      onClick={()=>{setHaptic(!haptic);try{localStorage.setItem("runset.haptic",String(!haptic));}catch{/* optional */}}}>{t("Placement vibration")}</button>}
                     {tabletop && <label className="board-choice board-zoom">{t("Tile numbers")}
                       <select value={digits} onChange={e=>{
                         setDigits(e.currentTarget.value);

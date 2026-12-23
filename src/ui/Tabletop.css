@@ -68,7 +68,7 @@
 .app .game .table-tools .board-arrange { display:none }
 @media (min-width:960px) and (min-height:600px) and (orientation:landscape) {
   .app .game[data-tabletop] .table-tools .board-arrange { display:inline-flex; min-height:44px; align-items:center }
-  .game[data-arranging] .melds { display:block; min-height:100%; position:relative }
+  .game[data-arranging] .melds { display:block; min-height:0; position:relative }
   .game[data-arranging] .melds > :is(.meld,.new-meld) { position:absolute; width:max-content; max-width:100%; margin:0 }
   .game[data-arranging] :is(.board-handle,.tile) { touch-action:none; user-select:none; -webkit-touch-callout:none; -webkit-user-drag:none }
   .board-handle { display:flex; align-items:center; justify-content:center; min-height:44px; font-size:15px; cursor:grab; color:var(--ink) }
@@ -194,3 +194,12 @@
   .game[data-tabletop] .rack[data-rows] .rack-tiles { align-items:center }
 
 }
+
+.game[data-arranging] .meld-actions {
+  gap:0;
+  & .board-handle { flex:none; width:44px; margin:0; padding:0; font-size:22px }
+  & .inspect-meld { width:44px }
+  & .meld-target { justify-content:center; letter-spacing:normal; overflow-wrap:anywhere }
+  & .meld-target:disabled > span:last-child { display:none }
+}
+.game[data-arranging] .meld { min-width:154px }

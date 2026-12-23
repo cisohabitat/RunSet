@@ -1,6 +1,7 @@
 # RunSet
 
 In Free layout, swipe tiles to scroll or hold for 300 ms before dragging. Tap to select. Meld grips and mouse drags respond immediately.
+Free layout puts the 44px move grip beside the meld caption. Tap the grip and then empty felt to reposition a group.
 
 For a short English or Simplified Chinese walkthrough, open More → How to use the tabletop. Comfortable reading enlarges the numerals while preserving colour and shape cues.
 
@@ -14,7 +15,7 @@ Immersive landscape play groups the turn and opponent information above the felt
 
 Tabletop acceptance covers English and Simplified Chinese, switching views, screen rotation, zoom, saved moves and keyboard positioning. Chromium also exercises a touch drag and Undo. Browser profiles simulate mobile layouts and do not certify physical hardware.
 
-More → Board zoom offers compact spacing or enlarged board tiles. In Free layout, tap Move meld then empty felt, or use the arrow keys on the handle. Changing the table sort returns to automatic arrangement.
+More → Board zoom offers compact spacing or enlarged board tiles. In Free layout, tap the ⠿ grip then empty felt, or use the arrow keys on the handle. Changing the table sort returns to automatic arrangement.
 
 Visible opponent plays briefly travel from their seat to the table. Reduced motion skips flights. The short tile clack follows the existing sound preference and uses no downloaded audio.
 

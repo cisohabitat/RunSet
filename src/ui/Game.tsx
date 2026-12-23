@@ -811,12 +811,6 @@ export function Game({
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => drop(e, m.id)}
               >
-                {board.active && <button className="board-handle"
-                  aria-pressed={board.armed===m.id}
-                  aria-label={t("Move meld")+" "+(s.table.indexOf(m)+1)}
-                  aria-description={t("Drag, use arrow keys, or tap here then tap empty felt.")}
-                  onClick={()=>board.arm(board.armed===m.id ? null : m.id)}>
-                  ⠿ {t(board.armed===m.id ? "Tap empty felt" : "Move meld")}</button>}
                 <div className="meld-tiles">
                   {info.ordered.map((id) => (
                     <Tile
@@ -855,7 +849,15 @@ export function Game({
                   <p className="meld-explanation">{t(explainMeld(m.tiles))}</p>
                 )}
                 <div className="meld-actions">
+                {board.active && <button className="board-handle"
+                  title={t(board.armed===m.id ? "Tap empty felt" : "Move meld")}
+                  aria-pressed={board.armed===m.id}
+                  aria-label={t("Move meld")+" "+(s.table.indexOf(m)+1)}
+                  aria-description={t("Drag, use arrow keys, or tap here then tap empty felt.")}
+                  onClick={()=>board.arm(board.armed===m.id ? null : m.id)}>
+                  {board.armed===m.id ? "✓" : "⠿"}</button>}
                   <MeldTarget
+                    title={caption}
                     data-coach-target={coachTarget === m.id || undefined}
                     data-suggested-destination={
                       destinations.includes(m.id) || undefined
@@ -878,7 +880,7 @@ export function Game({
                           className="meld-index"
                           aria-hidden="true"
                         >{`${s.table.indexOf(m) + 1}\u00a0·\u00a0`}</span>
-                        {caption}
+                        {board.active && info.valid && placement?.group!==m.id ? info.points : caption}
                       </span>
                     ) : (
                       caption
@@ -1283,7 +1285,7 @@ export function Game({
                       <summary>{t("How to use the tabletop")}</summary>
                       <p>{t("Tap a tile, then tap + under a meld or choose New group or run.")}</p>
                       <p>{t("Tap the magnifying glass to see larger numbers. Use Board zoom to enlarge all melds.")}</p>
-                      <p>{t("In Free layout, tap Move meld, then tap an empty space. Swipe to scroll. Hold a tile briefly before dragging it. Auto arrange puts the melds back in rows.")}</p>
+                      <p>{t("In Free layout, tap the ⠿ grip, then tap an empty space. Swipe to scroll. Hold a tile briefly before dragging it. Auto arrange puts the melds back in rows.")}</p>
                       <p>{t("Moving a whole meld only changes its position. End turn confirms your play.")}</p>
                     </details>}
                     {tabletop && <button className="text-button board-choice" aria-pressed={twoRows}

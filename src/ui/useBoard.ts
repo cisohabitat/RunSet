@@ -73,7 +73,9 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
         el.style.top = y+"px";
         bottom = Math.max(bottom,y+h);
       }
-      board.style.height = bottom + 84 + "px";
+      const table = board.parentElement!;
+      const available = table.clientHeight - (board.getBoundingClientRect().top - table.getBoundingClientRect().top + table.scrollTop) - parseFloat(getComputedStyle(table).paddingBottom);
+      board.style.height = Math.max(available,bottom + 4) + "px";
     };
     const shift = (card:HTMLElement,x:number,y:number) => {
       const rest = Array.from(spots).filter(([id]) => id !== key(card));
@@ -98,6 +100,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     const refresh = () => {
       observer.disconnect();
       observer.observe(board);
+      observer.observe(board.parentElement!);
       cards().forEach(el => observer.observe(el));
       layout();
     };

@@ -1,6 +1,7 @@
 # RunSet
 
 In Free layout, swipe tiles to scroll or hold for 300 ms before dragging. Tap to select. Meld grips and mouse drags respond immediately.
+Tabletop uses woven felt, a wood-grain rack and shaded ivory tiles. High contrast bypasses these finishes. Reduced motion skips the brief placement effect.
 When dragging a tile on Free felt, the preview shows the resulting tile order and whether that meld is complete. The full turn is checked separately.
 In landscape tabletop play the Full screen opponent strip stays visible while scrolling. Overflowing racks can use two rows automatically on displays at least 850 CSS pixels tall. More → Two-row rack overrides this.
 Free layout puts the 44px move grip beside the meld caption. Tap the grip and then empty felt to reposition a group.

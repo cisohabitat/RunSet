@@ -57,3 +57,4 @@
   flex: 1;
   min-width: 88px;
 }
+.replay-melds figure[data-changed] { outline:3px dashed currentColor; outline-offset:-3px }

@@ -14,6 +14,7 @@ test("tabletop moves whole melds visually and plays a tile on free felt", async 
   const saved = ()=>page.evaluate(()=>localStorage.getItem("runset.save.v1"));
   const before=await saved();
   await page.getByRole("button",{name:"Free layout"}).click();
+  await expect(page.locator(".seat-backs i")).toHaveCount(game.players[1].rack.length);
   const startRack=page.locator(".rack .tile");
   await startRack.nth(2).dragTo(startRack.first());
   await expect(startRack.first()).toHaveAttribute("data-tile-id","5");

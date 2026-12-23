@@ -659,7 +659,7 @@ export function Game({
                   key={x.name}
                 >
                   {tabletop && <span className="seat-backs" aria-hidden="true">
-                    {Array.from({length: Math.min(x.rack.length, 7)}, (_, n) => <i key={n}/>)}
+                    {Array.from({length: x.rack.length}, (_, n) => <i key={n} style={{left:(n*60/Math.max(x.rack.length-1,1))+"px"}}/>)}
                   </span>}
                   <span className="avatar">{t(["✳", "◈", "✦"][i])}</span>
                   <div>
@@ -873,7 +873,7 @@ export function Game({
               {x.name} · {x.rack.length}{t(" tiles")}
               {x===p && <span> · {t("Taking a turn")}</span>}
             </span>)}
-          <span>{s.pool.length} {t("in the pool")}</span>
+          <span className="strip-pool">{s.pool.length} {t("in the pool")}</span>
         </div>}
         <div className="table-topline">
           <span>

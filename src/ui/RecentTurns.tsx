@@ -127,7 +127,8 @@ export default function RecentTurns({
                     {table.map((m, i) => {
                       const info = inspectMeld(m.tiles);
                       return (
-                        <figure key={m.id}>
+                        <figure key={m.id} data-changed={!(after?frame.before:frame.after).some(other=>
+                          other.tiles.length===m.tiles.length && other.tiles.every(id=>m.tiles.includes(id))) || undefined}>
                           <figcaption>{t(`Group/run ${i + 1}`)}</figcaption>
                           <div className="tile-demo">
                             {info.ordered.map((id) => (

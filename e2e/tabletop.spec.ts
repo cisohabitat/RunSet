@@ -150,3 +150,21 @@ for (const [locale,width,height] of [["zh-CN",1024,768],["en",1440,900]] as cons
     await expect(page.locator(".rack .tile")).toHaveCount(30);
     expect(await saved()).toBe(before);
   });
+
+test("inspect a tile and split a six-tile run with one Undo",async({page})=>{
+  const game=landscapePosition();
+  game.table[0].tiles.push(...game.players[0].rack.splice(0,3));
+  game.turnStart=structuredClone({table:game.table,rack:game.players[0].rack});
+  await page.setViewportSize({width:1366,height:900});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),game);
+  await page.goto("/");
+  await page.getByRole("button",{name:"Continue game →"}).click();
+  await page.locator(".rack .tile").first().dblclick();
+  await expect(page.locator(".tile-lens")).toBeVisible();
+  await page.locator(".tile-lens .secondary").click();
+  await page.locator('.table [data-tile-id="3"]').click();
+  await page.getByRole("button",{name:"Split run here"}).click();
+  await expect(page.locator(".meld")).toHaveCount(7);
+  await page.getByRole("button",{name:"Undo move"}).click();
+  await expect(page.locator(".meld")).toHaveCount(6);
+});

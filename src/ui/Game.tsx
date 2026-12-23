@@ -365,9 +365,27 @@ export function Game({
     setSelected([]);
     onSelectionChange?.([]);
   };
+  const lastTap=useRef<{id:number;time:number;before:number[]} | null>(null);
+  const [lens,setLens]=useState<number>();
+  const lensDialog=useRef<HTMLDialogElement>(null);
+  useLayoutEffect(()=>{
+    if(lens!==undefined) lensDialog.current?.showModal();
+  },[lens]);
+  useEffect(()=>{ lastTap.current=null; setLens(undefined); },[s.turn]);
   const select = useCallback(
     (id: number) => {
       if (myTurn) {
+        const tap=lastTap.current;
+        const now=performance.now();
+        if(tabletop && matchMedia("(min-width:960px) and (orientation:landscape)").matches){
+          if(tap?.id===id && now-tap.time<320){
+            lastTap.current=null;
+            setSelected(tap.before); onSelectionChange?.(tap.before);
+            setLens(id);
+            return;
+          }
+          lastTap.current={id,time:now,before:selected};
+        }
         pendingPlacement.current = null;
         setPlacement(null);
         setBlockedMove(null);
@@ -379,7 +397,7 @@ export function Game({
         onSelectionChange?.(next);
       }
     },
-    [selected, myTurn, muted, onSelectionChange],
+    [selected, myTurn, muted, onSelectionChange,tabletop],
   );
   const dragTile = useCallback(() => {
     pendingPlacement.current = null;
@@ -401,9 +419,11 @@ export function Game({
   const twoRows = rowChoice ?? autoRows;
   const reorder = (id:number, to:number) => {
     if (!myTurn || !displayRack.includes(id) || id===to) return;
-    const ids=displayRack.filter(tile=>tile!==id);
+    const group=activeSelected.includes(id) ? displayRack.filter(tile=>activeSelected.includes(tile)) : [id];
+    if(group.includes(to)) return;
+    const ids=displayRack.filter(tile=>!group.includes(tile));
     const index=ids.indexOf(to);
-    ids.splice(index<0 ? ids.length : index,0,id);
+    ids.splice(index<0 ? ids.length : index,0,...group);
     saveOrder("manual",ids);
   };
   const board = useBoard(feedbackRoot, tabletop && !tidied, [s.seed,s.turn,s.match?.round].join("/"),
@@ -526,6 +546,7 @@ export function Game({
       data-arranging={board.active || undefined}
       data-tabletop={tabletop || undefined}
       className={`game ${touch ? "touch-friendly" : ""} ${tableView === "wide" ? "table-expanded" : ""}`}
+      onKeyDownCapture={()=>{lastTap.current=null;}}
       onKeyDown={(e) => {
         if (
           (e.target as HTMLElement).closest("input,textarea,select") ||
@@ -856,6 +877,11 @@ export function Game({
             {t(`· Turn ${Math.floor((s.turn - 1) / s.players.length) + 1}`)}
           </span>
         </div>
+        {lens!==undefined && <dialog ref={lensDialog} className="tile-lens" aria-label={t("Tile details")}
+          onClose={()=>setLens(undefined)}>
+          <Tile id={lens}/>
+          <button className="secondary" onClick={()=>lensDialog.current?.close()}>{t("Done")}</button>
+        </dialog>}
         <div className="melds">
           {displayTable.map((m) => {
             const info = inspectMeld(m.tiles);
@@ -914,6 +940,12 @@ export function Game({
                 {!info.valid && (
                   <p className="meld-explanation">{t(explainMeld(m.tiles))}</p>
                 )}
+                {tabletop && board.wide && myTurn && human.melded && info.kind==="run" &&
+                  activeSelected.length===1 && info.ordered.indexOf(activeSelected[0])>=3 &&
+                  info.ordered.indexOf(activeSelected[0])<=info.ordered.length-3 &&
+                  <button className="secondary split-run"
+                    onClick={()=>move("new",info.ordered.slice(info.ordered.indexOf(activeSelected[0])))}>
+                    {t("Split run here")}</button>}
                 <div className="meld-actions">
                 {board.active && <button className="board-handle"
                   title={t(board.armed===m.id ? "Tap empty felt" : "Move meld")}

@@ -1,6 +1,7 @@
 # Contributor and agent guidance
 
 ## Tabletop controls
+- Double-tap a tile to inspect it. Drag a selected tile to move the selection. After opening, select a tile in a run to split before it when each side has at least three tiles.
 
 - Tidy table temporarily packs the board. Restore layout returns to your positions. Pinch on the table to change board zoom without reducing the base numeral size.
 

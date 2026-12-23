@@ -211,7 +211,19 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
         pan:scroll,left:scroll.scrollLeft,top:scroll.scrollTop,pointer:e.pointerId,node:card ?? node,card,x:e.clientX,y:e.clientY,moved:false};
       node.setPointerCapture(e.pointerId);
     };
-    const destination = (e:PointerEvent) => document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>(".meld,.new-meld,.rack,.melds,.table");
+    const destination = (e:PointerEvent) => {
+      const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>(".meld,.new-meld,.rack,.melds,.table");
+      if(!drag || drag.card || !hit?.matches(".melds,.table")) return hit;
+      const id=Number(drag.node.dataset.tileId);
+      const nearest=cards().find(card=>{
+        if(!card.dataset.meldId || card.contains(drag!.node)) return false;
+        const box=card.getBoundingClientRect();
+        return e.clientX>=box.left-10 && e.clientX<=box.right+10 &&
+          e.clientY>=box.top-10 && e.clientY<=box.bottom+10 &&
+          describe.current(card.dataset.meldId,id).kind==="complete";
+      });
+      return nearest ?? hit;
+    };
     const move = (e:PointerEvent) => {
       if (!drag || drag.pointer!==e.pointerId) return;
       const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
@@ -225,6 +237,20 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       if (!drag.moved) {
         const rect = drag.node.getBoundingClientRect();
         ghost = drag.node.cloneNode(true) as HTMLElement;
+        if(!drag.card){
+          const id=Number(drag.node.dataset.tileId);
+          const group=describe.current("new",id).moving;
+          if(group.length>1){
+            const stack=document.createElement("div");
+            stack.className="drag-stack";
+            stack.append(ghost);
+            for(const other of group.filter(x=>x!==id)){
+              const tile=game.querySelector(`[data-tile-id="${other}"]`);
+              if(tile) stack.append(tile.cloneNode(true));
+            }
+            ghost=stack;
+          }
+        }
         ghost.inert = true;
         ghost.setAttribute("aria-hidden", "true");
         ghost.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));

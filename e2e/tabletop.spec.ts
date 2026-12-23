@@ -373,3 +373,18 @@ test("pinch retains an edit and a two-finger felt tap undoes it",async({page})=>
     await expect(edit).toHaveCount(zoom?1:0);
   }
 });
+
+test("music is opt-in and levels remain independent",async({page})=>{
+  await page.goto("/");
+  await page.getByRole("button",{name:"Settings",exact:true}).click();
+  await page.locator(".mix summary").click();
+  const music=page.getByLabel("Background music");
+  await expect(music).not.toBeChecked();
+  await music.check();
+  await page.getByLabel("Effects volume").fill("22");
+  await page.getByLabel("Music volume").fill("41");
+  await page.getByLabel("Voice volume").fill("78");
+  await music.uncheck();
+  expect(await page.evaluate(()=>["effects","music","voice"].map(k=>localStorage.getItem("runset."+k+"Level"))))
+    .toEqual(["0.22","0.41","0.78"]);
+});

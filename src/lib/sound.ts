@@ -1,3 +1,4 @@
+import {level} from "./level";
 import { results, type GameState } from "../engine/game";
 export type Cue =
   | "select"
@@ -63,16 +64,17 @@ export function sound(cue: Cue, muted: boolean) {
     return;
   try {
     const notes: Record<Cue, number[]> = {
-      select: [520],
+      select: [840],
       clack: [980],
-      place: [440, 660],
-      draw: [300, 240],
+      place: [1170, 540],
+      draw: [310, 183],
       invalid: [190, 150],
       turn: [440, 550, 660],
       win: [523, 659, 784, 1047],
       lose: [392, 330, 262],
     };
     const duration = cue === "clack" || cue === "select" ? 0.06 : cue === "place" ? 0.12 : 0.18;
+    const scale=level("effects"); if(!scale) return;
     const volume = cue === "select" ? 0.015 : cue === "win" ? 0.04 : 0.028;
     notes[cue].forEach((freq, i) => {
       const osc = context!.createOscillator(),
@@ -81,9 +83,9 @@ export function sound(cue: Cue, muted: boolean) {
       osc.connect(gain);
       gain.connect(context!.destination);
       osc.frequency.value = freq;
-      osc.type = cue === "clack" ? "triangle" : "sine";
+      osc.type = cue === "clack" || cue==="place" || cue==="select" ? "triangle" : "sine";
       gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(volume, t + 0.008);
+      gain.gain.exponentialRampToValueAtTime(volume*scale, t + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
       sounding.add(osc);
       osc.onended = () => {

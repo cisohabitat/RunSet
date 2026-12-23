@@ -360,6 +360,7 @@ export function Game({
   ) => {
     if(tabletop && layout.locked) return;
     if(mode!=="manual" && layout.gaps.length) changeLayout({gaps:[]});
+    if(tabletop) sound(mode==="manual"?"clack":"draw",muted);
     const saved = rememberRackOrder({ seed: s.seed, mode, ids });
     setOrderNotice(
       saved

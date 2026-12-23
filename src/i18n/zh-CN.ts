@@ -2,6 +2,12 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Music and volume": "音乐和音量",
+  "Background music": "背景音乐",
+  "Music volume": "音乐音量",
+  "Effects volume": "音效音量",
+  "Voice volume": "语音音量",
+  "Music unavailable": "此设备暂时无法播放音乐。",
   "Slow replay": "慢速回放",
   "Stop replay": "停止回放",
   "Taking a careful look.": "让我仔细看看。",

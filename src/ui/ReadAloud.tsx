@@ -1,3 +1,4 @@
+import {level} from "../lib/level";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/I18n";
 import { readingVoice, spokenText } from "../lib/speech";
@@ -93,6 +94,7 @@ function DeviceReadAloud({
       // A light, welcoming delivery without rushing older learners.
       utterance.rate = pace;
       utterance.pitch = 1.06;
+      utterance.volume=level("voice");
       current.current = utterance;
       utterance.onend = () => {
         if (current.current !== utterance) return;

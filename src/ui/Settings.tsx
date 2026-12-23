@@ -1,3 +1,4 @@
+import {AudioMix} from "./AudioMix";
 import "./Settings.css";
 import { useEffect, useRef, useState } from "react";
 import type { Theme } from "./useTheme";
@@ -260,6 +261,7 @@ export default function Settings({
             />
             {t("Sound effects")}
           </label>
+          <AudioMix/>
           <label className="pace-setting">
             {t("Opponent pace")}
             <select

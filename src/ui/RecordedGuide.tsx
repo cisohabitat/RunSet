@@ -1,3 +1,4 @@
+import {level} from "../lib/level";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/I18n";
 export function RecordedGuide({
@@ -62,6 +63,7 @@ export function RecordedGuide({
     setError(false);
     try {
       const current = new Audio(src);
+      current.volume=level("voice");
       audio.current = current;
       const fail = () => {
         if (audio.current !== current) return;

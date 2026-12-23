@@ -75,3 +75,5 @@
   border-radius: var(--radius-control);
   background: var(--soft);
 }
+.mix summary { cursor:pointer; padding-block:12px; min-height:44px; font-weight:650 }
+.mix input[type=range] { width:min(200px,45vw); height:44px; margin-inline-start:auto }

@@ -108,6 +108,9 @@ export function Game({
     catch { /* Use normal tile numbers. */ }
     return "auto";
   });
+  const [immersive,setImmersive]=useState(()=>{
+    try {return sessionStorage.getItem("runset.focus")==="true";} catch {return false;}
+  });
   const [showPlan,setShowPlan]=useState(false);
   const [tidied,setTidied]=useState(false);
   const priorZoom=useRef("100");
@@ -569,6 +572,7 @@ export function Game({
       data-guided={guided || undefined}
       data-arranging={board.active || undefined}
       data-digits={tabletop && board.wide ? digits : undefined}
+      data-immersive={immersive && tabletop && board.wide && tableView==="wide" && !rackHidden || undefined}
       data-felt={tabletop ? felt : undefined}
       data-tabletop={tabletop || undefined}
       className={`game ${touch ? "touch-friendly" : ""} ${tableView === "wide" ? "table-expanded" : ""}`}
@@ -790,6 +794,13 @@ export function Game({
       )}
       {!positionCopy && (
         <div className="table-tools">
+          {tabletop && board.wide && <button className="focus-felt text-button"
+            aria-pressed={immersive && tableView==="wide" && !rackHidden}
+            onClick={()=>{
+              const next=!(immersive && tableView==="wide" && !rackHidden);
+              setImmersive(next); setRackHidden(false); setTableView(next?"wide":"normal");
+              try {sessionStorage.setItem("runset.focus",String(next));} catch { /* Session only. */ }
+            }}>{t(immersive && tableView==="wide" && !rackHidden?"Exit focus":"Focus")}</button>}
           <label className="view-picker">
             <span className="view-picker-label">{t("View")}</span>
             <select

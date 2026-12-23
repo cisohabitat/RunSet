@@ -294,3 +294,19 @@ test("a two-finger pinch zooms the board without selecting tiles",async({page})=
   await expect(page.locator(".game")).toHaveAttribute("data-board-zoom","125");
   await expect(page.locator(".tile.selected")).toHaveCount(0);
 });
+
+test("Focus keeps the rack and actions while expanding the felt",async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  const game=landscapePosition(false,3);
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),game);
+  await page.goto("/");
+  await page.getByRole("button",{name:"Continue game →"}).click();
+  await page.locator(".focus-felt").click();
+  await expect(page.locator(".strip-seat")).toHaveCount(3);
+  await expect(page.locator(".primary-actions")).toBeInViewport({ratio:.98});
+  const area=await page.locator(".table").evaluate(t=>t.clientWidth*t.clientHeight/innerWidth/innerHeight);
+  await expect(page.locator(".board-arrange")).toBeHidden();
+  expect(area).toBeGreaterThan(.75);
+  await page.getByRole("button",{name:"Exit focus"}).click();
+  await expect(page.locator(".view-picker select")).toHaveValue("normal");
+});

@@ -362,3 +362,27 @@
   & :is(.read-aloud,.narration-choice,.read-aloud-actions) { margin:0; padding:0 }
   & button { min-height:44px }
 }
+
+.app.playing .game[data-tabletop] .table-tools .focus-felt { display:inline-flex; align-items:center; min-height:44px }
+.app.playing > .game[data-immersive].table-expanded {
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  gap:0;
+  & .table-tools {
+    position:absolute; top:calc(4px + env(safe-area-inset-top)); left:calc(6px + env(safe-area-inset-left));
+    z-index:7; background:var(--paper); border-radius:16px; padding-inline:6px;
+    box-shadow:0 3px 8px #0004;
+    && > :not(.focus-felt,.board-clock) { display:none }
+    & .board-clock .board-expiry { display:none }
+  }
+  & > .table.expanded-table {
+    border-radius:0; padding:4px 8px; scroll-padding-top:62px;
+    & .seat-strip { top:-4px; padding-left:clamp(190px,24vw,320px); min-height:52px; justify-content:space-around }
+    & .strip-seat { max-width:24%; text-align:center }
+    & .strip-seat:nth-child(2) { order:-1 }
+    & .strip-pool { border:2px solid #ffedba; border-radius:6px; box-shadow:-3px 2px #916338,-5px 4px #5e4226 }
+  }
+  & .rack-tiles { border-radius:0; margin:0; padding-block:10px 6px }
+  & .rack { padding:0 }
+  & .player-dock { padding:0 0 2px }
+  & .action-bar { padding:0 8px }
+}

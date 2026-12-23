@@ -1,7 +1,6 @@
 import "./GameLayout.css";
 import "./Tabletop.css";
 import { useSeatPlay } from "./useSeatPlay";
-import { usePreference } from "./usePreference";
 import { useBoard } from "./useBoard";
 import "./GameStates.css";
 import { useI18n } from "../i18n/I18n";
@@ -439,7 +438,10 @@ export function Game({
     measure();
     return ()=>{ observer.disconnect(); window.removeEventListener("resize",measure); };
   },[tabletop,board.wide,displayRack.length,expanded,rowChoice,rackHidden,tableView]);
-  const [simpleTable,setSimpleTable]=usePreference("runset.simpleTable");
+  const [simpleTable,setSimpleTable]=useState(()=>{
+    try { return localStorage.getItem("runset.simpleTable")==="true"; }
+    catch { return false; }
+  });
   const guided=tabletop && board.wide && simpleTable;
   const newMeldTouch = useTouchClick(() => move("new"));
   const drop = (e: React.DragEvent, target: string) => {
@@ -1320,16 +1322,20 @@ export function Game({
                       </details>
                     )}
                     {tabletop && board.wide && <button className="text-button board-choice"
-                      aria-pressed={simpleTable} onClick={()=>setSimpleTable(!simpleTable)}>
+                      aria-pressed={simpleTable} onClick={()=>{
+                        setSimpleTable(!simpleTable);
+                        try { localStorage.setItem("runset.simpleTable",String(!simpleTable)); }
+                        catch { /* Keep this session usable. */ }
+                      }}>
                       {t("Simple tabletop")}
                     </button>}
                     {tabletop && board.wide && <details className="board-guide">
                       <summary>{t("How to use the tabletop")}</summary>
-                      <p>{t("Simple tabletop shows the next step above your rack. Open More for spoken guidance. Turn Simple tabletop off to enter Free layout.")}</p>
                       <p>{t("Tap a tile, then tap + under a meld or choose New group or run.")}</p>
                       <p>{t("Tap the magnifying glass to see larger numbers. Use Board zoom to enlarge all melds.")}</p>
                       <p>{t("In Free layout, tap the ⠿ grip, then tap an empty space. Swipe to scroll. Hold a tile briefly before dragging it. Auto arrange puts the melds back in rows.")}</p>
                       <p>{t("Moving a whole meld only changes its position. End turn confirms your play.")}</p>
+                      <p>{t("Simple tabletop shows the next step above your rack. Open More for spoken guidance. Turn Simple tabletop off to enter Free layout.")}</p>
                     </details>}
                     {tabletop && <button className="text-button board-choice" aria-pressed={twoRows}
                       onClick={()=>{setTwoRows(!twoRows); setExpanded(false)}}>{t("Two-row rack")}</button>}

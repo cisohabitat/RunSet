@@ -5,6 +5,7 @@ import { TileFace } from "./TileFace";
 import { useTouchClick } from "./useTouchClick";
 export const Tile = memo(function Tile({
   id,
+  gap=false,
   selected = false,
   glow = false,
   recent = false,
@@ -17,6 +18,7 @@ export const Tile = memo(function Tile({
   onFocus,
 }: {
   id: number;
+  gap?:boolean;
   selected?: boolean;
   glow?: boolean;
   recent?: boolean;
@@ -34,6 +36,7 @@ export const Tile = memo(function Tile({
   return (
     <button
       type="button"
+      data-gap={gap || undefined}
       data-tile-id={id}
       tabIndex={tabIndex}
       onFocus={() => onFocus?.(id)}

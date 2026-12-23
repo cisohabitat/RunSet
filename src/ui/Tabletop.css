@@ -388,3 +388,5 @@
 }
 .game[data-dense] .mini-overview { min-height:44px; white-space:nowrap }
 .game[data-dense] .table .melds:has(> .meld:nth-child(21)) { gap:4px }
+.game[data-tabletop] .rack-tiles .tile[data-gap] { margin-inline-start:16px }
+.app.playing .game[data-tabletop] .rack[data-rows="3"] .rack-tiles { max-height:min(320px,36dvh) }

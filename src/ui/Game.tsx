@@ -29,6 +29,7 @@ import { ReadAloud } from "./ReadAloud";
 import { useTileFeedback } from "./useTileFeedback";
 import { sound } from "../lib/sound";
 import { placementFeedback } from "../lib/placementFeedback";
+import { rackGroups } from "../lib/rackGroups";
 import { orderedRack } from "../lib/rackOrder";
 import { useRackOrder } from "./useRackOrder";
 import { RackOrganizer } from "./RackOrganizer";
@@ -331,10 +332,27 @@ export function Game({
   const displayRack = coaching
     ? orderedRack(human.rack, rackOrder, s.seed)
     : human.rack;
+  const rackKey="runset.rackLayout";
+  const [layout,setLayout]=useState(()=>{
+    const fallback={locked:false,gaps:[] as number[],rows:0};
+    try {
+      const data=JSON.parse(localStorage.getItem(rackKey)??"null");
+      if(data?.seed===s.seed && data.round===s.match?.round && Array.isArray(data.gaps) &&
+        data.gaps.length<=106 && data.gaps.every(Number.isInteger) && [0,1,2,3].includes(data.rows))
+        return {locked:data.locked===true,gaps:data.gaps as number[],rows:Number(data.rows)};
+    } catch { /* Ignore invalid preferences. */ }
+    return fallback;
+  });
+  const changeLayout=(patch:Partial<typeof layout>)=>{
+    const next={...layout,...patch}; setLayout(next);
+    try {localStorage.setItem(rackKey,JSON.stringify({...next,seed:s.seed,round:s.match?.round}));} catch { /* Session only. */ }
+  };
   const saveOrder = (
     mode: "manual" | "color" | "number",
     ids: number[] = [],
   ) => {
+    if(tabletop && layout.locked) return;
+    if(mode!=="manual" && layout.gaps.length) changeLayout({gaps:[]});
     const saved = rememberRackOrder({ seed: s.seed, mode, ids });
     setOrderNotice(
       saved
@@ -441,9 +459,11 @@ export function Game({
     dispatch({ type: "move", ids, target });
     clearSelection();
   };
-  const [rowChoice, setTwoRows] = useState<boolean>();
+  const rowChoice=layout.rows || undefined;
+  const setTwoRows=(two:boolean)=>changeLayout({rows:two?2:1});
   const [autoRows, setAutoRows] = useState(false);
-  const twoRows = rowChoice ?? autoRows;
+  const rows=rowChoice ?? (autoRows?2:1);
+  const twoRows=rows===2;
   const reorder = (id:number, to:number) => {
     if (!myTurn || !displayRack.includes(id) || id===to) return;
     const group=activeSelected.includes(id) ? displayRack.filter(tile=>activeSelected.includes(tile)) : [id];
@@ -1147,7 +1167,7 @@ export function Game({
           id={positionCopy ? "copy-player-rack" : "player-rack"}
           data-placed-destination={placement?.group === null || undefined}
           hidden={tableView === "wide" && rackHidden}
-          data-rows={twoRows && displayRack.length>1 ? 2 : undefined}
+          data-rows={rows>1 && displayRack.length>1 ? rows : undefined}
           className={`rack ${expanded ? "expanded-rack" : ""}`}
           aria-label={t("Your rack")}
           onDragOver={(e) => e.preventDefault()}
@@ -1170,7 +1190,7 @@ export function Game({
               </button>
               <span>{t("Sort")}</span>
               <button
-                disabled={!myTurn}
+                disabled={!myTurn || (tabletop && layout.locked)}
                 onClick={() => {
                   if (coaching) saveOrder("color");
                   act({ type: "sortRack", by: "color" });
@@ -1179,7 +1199,7 @@ export function Game({
                 {t("Colour")}
               </button>
               <button
-                disabled={!myTurn}
+                disabled={!myTurn || (tabletop && layout.locked)}
                 onClick={() => {
                   if (coaching) saveOrder("number");
                   act({ type: "sortRack", by: "number" });
@@ -1190,7 +1210,7 @@ export function Game({
             </div>
           </div>
           <div
-            style={tabletop && board.wide && twoRows && displayRack.length>1 ? {gridTemplateColumns:`repeat(${Math.ceil(displayRack.length/2)}, max-content)`} : undefined}
+            style={tabletop && board.wide && rows>1 && displayRack.length>1 ? {gridTemplateColumns:`repeat(${Math.ceil(displayRack.length/rows)}, max-content)`} : undefined}
             className="rack-tiles"
             ref={rackRef}
             role="group"
@@ -1203,6 +1223,7 @@ export function Game({
           >
             {displayRack.map((id) => (
               <Tile
+                gap={tabletop && board.wide && layout.gaps.includes(id)}
                 key={id}
                 id={id}
                 tabIndex={
@@ -1469,6 +1490,25 @@ export function Game({
                       <p>{t("Moving a whole meld only changes its position. End turn confirms your play.")}</p>
                       <p>{t("Simple tabletop shows the next step above your rack. Choose Listen to reminder for spoken guidance. Turn Simple tabletop off to enter Free layout.")}</p>
                     </details>}
+                    {tabletop && board.wide && <>
+                      <label className="board-choice board-zoom">{t("Rack rows")}
+                        <select value={layout.rows} onChange={e=>{changeLayout({rows:Number(e.target.value)});setExpanded(false);}}>
+                          <option value={0}>{t("Automatic rows")}</option>
+                          {[1,2,3].map(n=><option key={n}>{n}</option>)}
+                        </select>
+                      </label>
+                      <button className="text-button board-choice" aria-pressed={layout.locked}
+                        onClick={()=>{if(!layout.locked) saveOrder("manual",displayRack);changeLayout({locked:!layout.locked});}}>{t("Lock rack order")}</button>
+                      <button className="text-button board-choice" disabled={layout.locked || !myTurn} onClick={()=>{
+                        const groups=rackGroups(displayRack);
+                        saveOrder("manual",groups.ids); changeLayout({gaps:groups.gaps});
+                      }}>{t("Group runs and sets")}</button>
+                      <button className="text-button board-choice" disabled={layout.locked || activeSelected.length!==1 || !displayRack.includes(activeSelected[0])}
+                        onClick={()=>{
+                          const id=activeSelected[0];
+                          changeLayout({gaps:layout.gaps.includes(id)?layout.gaps.filter(x=>x!==id):[...layout.gaps,id]});
+                        }}>{t("Toggle gap before selected tile")}</button>
+                    </>}
                     {tabletop && <button className="text-button board-choice" aria-pressed={twoRows}
                       onClick={()=>{setTwoRows(!twoRows); setExpanded(false)}}>{t("Two-row rack")}</button>}
                     {tabletop && <label className="board-choice board-zoom">{t("Tile numbers")}
@@ -1510,7 +1550,7 @@ export function Game({
                     >
                       <button
                         className="text-button"
-                        disabled={!myTurn}
+                        disabled={!myTurn || (tabletop && layout.locked)}
                         onClick={() => {
                           if (coaching) saveOrder("color");
                           act({ type: "sortRack", by: "color" });
@@ -1520,7 +1560,7 @@ export function Game({
                       </button>
                       <button
                         className="text-button"
-                        disabled={!myTurn}
+                        disabled={!myTurn || (tabletop && layout.locked)}
                         onClick={() => {
                           if (coaching) saveOrder("number");
                           act({ type: "sortRack", by: "number" });

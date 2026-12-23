@@ -314,3 +314,21 @@ test("Focus keeps the rack and actions while expanding the felt",async({page})=>
   await page.getByRole("button",{name:"Exit focus"}).click();
   await expect(page.locator(".view-picker select")).toHaveValue("normal");
 });
+
+test("rack groups, gaps, locks and three rows change only layout",async({page})=>{
+  await page.setViewportSize({width:1440,height:900});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),landscapePosition());
+  await page.goto("/");
+  const button=(name:string)=>page.getByRole("button",{name,exact:true});
+  await button("Continue game →").click();
+  const saved=()=>page.evaluate(()=>localStorage.getItem("runset.save.v1"));
+  const before=await saved();
+  await page.locator(".more-actions > summary").click();
+  await button("Group runs and sets").click();
+  await page.getByLabel("Rack rows").selectOption("3");
+  await expect.poll(()=>page.locator(".rack .tile").evaluateAll(nodes=>new Set(nodes.map(n=>n.getBoundingClientRect().top)).size)).toBe(3);
+  await expect(page.locator(".rack .tile[data-gap]").first()).toBeVisible();
+  await button("Lock rack order").click();
+  await expect(button("Group runs and sets")).toBeDisabled();
+  expect(await saved()).toBe(before);
+});

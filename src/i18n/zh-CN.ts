@@ -2,6 +2,11 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Rack rows": "手牌行数",
+  "Automatic rows": "自动调整行数",
+  "Lock rack order": "锁定手牌顺序",
+  "Group runs and sets": "自动整理顺子和同数组",
+  "Toggle gap before selected tile": "在选中牌前添加或取消空隙",
   "Overview": "总览",
   "Focus": "专注",
   "Exit focus": "退出专注",

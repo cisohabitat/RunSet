@@ -269,3 +269,12 @@
   }
 }
 @keyframes felt-settle { from { translate:0 -3px } to { translate:0 0 } }
+
+.app.playing .game[data-guided] {
+  & .table-tools > button:not(.board-arrange) { display:none }
+  & .status-line { font-size:18px; line-height:1.35; min-height:36px; max-height:14dvh; overflow:auto }
+  & .turn-status-copy { white-space:normal; overflow:visible }
+  & .turn-status-copy strong { font-weight:800; text-decoration:underline; text-underline-offset:3px }
+  & .turn-tools button[data-recovery]:enabled { font-weight:750; border:2px solid currentColor; border-radius:8px }
+  & .board-guide { font-size:20px }
+}

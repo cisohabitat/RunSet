@@ -6,6 +6,8 @@ const messages: Record<string, string> = {
   "Switch to Tabletop mode": "切换到桌面模式",
   "Complete meld": "牌组有效",
   "Open first": "请先用手牌凑够 30 分开局",
+  "Simple tabletop": "简易桌面",
+  "Simple tabletop shows the next step above your rack. Open More for spoken guidance. Turn Simple tabletop off to enter Free layout.": "开启简易桌面后，手牌上方会提示下一步。点“更多”可以听语音提示。关闭简易桌面后，可以选择自由摆放。",
   "Free layout": "自由摆放",
   "Auto arrange": "自动排列",
   "Move meld": "移动牌组",

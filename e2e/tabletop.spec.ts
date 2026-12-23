@@ -85,3 +85,25 @@ test("quick touch swipes scroll the Free rack without changing order", async ({p
   await expect.poll(()=>rack.evaluate(r=>r.scrollLeft)).toBeGreaterThan(100);
   expect(await order()).toEqual(before);
 });
+
+test("简易桌面 keeps next steps visible across a reload", async ({page})=>{
+  await page.setViewportSize({width:1024,height:768});
+  await page.addInitScript(game=>{
+    localStorage.setItem("runset.language","zh-CN");
+    localStorage.setItem("runset.reading","true");
+    localStorage.setItem("runset.save.v1", JSON.stringify(game));
+  },landscapePosition());
+  await page.goto("/");
+  const resume=page.getByRole("button",{name:"继续游戏 →"});
+  await resume.click();
+  await page.locator(".more-actions > summary").click();
+  await page.getByRole("button",{name:"简易桌面"}).click();
+  await page.reload();
+  await resume.click();
+  await expect(page.locator(".game[data-guided] .status-line")).toContainText("轮到你出牌");
+  await expect(page.locator(".primary-actions")).toBeInViewport({ratio:0.98});
+  await expect(page.locator(".board-arrange")).toHaveCount(0);
+  await page.locator(".more-actions > summary").click();
+  await page.getByRole("button",{name:"简易桌面"}).click();
+  await expect(page.locator(".board-arrange")).toBeVisible();
+});

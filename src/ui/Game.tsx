@@ -1,6 +1,7 @@
 import "./GameLayout.css";
 import "./Tabletop.css";
 import { useSeatPlay } from "./useSeatPlay";
+import { usePreference } from "./usePreference";
 import { useBoard } from "./useBoard";
 import "./GameStates.css";
 import { useI18n } from "../i18n/I18n";
@@ -438,6 +439,8 @@ export function Game({
     measure();
     return ()=>{ observer.disconnect(); window.removeEventListener("resize",measure); };
   },[tabletop,board.wide,displayRack.length,expanded,rowChoice,rackHidden,tableView]);
+  const [simpleTable,setSimpleTable]=usePreference("runset.simpleTable");
+  const guided=tabletop && board.wide && simpleTable;
   const newMeldTouch = useTouchClick(() => move("new"));
   const drop = (e: React.DragEvent, target: string) => {
     e.preventDefault();
@@ -494,6 +497,7 @@ export function Game({
       ref={feedbackRoot}
       aria-describedby={coachTarget ? "practice-instructions" : undefined}
       data-board-zoom={tabletop ? zoom : undefined}
+      data-guided={guided || undefined}
       data-arranging={board.active || undefined}
       data-tabletop={tabletop || undefined}
       className={`game ${touch ? "touch-friendly" : ""} ${tableView === "wide" ? "table-expanded" : ""}`}
@@ -757,7 +761,7 @@ export function Game({
           >
             {t("Table end ↓")}
           </button>
-          {tabletop && <button className="text-button board-arrange" aria-pressed={board.manual}
+          {tabletop && (!guided || board.manual) && <button className="text-button board-arrange" aria-pressed={board.manual}
             onClick={board.toggle}>{t(board.manual ? "Auto arrange" : "Free layout")}</button>}
           <span>{t("Scroll the table to see more groups and runs.")}</span>
           {tableView === "wide" && (
@@ -995,8 +999,10 @@ export function Game({
       >
         <span className={`status-dot ${myTurn ? "" : "waiting"}`} aria-hidden="true" />
         <span className="turn-status-copy">
-          {coaching && !positionCopy && <strong>{t(turnLabel)} · </strong>}
-          {t(
+          {guided && <strong>{myTurn ? t("Your turn") : p.name} · </strong>}
+          {guided && <span>{t(guidance.compactMessage)}{myTurn ? " · " : ""}</span>}
+          {!guided && coaching && !positionCopy && <strong>{t(turnLabel)} · </strong>}
+          {(!guided || myTurn) && t(
             myTurn
               ? p.melded
                 ? `${check.played.length} tile${check.played.length === 1 ? "" : "s"} played this turn`
@@ -1113,6 +1119,7 @@ export function Game({
           <div className="turn-tools">
             <button
               className="text-button"
+              data-recovery={guided && !!s.history?.length || undefined}
               ref={undoAction}
               aria-label={t("Undo move")}
               disabled={!myTurn || !s.history?.length}
@@ -1135,6 +1142,7 @@ export function Game({
             )}
             <button
               className="text-button"
+              data-recovery={guided && dirty && !check.valid || undefined}
               ref={resetAction}
               aria-label={t("Reset turn")}
               data-coach-target={coachTarget === "reset" || undefined}
@@ -1311,8 +1319,13 @@ export function Game({
                         <p>{t("Highlighted tile: part of the hint, not a move already played.")}</p>
                       </details>
                     )}
+                    {tabletop && board.wide && <button className="text-button board-choice"
+                      aria-pressed={simpleTable} onClick={()=>setSimpleTable(!simpleTable)}>
+                      {t("Simple tabletop")}
+                    </button>}
                     {tabletop && board.wide && <details className="board-guide">
                       <summary>{t("How to use the tabletop")}</summary>
+                      <p>{t("Simple tabletop shows the next step above your rack. Open More for spoken guidance. Turn Simple tabletop off to enter Free layout.")}</p>
                       <p>{t("Tap a tile, then tap + under a meld or choose New group or run.")}</p>
                       <p>{t("Tap the magnifying glass to see larger numbers. Use Board zoom to enlarge all melds.")}</p>
                       <p>{t("In Free layout, tap the ⠿ grip, then tap an empty space. Swipe to scroll. Hold a tile briefly before dragging it. Auto arrange puts the melds back in rows.")}</p>

@@ -19,6 +19,12 @@ export function useTileFeedback(
   useLayoutEffect(() => {
     active.current.forEach((animation) => animation.cancel());
     active.current = [];
+    if(root.current?.hasAttribute("data-low-power")){
+      observed.current=game;
+      previous.current.clear();
+      return;
+    }
+    const bounds=new Map<Element,DOMRect>();
     const next = new Map<
       number,
       { parent: HTMLElement | null; x: number; y: number; visible: boolean }
@@ -34,7 +40,9 @@ export function useTileFeedback(
         if (el.closest("dialog")) return;
         const id = Number(el.dataset.tileId),
           rect = el.getBoundingClientRect();
-        const region = el.closest(".table, .rack")!.getBoundingClientRect();
+        const owner=el.closest(".table, .rack")!;
+        const region=bounds.get(owner) ?? owner.getBoundingClientRect();
+        bounds.set(owner,region);
         const visible =
           rect.width > 0 &&
           rect.height > 0 &&

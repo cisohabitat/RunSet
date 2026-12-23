@@ -124,9 +124,12 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       game.querySelector(".landing")?.classList.remove("landing");
       game.querySelector(".insert-before")?.classList.remove("insert-before");
     };
-    const follow = () => {
+    let lastFrame=0;
+    const follow = (now:number) => {
       frame=0;
       if(!latest || !drag?.moved || !ghost) return;
+      const scale=lastFrame ? Math.min(2,(now-lastFrame)*.06) : 1;
+      lastFrame=now;
       const e=latest, area=table.getBoundingClientRect();
       const rack=game.querySelector<HTMLElement>(".rack-tiles");
       const r=rack?.getBoundingClientRect();
@@ -134,8 +137,8 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       const dy=e.clientX>=area.left && e.clientX<=area.right ? edge(e.clientY,area.top,area.bottom):0;
       const dx=r && e.clientY>=r.top && e.clientY<=r.bottom ? edge(e.clientX,r.left,r.right):0;
       const top=table.scrollTop, left=rack?.scrollLeft;
-      if(dy) table.scrollTop+=dy;
-      if(dx && rack) rack.scrollLeft+=dx;
+      if(dy) table.scrollTop+=dy*scale;
+      if(dx && rack) rack.scrollLeft+=dx*scale;
       const target=destination(e);
       clearLanding();
       if(!target?.closest(".table")) marker.remove();
@@ -187,7 +190,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       if(table.scrollTop!==top || rack?.scrollLeft!==left) frame=requestAnimationFrame(follow);
     };
     const reset = () => {
-      previewTarget=undefined;
+      lastFrame=0; previewTarget=undefined;
       cancelAnimationFrame(frame); frame=0; latest=undefined; marker.remove(); marker.replaceChildren(); marker.removeAttribute("style"); delete marker.dataset.result;
       ghost?.remove();
       ghost = undefined;

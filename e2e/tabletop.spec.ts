@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { mockSpeech } from "./helpers/speech";
 import { test, expect } from "@playwright/test";
 import { landscapePosition, lateTabletopPosition } from "./helpers/landscape";
@@ -229,9 +230,15 @@ test("all five table finishes are distinct and the choice survives reload",async
   const resume=page.getByRole("button",{name:"Continue game →"});
   await resume.click();
   await page.locator(".more-actions > summary").click();
+  await page.getByRole("button",{name:"Low power mode"}).click();
+  await expect(page.locator(".game")).toHaveAttribute("data-low-power","true");
   const finishes=new Set<string>();
   for(const theme of ["Classic Club","Imperial Jade","Midnight","Tea House","High Clarity"]){
     await page.getByLabel("Table theme").selectOption(theme);
+    await expect(page.locator(".table .tile").first()).toHaveCSS("animation-name","none");
+    await expect(page.locator(".table .tile").first()).toBeInViewport();
+    const result=await new AxeBuilder({page}).include(".game > .table").analyze();
+    expect(result.violations.map(v=>[v.id,v.nodes[0].failureSummary]),theme).toEqual([]);
     finishes.add(await page.locator(".table").evaluate(el=>getComputedStyle(el).background));
   }
   expect(finishes.size).toBe(5);
@@ -240,22 +247,23 @@ test("all five table finishes are distinct and the choice survives reload",async
   await expect(page.locator(".game")).toHaveAttribute("data-felt","High Clarity");
 });
 
-test("84 tiles reuse one drag preview and interruption leaves the draft intact",async({page})=>{
+test("90 tiles reuse one drag preview and interruption leaves the draft intact",async({page})=>{
   const game=lateTabletopPosition();
   for(const base of [0,26,52,78]) for(const start of [16,19]){
     const tiles=[0,1,2].map(i=>base+start+i);
     game.table.push({id:"extra-"+(base+start),tiles});
   }
+  for(const base of [0,26]) game.table.push({id:"last-"+base,tiles:[22,23,24].map(n=>base+n)});
   const used=new Set(game.table.flatMap(m=>m.tiles));
   game.pool=Array.from({length:106},(_,i)=>i).filter(id=>!used.has(id));
-  game.players.forEach((p,i)=>p.rack=game.pool.splice(0,i?2:12));
+  game.players.forEach((p,i)=>p.rack=game.pool.splice(0,i?2:8));
   game.turnStart=structuredClone({table:game.table,rack:game.players[0].rack});
   await page.setViewportSize({width:1180,height:820});
   await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),game);
   await page.goto("/");
   await page.getByRole("button",{name:"Continue game →"}).click();
   await page.locator(".board-arrange").click();
-  await expect(page.locator(".table .tile")).toHaveCount(84);
+  await expect(page.locator(".table .tile")).toHaveCount(90);
   const saved=()=>page.evaluate(()=>localStorage.getItem("runset.save.v1"));
   const before=await saved();
   const rack=(await page.locator(".rack .tile").first().boundingBox())!;

@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- More → Low power mode (省电模式) skips decorative animations and movement measurements while keeping the board interactive.
 - Settings → Music and volume (音乐和音量) includes optional instrumental music and separate music, effects and voice levels. Music pauses in hidden tabs. Voice volume applies to the next playback.
 - Slow replay shows the board before and after each recorded turn and highlights additions one at a time in board order. It does not reconstruct private thinking or pause the clock.
 - Help me (帮助我) provides a written prompt and optional device speech at three speeds. Find it on the Simple tabletop toolbar or under More. Listen and Replay require a supported voice.
@@ -8,7 +9,7 @@
 - More → Group runs and sets arranges natural runs first, then sets, remaining singles, duplicate copies and jokers. Select one rack tile to toggle a gap or several to drag them together. Lock rack order prevents sorting. Rack rows offers automatic or one to three rows.
 - From 12 melds, Overview opens the public board list and new placements scroll into view. Free layout retains its saved coordinates on rotation.
 - Focus (专注) expands the felt and keeps a floating exit control. Exit focus returns to Standard. The choice lasts for the browser tab.
-- Interrupted drags cancel without placing tiles. Regression checks exercise 84 public tiles, touch zoom and a face-down opponent draw across a turn change.
+- Interrupted drags cancel without placing tiles. Regression checks exercise 90 public tiles, touch zoom and a face-down opponent draw across a turn change.
 - More → Tile numbers enlarges numerals independently. Simple tabletop offers spoken next steps on the toolbar using your device voice. Settings → Learning help → Explain penalties before ending a turn controls the invalid-turn confirmation.
 - More → Table theme (牌桌主题) offers Classic Club, Imperial Jade, Midnight, Tea House and High Clarity. Your choice is local to this browser. High contrast overrides the decorative finishes.
 - More → Replay recent turns outlines changed melds before and after a turn. Opponent racks use face-down backs and public counts only. Draw and placement animations respect reduced motion.

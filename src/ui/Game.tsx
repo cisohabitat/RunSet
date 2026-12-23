@@ -113,6 +113,9 @@ export function Game({
   const [immersive,setImmersive]=useState(()=>{
     try {return sessionStorage.getItem("runset.focus")==="true";} catch {return false;}
   });
+  const [lowPower,setLowPower]=useState(()=>{
+    try {return localStorage.getItem("runset.lowPower")==="true";} catch {return false;}
+  });
   const [haptic,setHaptic]=useState(()=>{
     try {return localStorage.getItem("runset.haptic")==="true";} catch {return false;}
   });
@@ -125,7 +128,7 @@ export function Game({
     catch { return true; }
   });
   const tabletop = coaching && !embedded && !positionCopy && boardStyle;
-  useSeatPlay(feedbackRoot,s,tabletop,muted,replayEpoch);
+  useSeatPlay(feedbackRoot,s,tabletop && !lowPower,muted,replayEpoch);
   const [tableOrder, setTableOrder] = useState<TableOrder>(readTableOrder);
   const displayTable = useMemo(
     () => orderedTable(s.table, coaching ? tableOrder : "placed"),
@@ -372,7 +375,7 @@ export function Game({
   useTileFeedback(
     feedbackRoot,
     s,
-    [tableView, rackHidden, expanded, touch, locale, selectionKey, !!hint].join(
+    [tableView, rackHidden, expanded, touch, locale, selectionKey, !!hint,lowPower].join(
       "|",
     ),
   );
@@ -648,6 +651,7 @@ export function Game({
       data-guided={guided || undefined}
       data-arranging={board.active || undefined}
       data-digits={tabletop && board.wide ? digits : undefined}
+      data-low-power={tabletop && lowPower || undefined}
       data-immersive={immersive && tabletop && board.wide && tableView==="wide" && !rackHidden || undefined}
       data-felt={tabletop ? felt : undefined}
       data-tabletop={tabletop || undefined}
@@ -1561,6 +1565,8 @@ export function Game({
                     </>}
                     {tabletop && <button className="text-button board-choice" aria-pressed={twoRows}
                       onClick={()=>{setTwoRows(!twoRows); setExpanded(false)}}>{t("Two-row rack")}</button>}
+                    {tabletop && <button className="text-button board-choice" aria-pressed={lowPower}
+                      onClick={()=>{setLowPower(!lowPower);try{localStorage.setItem("runset.lowPower",String(!lowPower));}catch{/* optional */}}}>{t("Low power mode")}</button>}
                     {tabletop && typeof navigator.vibrate==="function" && <button className="text-button board-choice" aria-pressed={haptic}
                       onClick={()=>{setHaptic(!haptic);try{localStorage.setItem("runset.haptic",String(!haptic));}catch{/* optional */}}}>{t("Placement vibration")}</button>}
                     {tabletop && <label className="board-choice board-zoom">{t("Tile numbers")}

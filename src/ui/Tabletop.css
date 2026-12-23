@@ -415,3 +415,17 @@
     & .opponent.is-turn .seat-backs i:nth-child(3n) { top:-3px }
   }
 }
+.game[data-low-power] :is(.table,.rack,.opponents,.board-ghost),
+.game[data-low-power] :is(.table,.rack,.opponents,.board-ghost) * {
+  animation:none!important; transition:none!important; filter:none!important;
+}
+@media (min-width:960px) and (orientation:landscape) {
+  .game[data-tabletop] .table .meld-tiles .tile:focus-visible { outline-offset:1px }
+  .app.playing .game[data-immersive] .board-clock-label { display:none }
+  .app.playing .game[data-immersive] .table-tools { max-width:24vw }
+}
+.app.playing.comfortable-reading > .game[data-immersive] {
+  & .action-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between }
+  & .turn-tools, & .primary-actions { width:auto; flex:1 1 auto }
+  & .seat-strip .strip-seat { max-width:27%; padding-inline:7px }
+}

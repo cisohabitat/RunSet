@@ -747,6 +747,7 @@ export function Game({
               .map((x, i) => (
                 <div
                   className={`opponent ${x === p ? "is-turn" : ""}`}
+                  title={tabletop && x===p ? t(["Taking a careful look.","Weighing up the options.","Looking for a clever play."][i]):undefined}
                   data-seat={["north","west","east"][i]}
                   key={x.name}
                 >
@@ -984,8 +985,8 @@ export function Game({
       >
         {tabletop && tableView === "wide" && <div className="seat-strip">
           {s.players.filter(x=>x.bot).map((x,i)=>
-            <span key={i} className="strip-seat" aria-current={x===p ? "true" : undefined}>
-              <span aria-hidden="true">{x===p ? "▶ " : "▥ "}</span>
+            <span key={i} className="strip-seat" data-seat-index={i} aria-current={x===p ? "true" : undefined}>
+              <span aria-hidden="true">{x===p ? "▶ " : ["✳ ","◈ ","✦ "][i]}</span>
               {x.name} · {x.rack.length}{t(" tiles")}
               {x===p && <span> · {t("Taking a turn")}</span>}
             </span>)}

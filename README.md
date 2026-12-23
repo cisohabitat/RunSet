@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- Slow replay shows the board before and after each recorded turn and highlights additions one at a time in board order. It does not reconstruct private thinking or pause the clock.
 - Help me (帮助我) provides a written prompt and optional device speech at three speeds. Find it on the Simple tabletop toolbar or under More. Listen and Replay require a supported voice.
 - In Free layout, drag a rack selection into the open planning area or drag a planned group back to the rack to remove it. Tap empty felt with two fingers to Undo. Placement vibration is opt-in on supported devices.
 - More → Group runs and sets arranges natural runs first, then sets, remaining singles, duplicate copies and jokers. Select one rack tile to toggle a gap or several to drag them together. Lock rack order prevents sorting. Rack rows offers automatic or one to three rows.

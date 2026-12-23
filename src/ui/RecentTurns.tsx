@@ -17,6 +17,7 @@ export default function RecentTurns({
     [frames, setFrames] = useState<PublicTurn[] | null>(null),
     [index, setIndex] = useState(0),
     [after, setAfter] = useState(true);
+  const [step,setStep]=useState<number|null>(null);
   const modal = useRef<HTMLDialogElement>(null),
     opener = useRef<HTMLButtonElement>(null),
     close = useRef<HTMLButtonElement>(null);
@@ -45,6 +46,15 @@ export default function RecentTurns({
   }, [open]);
   const frame = frames?.[index],
     table = frame ? (after ? frame.after : frame.before) : [];
+  useEffect(()=>{
+    if(!frame || step===null) return;
+    const timer=setTimeout(()=>{
+      setAfter(true);
+      setStep(step>=frame.added.length ? null : step+1);
+    },1600);
+    return ()=>clearTimeout(timer);
+  },[frame,step]);
+  useEffect(()=>setStep(null),[index,open]);
   return (
     <>
       <button
@@ -96,12 +106,16 @@ export default function RecentTurns({
                   {t(after ? "After turn" : "Before turn")}
                 </p>
                 <div className="replay-compare">
-                  <button aria-pressed={!after} onClick={() => setAfter(false)}>
+                  <button aria-pressed={!after} onClick={() => {setStep(null);setAfter(false)}}>
                     {t("Before turn")}
                   </button>
-                  <button aria-pressed={after} onClick={() => setAfter(true)}>
+                  <button aria-pressed={after} onClick={() => {setStep(null);setAfter(true)}}>
                     {t("After turn")}
                   </button>
+                  <button onClick={()=>{
+                    setAfter(step!==null);
+                    setStep(step===null?0:null);
+                  }}>{t(step===null?"Slow replay":"Stop replay")}</button>
                 </div>
                 <p>
                   {t("Added tiles:")}{" "}
@@ -135,7 +149,7 @@ export default function RecentTurns({
                               <Tile
                                 key={id}
                                 id={id}
-                                glow={after && frame.added.includes(id)}
+                                glow={after && (step===null ? frame.added.includes(id) : frame.added[step-1]===id)}
                                 represents={
                                   info.values[id]
                                     ? `${info.jokerColors[id]} ${info.values[id]}`

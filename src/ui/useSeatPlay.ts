@@ -59,7 +59,7 @@ export function useSeatPlay(root: RefObject<HTMLElement | null>, game:GameState,
       const flight=ghost.animate([
         {transform:"translate("+dx+"px,"+dy+"px) rotate(-8deg) scale(.58)",opacity:.95},
         {transform:"translate(0,0)",opacity:0}
-      ],{duration:300,delay:Math.min(ghosts.length,4)*35,easing:"ease-out",fill:"backwards"});
+      ],{duration:320,delay:ghosts.length*Math.min(110,650/ids.length),easing:"ease-out",fill:"backwards"});
       ghosts.push(ghost);
       flight.onfinish=()=>ghost.remove();
     }

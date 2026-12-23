@@ -405,3 +405,13 @@
 }
 .companion { font-size:18px; line-height:1.55; color:var(--ink) }
 .companion select { min-height:44px; margin-inline-start:12px; font:inherit }
+@media (min-width:960px) and (orientation:landscape) and (forced-colors:none) {
+  :root:not([data-contrast=high]) .game[data-tabletop] {
+    & [data-seat=north], & [data-seat-index="0"] { --seat-color:#176657 }
+    & [data-seat=west], & [data-seat-index="1"] { --seat-color:#394f88 }
+    & [data-seat=east], & [data-seat-index="2"] { --seat-color:#814058 }
+    & .opponent .avatar, & .strip-seat:not([aria-current]) { color:#fff; background:var(--seat-color) }
+    & .seat-backs i { background:repeating-linear-gradient(45deg,#fff2 0 2px,transparent 2px 5px),var(--seat-color) }
+    & .opponent.is-turn .seat-backs i:nth-child(3n) { top:-3px }
+  }
+}

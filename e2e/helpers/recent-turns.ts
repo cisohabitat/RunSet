@@ -125,6 +125,10 @@ export async function verifyRecentTurns(
   );
   await expect(dialog.locator(".tile.glow")).toHaveCount(1);
   await expect(dialog).toContainText(t("red 4"));
+  await activate(dialog.getByRole("button",{name:t("Slow replay")}));
+  await expect(dialog.locator(".tile")).toHaveCount(3);
+  await activate(dialog.getByRole("button",{name:t("Stop replay")}));
+  await expect(dialog.locator(".tile.glow")).toHaveCount(1);
   expect(
     (await new AxeBuilder({ page }).include(".recent-turns").analyze())
       .violations,

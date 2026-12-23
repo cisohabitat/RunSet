@@ -293,3 +293,12 @@
   .app.playing .game[data-tabletop] .selection-actions { display:none }
   .app.playing .game[data-tabletop] .mobile-clear { display:inline-flex }
 }
+.game .planning-strip {
+  display:flex; flex:none; align-items:center; gap:8px; padding:3px 8px;
+  background:var(--soft); color:var(--ink); border-radius:10px;
+  & button { min-height:44px; flex:none }
+  & .plan-scroll { display:flex; align-items:center; overflow:auto; gap:12px; flex:1 }
+  & .plan-group { display:flex; flex:none; gap:6px; align-items:center; padding:2px 8px; background:var(--paper) }
+  & .tile-demo { display:flex; gap:3px; margin:0; flex-wrap:nowrap }
+  & .tile-demo .tile { width:38px; height:52px; min-width:38px; min-height:52px; font-size:24px }
+}

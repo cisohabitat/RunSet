@@ -2,6 +2,13 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Planning area": "理牌区",
+  "Plan selected": "放入理牌区",
+  "Place": "摆上牌桌",
+  "Remove plan": "移除此组",
+  "Clear plans": "清空理牌区",
+  "Collapse": "收起",
+  "Select rack tiles to plan. Only Place moves them to the table.": "先选手牌，再放入理牌区。点“摆上牌桌”才会出牌。",
   "Split run here": "从此处分开顺子",
   "Tidy table": "整理牌桌",
   "Restore layout": "恢复摆放",

@@ -2,6 +2,7 @@ import "./GameLayout.css";
 import "./Tabletop.css";
 import { useSeatPlay } from "./useSeatPlay";
 import { useBoard } from "./useBoard";
+import { PlanningStrip } from "./PlanningStrip";
 import "./GameStates.css";
 import { useI18n } from "../i18n/I18n";
 import {
@@ -96,6 +97,7 @@ export function Game({
     guidance?: Pick<MoveHelpData, "reason" | "next">;
   } | null>(null);
   const practiceOpener = useRef<HTMLButtonElement>(null);
+  const [showPlan,setShowPlan]=useState(false);
   const [tidied,setTidied]=useState(false);
   const priorZoom=useRef("100");
   const [zoom, setZoom] = useState("100");
@@ -1085,6 +1087,9 @@ export function Game({
           )}
         </span>
       </div>
+      {tabletop && myTurn && <PlanningStrip key={s.seed+"-"+s.turn} rack={human.rack}
+        visible={board.wide && showPlan && !rackHidden} selected={activeSelected} clear={clearSelection}
+        play={ids=>move("new",ids)} close={()=>setShowPlan(false)}/> }
       <div className="player-dock">
         <section
           id={positionCopy ? "copy-player-rack" : "player-rack"}
@@ -1390,6 +1395,11 @@ export function Game({
                         <p>{t("Highlighted tile: part of the hint, not a move already played.")}</p>
                       </details>
                     )}
+                    {tabletop && board.wide && <button className="text-button board-choice" disabled={!myTurn}
+                      aria-pressed={showPlan} onClick={e=>{
+                        setRackHidden(false); setShowPlan(!showPlan);
+                        const menu=e.currentTarget.closest("details"); if(menu) menu.open=false;
+                      }}>{t("Planning area")}</button>}
                     {tabletop && board.wide && <button className="text-button board-choice"
                       aria-pressed={simpleTable} onClick={()=>{
                         setSimpleTable(!simpleTable);

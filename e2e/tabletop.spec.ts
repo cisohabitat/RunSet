@@ -167,3 +167,32 @@ test("inspect a tile and split a six-tile run with one Undo",async({page})=>{
   await page.getByRole("button",{name:"Undo move"}).click();
   await expect(page.locator(".meld")).toHaveCount(6);
 });
+
+test("private plans survive collapse and only Place changes the game",async({page})=>{
+  await page.setViewportSize({width:1180,height:820});
+  const game=landscapePosition();
+  delete game.turnSeconds;
+  delete game.deadline;
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),game);
+  await page.goto("/");
+  const button=(name:string)=>page.getByRole("button",{name,exact:true});
+  await button("Continue game →").click();
+  const saved=()=>page.evaluate(()=>localStorage.getItem("runset.save.v1"));
+  const before=await saved();
+  const open=async()=>{
+    await page.locator(".more-actions > summary").click();
+    await button("Planning area").click();
+  };
+  await open();
+  for(const id of [3,4,5]) await page.locator(`.rack [data-tile-id="${id}"]`).click();
+  await button("Plan selected").click();
+  await button("Collapse").click();
+  await open();
+  await expect(page.locator(".plan-group .tile")).toHaveCount(3);
+  expect(await saved()).toBe(before);
+  await button("Place").click();
+  await expect(page.locator(".meld")).toHaveCount(7);
+  await expect(page.locator(".plan-group")).toHaveCount(0);
+  await button("Undo move").click();
+  await expect(page.locator(".rack .tile")).toHaveCount(13);
+});

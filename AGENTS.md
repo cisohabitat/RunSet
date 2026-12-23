@@ -1,6 +1,7 @@
 # Contributor and agent guidance
 
 In Free layout, swipe tiles to scroll or hold for 300 ms before dragging. Tap to select. Meld grips and mouse drags respond immediately.
+In landscape tabletop play the Full screen opponent strip stays visible while scrolling. Overflowing racks can use two rows automatically on displays at least 850 CSS pixels tall. More → Two-row rack overrides this.
 Free layout puts the 44px move grip beside the meld caption. Tap the grip and then empty felt to reposition a group.
 
 For a short English or Simplified Chinese walkthrough, open More → How to use the tabletop. Comfortable reading enlarges the numerals while preserving colour and shape cues.

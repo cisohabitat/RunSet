@@ -394,7 +394,9 @@ export function Game({
     dispatch({ type: "move", ids, target });
     clearSelection();
   };
-  const [twoRows, setTwoRows] = useState(false);
+  const [rowChoice, setTwoRows] = useState<boolean>();
+  const [autoRows, setAutoRows] = useState(false);
+  const twoRows = rowChoice ?? autoRows;
   const reorder = (id:number, to:number) => {
     if (!myTurn || !displayRack.includes(id) || id===to) return;
     const ids=displayRack.filter(tile=>tile!==id);
@@ -408,6 +410,26 @@ export function Game({
       if (target==="rack" && displayRack.includes(id)) return reorder(id,to ?? -1);
       move(target, activeSelected.includes(id) ? activeSelected : [id]);
     });
+  useLayoutEffect(() => {
+    const rack=feedbackRoot.current?.querySelector<HTMLElement>(".rack-tiles");
+    const tile=rack?.querySelector<HTMLElement>(".tile");
+    if (!rack || !tile || !tabletop || !board.wide || rowChoice!==undefined) {
+      setAutoRows(false);
+      return;
+    }
+    const measure=()=>{
+      const gap=parseFloat(getComputedStyle(rack).columnGap)||0;
+      const needed=(tile.offsetWidth+gap)*displayRack.length-gap+20;
+      // Preserve room for the board on shorter displays.
+      setAutoRows(needed>rack.clientWidth && innerHeight>=850 && !expanded);
+    };
+    const observer=new ResizeObserver(measure);
+    observer.observe(rack);
+    observer.observe(tile);
+    window.addEventListener("resize",measure);
+    measure();
+    return ()=>{ observer.disconnect(); window.removeEventListener("resize",measure); };
+  },[tabletop,board.wide,displayRack.length,expanded,rowChoice,rackHidden,tableView]);
   const newMeldTouch = useTouchClick(() => move("new"));
   const drop = (e: React.DragEvent, target: string) => {
     e.preventDefault();

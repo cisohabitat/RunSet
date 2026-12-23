@@ -203,3 +203,41 @@
   & .meld-target:disabled > span:last-child { display:none }
 }
 .game[data-arranging] .meld { min-width:154px }
+
+@media (min-width:960px) and (min-height:600px) and (orientation:landscape) {
+  .app.playing .game[data-tabletop] .table.expanded-table {
+    scroll-padding-top:60px;
+    & .seat-strip {
+      position:sticky; top:-6px; z-index:5; background:#104e40; padding:4px;
+      border-radius:8px;
+    }
+    & .table-topline { position:static }
+  }
+  .app.playing.comfortable-reading:has(> .game[data-tabletop]:not(.table-expanded)) {
+    height:100dvh;
+    & > .site-header { min-height:54px; height:auto; padding-block:2px }
+    & > .game[data-tabletop] {
+      flex:1; padding-block:0;
+      & .game-context { max-height:14dvh; overflow:auto }
+      & .game-heading, & .opponents, & .table-tools { margin-block:0 }
+      & .table { flex:1; height:auto; min-height:130px }
+      & .rack, & .status-line, & .action-bar { padding-block:1px }
+      & .rack-heading { margin-block:0 }
+    }
+  }
+}
+@media (min-width:960px) and (min-height:600px) and (orientation:landscape) {
+  .app.playing.comfortable-reading > .game[data-tabletop]:not(.table-expanded) {
+    & .game-context:not(:has(.coach-card)) {
+      display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:2px 8px;
+      & > * { grid-column:1/-1 }
+      & .game-heading { grid-area:1/1; gap:8px }
+      & .opponents { grid-area:1/2 }
+      & .opponent { padding:2px 4px }
+      & .turn-help { margin:0; padding:0 }
+    }
+    & .action-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between }
+    & .turn-tools, & .primary-actions { width:auto; flex:1 1 auto }
+    & .table-topline { display:none }
+  }
+}

@@ -103,6 +103,11 @@ export function Game({
     catch { /* Use the default finish. */ }
     return themes[0];
   });
+  const [digits,setDigits]=useState(()=>{
+    try { const saved=localStorage.getItem("runset.numerals"); if(saved==="large" || saved==="largest") return saved; }
+    catch { /* Use normal tile numbers. */ }
+    return "auto";
+  });
   const [showPlan,setShowPlan]=useState(false);
   const [tidied,setTidied]=useState(false);
   const priorZoom=useRef("100");
@@ -563,6 +568,7 @@ export function Game({
       data-dense={tabletop && board.wide && (s.table.length>=12 || tidied || zoom==="fit") || undefined}
       data-guided={guided || undefined}
       data-arranging={board.active || undefined}
+      data-digits={tabletop && board.wide ? digits : undefined}
       data-felt={tabletop ? felt : undefined}
       data-tabletop={tabletop || undefined}
       className={`game ${touch ? "touch-friendly" : ""} ${tableView === "wide" ? "table-expanded" : ""}`}
@@ -827,6 +833,9 @@ export function Game({
           >
             {t("Table end ↓")}
           </button>
+          {guided && <div className="spoken-step">
+            <ReadAloud reminder text={t(guidance.compactMessage)}/>
+          </div>}
           {tabletop && board.wide && (!guided || tidied) && <button className="text-button tidy-board"
             onClick={()=>{
               if(tidied){ setTidied(false); setZoom(priorZoom.current); return; }
@@ -1373,7 +1382,7 @@ export function Game({
                       </p>
                     </details>
 
-                    {coaching && (
+                    {coaching && !guided && (
                       <ReadAloud
                         reminder
                         text={`${t(guidance.message)} ${t(guidance.endHelp)}`}
@@ -1420,11 +1429,23 @@ export function Game({
                       <p>{t("Tap a tile, then tap + under a meld or choose New group or run.")}</p>
                       <p>{t("Tap the magnifying glass to see larger numbers. Use Board zoom to enlarge all melds.")}</p>
                       <p>{t("In Free layout, tap the ⠿ grip, then tap an empty space. Swipe to scroll. Hold a tile briefly before dragging it. Auto arrange puts the melds back in rows.")}</p>
+                      <p>{t("Double-tap to magnify a tile. Undo reverses one move. Reset restores the turn without a penalty.")}</p>
                       <p>{t("Moving a whole meld only changes its position. End turn confirms your play.")}</p>
-                      <p>{t("Simple tabletop shows the next step above your rack. Open More for spoken guidance. Turn Simple tabletop off to enter Free layout.")}</p>
+                      <p>{t("Simple tabletop shows the next step above your rack. Choose Listen to reminder for spoken guidance. Turn Simple tabletop off to enter Free layout.")}</p>
                     </details>}
                     {tabletop && <button className="text-button board-choice" aria-pressed={twoRows}
                       onClick={()=>{setTwoRows(!twoRows); setExpanded(false)}}>{t("Two-row rack")}</button>}
+                    {tabletop && <label className="board-choice board-zoom">{t("Tile numbers")}
+                      <select value={digits} onChange={e=>{
+                        setDigits(e.currentTarget.value);
+                        try {localStorage.setItem("runset.numerals",e.currentTarget.value);}
+                        catch { /* Use for this visit. */ }
+                      }}>
+                        <option value="auto">{t("Standard")}</option>
+                        <option value="large">{t("Larger numbers")}</option>
+                        <option value="largest">{t("Largest numbers")}</option>
+                      </select>
+                    </label>}
                     {tabletop && <label className="board-choice board-zoom">{t("Table theme")}
                       <select value={felt} onChange={e=>{
                         setFelt(e.currentTarget.value);

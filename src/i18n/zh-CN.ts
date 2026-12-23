@@ -2,6 +2,10 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Tile numbers": "牌面数字",
+  "Larger numbers": "大号数字",
+  "Largest numbers": "特大数字",
+  "Double-tap to magnify a tile. Undo reverses one move. Reset restores the turn without a penalty.": "连点两下可放大牌面。点“撤销”退回一步。点“重置”可恢复到本回合开始时，不会罚牌。",
   "Table theme": "牌桌主题",
   "Classic Club": "经典绿绒",
   "Imperial Jade": "金边翡翠",
@@ -23,7 +27,7 @@ const messages: Record<string, string> = {
   "Complete meld": "牌组有效",
   "Open first": "请先用手牌凑够 30 分开局",
   "Simple tabletop": "简易桌面",
-  "Simple tabletop shows the next step above your rack. Open More for spoken guidance. Turn Simple tabletop off to enter Free layout.": "开启简易桌面后，手牌上方会提示下一步。点“更多”可以听语音提示。关闭简易桌面后，可以选择自由摆放。",
+  "Simple tabletop shows the next step above your rack. Choose Listen to reminder for spoken guidance. Turn Simple tabletop off to enter Free layout.": "开启简易桌面后，手牌上方会提示下一步。点“听一听提示”可以听语音提示。关闭简易桌面后，可以选择自由摆放。",
   "Free layout": "自由摆放",
   "Auto arrange": "自动排列",
   "Move meld": "移动牌组",

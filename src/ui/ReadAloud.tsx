@@ -155,7 +155,7 @@ function DeviceReadAloud({
         </div>
       ) : null}
       {reminder && <p className="audio-transcript">{text}</p>}
-      <span className="audio-note" role="status">
+      <span className="audio-note" data-error={notice ? true : undefined} role="status">
         {t(
           !supported
             ? "Read aloud is unavailable in this browser. The instructions are still available as text."

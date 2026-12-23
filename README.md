@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- More → Tile numbers enlarges numerals independently. Simple tabletop offers spoken next steps on the toolbar using your device voice. Settings → Learning help → Explain penalties before ending a turn controls the invalid-turn confirmation.
 - More → Table theme (牌桌主题) offers Classic Club, Imperial Jade, Midnight, Tea House and High Clarity. Your choice is local to this browser. High contrast overrides the decorative finishes.
 - More → Replay recent turns outlines changed melds before and after a turn. Opponent racks use face-down backs and public counts only. Draw and placement animations respect reduced motion.
 - More → Planning area (理牌区) lets you group selected rack tiles privately for this turn. Collapse keeps your plans. Place creates a new draft meld. Reloading clears plans.
@@ -8,7 +9,7 @@
 
 - Tidy table temporarily packs the board. Restore layout returns to your positions. Pinch on the table to change board zoom without reducing the base numeral size.
 
-- More → Simple tabletop (更多 → 简易桌面) saves a quieter toolbar and larger next-step prompts. Undo and Reset stand out during recovery. Use More for optional spoken guidance in your selected language.
+- More → Simple tabletop (更多 → 简易桌面) saves a quieter toolbar and larger next-step prompts. Undo and Reset stand out during recovery. Choose Listen to reminder for optional spoken guidance in your selected language.
 - In Free layout, swipe tiles to scroll or hold for 300 ms before dragging. Tap to select. Meld grips and mouse drags respond immediately.
 - Free layout puts the 44px move grip beside the meld caption. Tap the grip and then empty felt to reposition a group.
 - When dragging a tile in Free layout, the preview shows the resulting tile order and whether that meld is complete. The full turn is checked separately.

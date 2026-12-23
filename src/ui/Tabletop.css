@@ -344,3 +344,21 @@
     }
   }
 }
+
+.app.playing .game[data-digits]:not([data-digits=auto]) {
+  --digit-size:32px;
+  &[data-digits=largest] { --digit-size:36px }
+  & :is(.rack-tiles,.meld-tiles) .tile:not(.joker) > .tile-mark + span {
+    font-size:max(1em,var(--digit-size)); line-height:1; letter-spacing:-.04em;
+    font-variant-numeric:tabular-nums;
+  }
+}
+.app.playing.comfortable-reading .game[data-digits=large] { --digit-size:35px }
+.game[data-guided] .table-tools .spoken-step {
+  min-width:0; max-width:42%; max-height:70px; overflow:auto;
+  & :is(.audio-transcript,.audio-note) { display:none }
+  & .audio-note:not(:empty) { font-size:14px }
+  & .audio-note[data-error], & .read-aloud:not(:has(button)) .audio-note { display:block }
+  & :is(.read-aloud,.narration-choice,.read-aloud-actions) { margin:0; padding:0 }
+  & button { min-height:44px }
+}

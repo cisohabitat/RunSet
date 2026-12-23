@@ -1,3 +1,4 @@
+import { mockSpeech } from "./helpers/speech";
 import { test, expect } from "@playwright/test";
 import { landscapePosition, lateTabletopPosition } from "./helpers/landscape";
 
@@ -92,6 +93,7 @@ test("quick touch swipes scroll the Free rack without changing order", async ({p
 });
 
 test("简易桌面 keeps next steps visible across a reload", async ({page})=>{
+  await mockSpeech(page,{voices:[{lang:"zh-CN",localService:true}]});
   await page.setViewportSize({width:1024,height:768});
   await page.addInitScript(game=>{
     localStorage.setItem("runset.language","zh-CN");
@@ -102,9 +104,13 @@ test("简易桌面 keeps next steps visible across a reload", async ({page})=>{
   const resume=page.getByRole("button",{name:"继续游戏 →"});
   await resume.click();
   await page.locator(".more-actions > summary").click();
+  await page.getByLabel("牌面数字").selectOption("largest");
   await page.getByRole("button",{name:"简易桌面"}).click();
   await page.reload();
   await resume.click();
+  await expect(page.locator(".game")).toHaveAttribute("data-digits","largest");
+  await page.getByRole("button",{name:"听一听提示"}).click();
+  expect(await page.evaluate(()=>(window as any).__speech.spoken[0].lang)).toBe("zh-CN");
   await expect(page.locator(".game[data-guided] .status-line")).toContainText("轮到你出牌");
   await expect(page.locator(".primary-actions")).toBeInViewport({ratio:0.98});
   await expect(page.locator(".board-arrange")).toHaveCount(0);

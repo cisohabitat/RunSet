@@ -161,7 +161,6 @@ test("inspect a tile and split a six-tile run with one Undo",async({page})=>{
   await page.getByRole("button",{name:"Continue game →"}).click();
   await page.locator(".rack .tile").first().dblclick();
   await expect(page.locator(".tile-lens")).toBeVisible();
-  await page.locator(".tile-lens .secondary").click();
   await page.locator('.table [data-tile-id="3"]').click();
   await page.getByRole("button",{name:"Split run here"}).click();
   await expect(page.locator(".meld")).toHaveCount(7);

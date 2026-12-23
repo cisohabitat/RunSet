@@ -281,12 +281,11 @@
 .game[data-dense] .table .melds { gap:6px }
 .game[data-dense] .table .meld-tiles { gap:3px }
 .app.playing .game[data-tabletop] .table-tools .tidy-board { min-height:44px }
-.game[data-tabletop] .tile-lens[open] {
-  position:fixed; margin:auto; inset:0; display:grid; justify-items:center; gap:16px;
+.game[data-tabletop] .tile-lens {
+  position:fixed; left:50%; top:50%; translate:-50% -50%; z-index:90; pointer-events:none; box-shadow:0 8px 32px #0006;
   background:var(--paper); padding:24px; border-radius:18px;
   & .tile { width:120px; height:158px; font-size:68px; opacity:1 }
 }
-.game .tile-lens::backdrop { background:#091b18aa }
 .game .drag-stack { display:flex; filter:drop-shadow(2px 6px 4px #0005) }
 .game .drag-stack .tile { flex-shrink:0; margin-right:-12px }
 .game .split-run { min-height:44px }

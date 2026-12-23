@@ -367,11 +367,22 @@ export function Game({
   };
   const lastTap=useRef<{id:number;time:number;before:number[]} | null>(null);
   const [lens,setLens]=useState<number>();
-  const lensDialog=useRef<HTMLDialogElement>(null);
-  useLayoutEffect(()=>{
-    if(lens!==undefined) lensDialog.current?.showModal();
+  useEffect(()=>{
+    lastTap.current=null;
+    setLens(undefined);
+  },[s]);
+  useEffect(()=>{
+    if(lens===undefined) return;
+    const hide=()=>setLens(undefined);
+    const timer=window.setTimeout(hide,3000);
+    window.addEventListener("pointerdown",hide,true);
+    window.addEventListener("keydown",hide,true);
+    return ()=>{
+      clearTimeout(timer);
+      window.removeEventListener("pointerdown",hide,true);
+      window.removeEventListener("keydown",hide,true);
+    };
   },[lens]);
-  useEffect(()=>{ lastTap.current=null; setLens(undefined); },[s.turn]);
   const select = useCallback(
     (id: number) => {
       if (myTurn) {
@@ -877,11 +888,7 @@ export function Game({
             {t(`· Turn ${Math.floor((s.turn - 1) / s.players.length) + 1}`)}
           </span>
         </div>
-        {lens!==undefined && <dialog ref={lensDialog} className="tile-lens" aria-label={t("Tile details")}
-          onClose={()=>setLens(undefined)}>
-          <Tile id={lens}/>
-          <button className="secondary" onClick={()=>lensDialog.current?.close()}>{t("Done")}</button>
-        </dialog>}
+        {lens!==undefined && <div className="tile-lens" inert><Tile id={lens}/></div>}
         <div className="melds">
           {displayTable.map((m) => {
             const info = inspectMeld(m.tiles);

@@ -2,6 +2,8 @@
 
 ## Tabletop controls
 
+- Tidy table temporarily packs the board. Restore layout returns to your positions. Pinch on the table to change board zoom without reducing the base numeral size.
+
 - More → Simple tabletop (更多 → 简易桌面) saves a quieter toolbar and larger next-step prompts. Undo and Reset stand out during recovery. Use More for optional spoken guidance in your selected language.
 - In Free layout, swipe tiles to scroll or hold for 300 ms before dragging. Tap to select. Meld grips and mouse drags respond immediately.
 - Free layout puts the 44px move grip beside the meld caption. Tap the grip and then empty felt to reposition a group.

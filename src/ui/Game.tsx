@@ -96,6 +96,8 @@ export function Game({
     guidance?: Pick<MoveHelpData, "reason" | "next">;
   } | null>(null);
   const practiceOpener = useRef<HTMLButtonElement>(null);
+  const [tidied,setTidied]=useState(false);
+  const priorZoom=useRef("100");
   const [zoom, setZoom] = useState("100");
   const [boardStyle, setBoardStyle] = useState(() => {
     try { return localStorage.getItem("runset.boardStyle") !== "classic"; }
@@ -404,7 +406,7 @@ export function Game({
     ids.splice(index<0 ? ids.length : index,0,id);
     saveOrder("manual",ids);
   };
-  const board = useBoard(feedbackRoot, tabletop, [s.seed,s.turn,s.match?.round].join("/"),
+  const board = useBoard(feedbackRoot, tabletop && !tidied, [s.seed,s.turn,s.match?.round].join("/"),
     (target,id,to) => {
       if (id === undefined) return;
       if (target==="rack" && displayRack.includes(id)) return reorder(id,to ?? -1);
@@ -442,6 +444,26 @@ export function Game({
     try { return localStorage.getItem("runset.simpleTable")==="true"; }
     catch { return false; }
   });
+  useLayoutEffect(()=>{
+    const table=tableRef.current;
+    if(!table || !tabletop || !board.wide) return;
+    let start=0;
+    const pinch=(event:TouchEvent)=>{
+      if(event.touches.length!==2){start=0; return;}
+      const [a,b]=Array.from(event.touches);
+      const distance=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+      if(!start) start=distance;
+      if(event.cancelable) event.preventDefault();
+      if(Math.abs(distance-start)<48) return;
+      const direction=distance>start?1:-1;
+      const levels=["fit","100","125","150"];
+      setZoom(value=>levels[Math.max(0,Math.min(3,levels.indexOf(value)+direction))]);
+      start=distance;
+    };
+    const events=["touchstart","touchmove","touchend","touchcancel"] as const;
+    for(const type of events) table.addEventListener(type,pinch,{passive:false});
+    return ()=>{for(const type of events) table.removeEventListener(type,pinch)};
+  },[tabletop,board.wide]);
   const guided=tabletop && board.wide && simpleTable;
   const newMeldTouch = useTouchClick(() => move("new"));
   const drop = (e: React.DragEvent, target: string) => {
@@ -499,6 +521,7 @@ export function Game({
       ref={feedbackRoot}
       aria-describedby={coachTarget ? "practice-instructions" : undefined}
       data-board-zoom={tabletop ? zoom : undefined}
+      data-dense={tabletop && board.wide && (s.table.length>=12 || tidied || zoom==="fit") || undefined}
       data-guided={guided || undefined}
       data-arranging={board.active || undefined}
       data-tabletop={tabletop || undefined}
@@ -763,8 +786,15 @@ export function Game({
           >
             {t("Table end ↓")}
           </button>
-          {tabletop && (!guided || board.manual) && <button className="text-button board-arrange" aria-pressed={board.manual}
-            onClick={board.toggle}>{t(board.manual ? "Auto arrange" : "Free layout")}</button>}
+          {tabletop && board.wide && (!guided || tidied) && <button className="text-button tidy-board"
+            onClick={()=>{
+              if(tidied){ setTidied(false); setZoom(priorZoom.current); return; }
+              priorZoom.current=zoom;
+              setTidied(true); setZoom("fit"); board.arm(null);
+              tableRef.current?.scrollTo({top:0});
+            }}>{t(tidied?"Restore layout":"Tidy table")}</button>}
+          {tabletop && !tidied && (!guided || board.manual) && <button className="text-button board-arrange" aria-pressed={board.manual}
+            onClick={()=>{setTidied(false); board.toggle()}}>{t(board.manual ? "Auto arrange" : "Free layout")}</button>}
           <span>{t("Scroll the table to see more groups and runs.")}</span>
           {tableView === "wide" && (
             <span className="board-save" role="status">

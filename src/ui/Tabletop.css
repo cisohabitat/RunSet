@@ -278,3 +278,6 @@
   & .turn-tools button[data-recovery]:enabled { font-weight:750; border:2px solid currentColor; border-radius:8px }
   & .board-guide { font-size:20px }
 }
+.game[data-dense] .table .melds { gap:6px }
+.game[data-dense] .table .meld-tiles { gap:3px }
+.app.playing .game[data-tabletop] .table-tools .tidy-board { min-height:44px }

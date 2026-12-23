@@ -53,6 +53,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       const items = cards();
       const width = board.clientWidth;
       if (!width) return;
+      const gap=game.hasAttribute("data-dense")?6:12;
       const occupied: (Point & {w:number; h:number})[] = [];
       let bottom = 0;
       const order = Array.from(spots.keys());
@@ -62,12 +63,12 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
         const saved = spots.get(key(el));
         let x = Math.min(saved?.x ?? 0, Math.max(0,width-w)), y = saved?.y ?? 0;
         for (;;) {
-          const conflict = occupied.find(r => x < r.x+r.w+10 && x+w+10 > r.x && y < r.y+r.h+10 && y+h+10 > r.y);
+          const conflict = occupied.find(r => x < r.x+r.w+gap && x+w+gap > r.x && y < r.y+r.h+gap && y+h+gap > r.y);
           if (!conflict) break;
-          x = conflict.x + conflict.w + 12;
+          x = conflict.x + conflict.w + gap;
           if (x+w > width) {
             x = 0;
-            y = Math.min(...occupied.filter(r => r.y+r.h+10 > y).map(r => r.y+r.h+12));
+            y = Math.min(...occupied.filter(r => r.y+r.h+gap > y).map(r => r.y+r.h+gap));
           }
         }
         occupied.push({x,y,w,h});
@@ -199,7 +200,8 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     };
     const down = (e: PointerEvent) => {
       dragged = false;
-      if (!e.isPrimary || e.button || !(e.target instanceof Element) || e.target.closest("dialog")) return;
+      if (!e.isPrimary) { reset(); return; }
+      if (e.button || !(e.target instanceof Element) || e.target.closest("dialog")) return;
       const node = e.target.closest<HTMLElement>(".board-handle,.tile[data-tile-id]:not(:disabled)");
       if (!node || !node.closest(".rack-tiles,.melds")) return;
       const card = node.classList.contains("board-handle") ? node.closest<HTMLElement>(".meld") : null;

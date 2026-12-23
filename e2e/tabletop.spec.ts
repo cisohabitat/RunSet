@@ -36,6 +36,10 @@ test("tabletop moves whole melds visually and plays a tile on free felt", async 
   await expect(grip).toHaveAttribute("aria-pressed","false");
   expect(await saved()).toBe(before);
   const placed=await grip.boundingBox();
+  await page.getByRole("button",{name:"Tidy table"}).click();
+  await expect(grip).toHaveCount(0);
+  await page.getByRole("button",{name:"Restore layout"}).click();
+  await expect.poll(async()=> (await grip.boundingBox())?.x).toBe(placed!.x);
   await page.reload();
   await page.getByRole("button",{name:"Continue game →"}).click();
   await expect.poll(async()=> (await grip.boundingBox())?.x).toBe(placed!.x);

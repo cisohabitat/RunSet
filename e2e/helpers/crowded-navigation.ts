@@ -159,6 +159,8 @@ export async function verifyCrowdedNavigation(
     .filter((size,index,all) => all.findIndex(other => other.width === size.width && other.height === size.height) === index);
   for (const size of viewports) {
     await page.setViewportSize(size);
+    // Wait for the resize observer and React to apply the adaptive rack before measuring.
+    await page.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
     const target = page.locator('.table [data-tile-id="84"]');
     const dimensions = await target.evaluate(el => {
       const style=getComputedStyle(el); return {width:style.width,height:style.height};

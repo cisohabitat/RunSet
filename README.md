@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- Interrupted drags cancel without placing tiles. Regression checks exercise 84 public tiles, touch zoom and a face-down opponent draw across a turn change.
 - More → Tile numbers enlarges numerals independently. Simple tabletop offers spoken next steps on the toolbar using your device voice. Settings → Learning help → Explain penalties before ending a turn controls the invalid-turn confirmation.
 - More → Table theme (牌桌主题) offers Classic Club, Imperial Jade, Midnight, Tea House and High Clarity. Your choice is local to this browser. High contrast overrides the decorative finishes.
 - More → Replay recent turns outlines changed melds before and after a turn. Opponent racks use face-down backs and public counts only. Draw and placement animations respect reduced motion.

@@ -117,7 +117,7 @@ export function Game({
     catch { return true; }
   });
   const tabletop = coaching && !embedded && !positionCopy && boardStyle;
-  useSeatPlay(feedbackRoot,s,tabletop,muted);
+  useSeatPlay(feedbackRoot,s,tabletop,muted,replayEpoch);
   const [tableOrder, setTableOrder] = useState<TableOrder>(readTableOrder);
   const displayTable = useMemo(
     () => orderedTable(s.table, coaching ? tableOrder : "placed"),

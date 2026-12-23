@@ -221,3 +221,76 @@ test("all five table finishes are distinct and the choice survives reload",async
   await resume.click();
   await expect(page.locator(".game")).toHaveAttribute("data-felt","High Clarity");
 });
+
+test("84 tiles reuse one drag preview and interruption leaves the draft intact",async({page})=>{
+  const game=lateTabletopPosition();
+  for(const base of [0,26,52,78]) for(const start of [16,19]){
+    const tiles=[0,1,2].map(i=>base+start+i);
+    game.table.push({id:"extra-"+(base+start),tiles});
+  }
+  const used=new Set(game.table.flatMap(m=>m.tiles));
+  game.pool=Array.from({length:106},(_,i)=>i).filter(id=>!used.has(id));
+  game.players.forEach((p,i)=>p.rack=game.pool.splice(0,i?2:12));
+  game.turnStart=structuredClone({table:game.table,rack:game.players[0].rack});
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),game);
+  await page.goto("/");
+  await page.getByRole("button",{name:"Continue game →"}).click();
+  await page.locator(".board-arrange").click();
+  await expect(page.locator(".table .tile")).toHaveCount(84);
+  const saved=()=>page.evaluate(()=>localStorage.getItem("runset.save.v1"));
+  const before=await saved();
+  const rack=(await page.locator(".rack .tile").first().boundingBox())!;
+  const target=(await page.locator(".table .tile").first().boundingBox())!;
+  await page.mouse.move(rack.x+20,rack.y+20);
+  await page.mouse.down();
+  await page.mouse.move(target.x+15,target.y+30,{steps:12});
+  const tray=page.locator(".board-preview .meld-tiles");
+  await expect(tray).toBeVisible();
+  await tray.evaluate(el=>el.setAttribute("data-original","yes"));
+  await page.mouse.move(target.x+35,target.y+30,{steps:12});
+  await expect(tray).toHaveAttribute("data-original","yes");
+  await page.evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
+  await page.mouse.up();
+  await expect(page.locator(".board-preview,.board-ghost,.lifting")).toHaveCount(0);
+  expect(await saved()).toBe(before);
+  await page.locator(".rack .tile").first().click();
+  await expect(page.locator(".rack .tile").first()).toHaveAttribute("aria-pressed","true");
+});
+
+test("opponent draws animate a face-down back across a turn change",async({page})=>{
+  const game=landscapePosition();
+  game.pool.push(...game.players[1].rack.splice(1));
+  await page.setViewportSize({width:1180,height:820});
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.addInitScript(s=>{
+    localStorage.setItem("runset.save.v1",JSON.stringify(s));
+    const animate=HTMLElement.prototype.animate;
+    HTMLElement.prototype.animate=function(...args){
+      if(this.classList.contains("seat-play"))
+        document.documentElement.dataset.flight=this.outerHTML;
+      return animate.apply(this,args);
+    };
+  },game);
+  await page.goto("/");
+  await page.getByRole("button",{name:"Continue game →"}).click();
+  await page.locator(".primary-actions button").first().click();
+  await expect(page.locator("html")).toHaveAttribute("data-flight",/seat-play/,{timeout:10000});
+  expect(await page.locator("html").getAttribute("data-flight")).not.toContain("data-tile-id");
+});
+
+test("a two-finger pinch zooms the board without selecting tiles",async({page})=>{
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),landscapePosition());
+  await page.goto("/");
+  await page.getByRole("button",{name:"Continue game →"}).click();
+  const box=(await page.locator(".table").boundingBox())!;
+  const cdp=await page.context().newCDPSession(page);
+  for(const type of ["touchStart","touchMove","touchEnd"] as const){
+    const offset=type==="touchStart"?60:100;
+    await cdp.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd"?[]:
+      [-1,1].map((dir,id)=>({id,x:box.x+box.width/2+dir*offset,y:box.y+box.height/2}))});
+  }
+  await expect(page.locator(".game")).toHaveAttribute("data-board-zoom","125");
+  await expect(page.locator(".tile.selected")).toHaveCount(0);
+});

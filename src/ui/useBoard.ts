@@ -118,6 +118,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     marker.className="board-preview";
     marker.setAttribute("aria-hidden","true");
     let latest:PointerEvent|undefined;
+    let previewTarget:string|undefined;
     const clearLanding=()=>{
       game.querySelector(".landing")?.classList.remove("landing");
       game.querySelector(".insert-before")?.classList.remove("insert-before");
@@ -131,11 +132,12 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       const edge=(n:number,a:number,b:number)=>n<a||n>b?0:Math.max(0,36-b+n)/4-Math.max(0,36-n+a)/4;
       const dy=e.clientX>=area.left && e.clientX<=area.right ? edge(e.clientY,area.top,area.bottom):0;
       const dx=r && e.clientY>=r.top && e.clientY<=r.bottom ? edge(e.clientX,r.left,r.right):0;
+      const top=table.scrollTop, left=rack?.scrollLeft;
       if(dy) table.scrollTop+=dy;
       if(dx && rack) rack.scrollLeft+=dx;
       const target=destination(e);
       clearLanding();
-      marker.remove();
+      if(!target?.closest(".table")) marker.remove();
       if (target && !drag.card && target.closest(".rack")) {
         target.classList.add("landing");
         const before=document.elementFromPoint(e.clientX,e.clientY)?.closest(".tile");
@@ -148,34 +150,40 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
             top:bounds.top+pos.y+"px",width:rect.width+"px",height:rect.height+"px"});
           game.append(marker);
         } else {
-          const next=describe.current(target.dataset.meldId??"new",Number(drag.node.dataset.tileId));
+
           const existing=target.matches(".meld");
           const pos=point(e.clientX-30,e.clientY-30);
           const origin=target.getBoundingClientRect();
-          const tray=document.createElement("div");
-          tray.className="meld-tiles";
-          for(const id of next.ids){
-            const tile=game.querySelector<HTMLElement>(`.rack-tiles [data-tile-id="${id}"],.table [data-tile-id="${id}"]`)?.cloneNode(true) as HTMLElement|undefined;
-            if(!tile) continue;
-            tile.classList.remove("lifting","selected","recent","glow");
-            tile.removeAttribute("data-tile-id");
-            tile.removeAttribute("id");
-            if(next.moving.includes(id)) tile.classList.add("inserted");
-            tray.append(tile);
+          const key=target.dataset.meldId??"new";
+          if(previewTarget!==key){
+            previewTarget=key;
+            const next=describe.current(key,Number(drag.node.dataset.tileId));
+            const tray=document.createElement("div");
+            tray.className="meld-tiles";
+            for(const id of next.ids){
+              const tile=game.querySelector<HTMLElement>(`.rack-tiles [data-tile-id="${id}"],.table [data-tile-id="${id}"]`)?.cloneNode(true) as HTMLElement|undefined;
+              if(!tile) continue;
+              tile.classList.remove("lifting","selected","recent","glow");
+              tile.removeAttribute("data-tile-id");
+              tile.removeAttribute("id");
+              if(next.moving.includes(id)) tile.classList.add("inserted");
+              tray.append(tile);
+            }
+            marker.inert=true;
+            marker.dataset.result=next.kind;
+            marker.replaceChildren(tray,next.label);
+            marker.style.maxWidth=bounds.width+"px";
           }
-          marker.inert=true;
-          marker.dataset.result=next.kind;
-          marker.replaceChildren(tray,next.label);
-          marker.style.maxWidth=bounds.width+"px";
-          game.append(marker);
+          if(!marker.isConnected) game.append(marker);
           const left=existing?origin.left:bounds.left+pos.x;
           marker.style.left=Math.min(left,bounds.right-marker.offsetWidth)+"px";
           marker.style.top=(existing?origin.top:bounds.top+pos.y)+"px";
         }
       }
-      if(dy||dx) frame=requestAnimationFrame(follow);
+      if(table.scrollTop!==top || rack?.scrollLeft!==left) frame=requestAnimationFrame(follow);
     };
     const reset = () => {
+      previewTarget=undefined;
       cancelAnimationFrame(frame); frame=0; latest=undefined; marker.remove(); marker.replaceChildren(); marker.removeAttribute("style"); delete marker.dataset.result;
       ghost?.remove();
       ghost = undefined;
@@ -298,6 +306,8 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     game.addEventListener("pointerup",up,true);
     game.addEventListener("pointercancel",reset,true);
     window.addEventListener("blur", reset);
+    window.addEventListener("pagehide",reset);
+    document.addEventListener("visibilitychange",reset);
     return () => {
       reset(); observer.disconnect(); mutation.disconnect();
       board.removeEventListener("keydown",keyboard);
@@ -308,6 +318,8 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       game.removeEventListener("pointerup",up,true);
       game.removeEventListener("pointercancel",reset,true);
       window.removeEventListener("blur",reset);
+      window.removeEventListener("pagehide",reset);
+      document.removeEventListener("visibilitychange",reset);
       board.style.removeProperty("height");
       cards().forEach(el=>{el.style.removeProperty("left");el.style.removeProperty("top")});
     };

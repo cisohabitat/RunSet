@@ -1,26 +1,31 @@
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import { useLayoutEffect, type RefObject } from "react";
 import type { GameState } from "../engine/game";
 import { sound } from "../lib/sound";
 
+// Game remounts on each turn. Carry only public information across that boundary.
+let previous: {seed:number; epoch:number; round?:number; turn:number; seat:number;
+  pool:number; table:Set<number>} | undefined;
 export function useSeatPlay(root: RefObject<HTMLElement | null>, game:GameState,
-  tabletop:boolean, muted:boolean) {
-  const previous = useRef(game);
+  tabletop:boolean, muted:boolean, epoch:number) {
   useLayoutEffect(() => {
-    const before=previous.current;
-    previous.current=game;
+    if(!tabletop) return;
+    const before=previous;
+    const round=game.match?.round;
+    const seatIndex=game.players[game.current].bot
+      ? game.players.slice(0,game.current).filter(p=>p.bot).length : -1;
+    previous={seed:game.seed,epoch,round,turn:game.turn,seat:seatIndex,
+      pool:game.pool.length,table:new Set(game.turnStart.table.flatMap(m=>m.tiles))};
     const el=root.current;
-    if (!el || !tabletop || document.hidden || before.seed!==game.seed ||
-        game.turn!==before.turn+1 || before.match?.round!==game.match?.round ||
-        !before.players[before.current].bot ||
+    if (!el || !before || document.hidden || before.seed!==game.seed || before.epoch!==epoch ||
+        game.turn!==before.turn+1 || before.round!==round || before.seat<0 ||
         !matchMedia("(min-width:960px) and (min-height:600px) and (orientation:landscape)").matches) return;
-    const old=new Set(before.turnStart.table.flatMap(m=>m.tiles));
-    const ids=game.table.flatMap(m=>m.tiles).filter(id=>!old.has(id));
-    const drawn=before.pool.length-game.pool.length;
+    const ids=game.table.flatMap(m=>m.tiles).filter(id=>!before.table.has(id));
+    const drawn=before.pool-game.pool.length;
     if (!ids.length && drawn<=0) return;
     sound("clack",muted);
     const reduced=matchMedia("(prefers-reduced-motion: reduce)");
     if(reduced.matches || !el.animate) return;
-    const index=before.players.slice(0,before.current).filter(p=>p.bot).length;
+    const index=before.seat;
     const seat=el.querySelectorAll(el.classList.contains("table-expanded") ? ".strip-seat" : ".opponent")[index]?.getBoundingClientRect();
     const area=el.querySelector(".table")?.getBoundingClientRect();
     if (!seat?.width || !area) return;

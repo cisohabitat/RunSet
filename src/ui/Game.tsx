@@ -409,6 +409,14 @@ export function Game({
       if (id === undefined) return;
       if (target==="rack" && displayRack.includes(id)) return reorder(id,to ?? -1);
       move(target, activeSelected.includes(id) ? activeSelected : [id]);
+    }, (target,id)=>{
+      const ids=activeSelected.includes(id) ? activeSelected : [id];
+      const old=s.turnStart.table;
+      const blocked=!human.melded && old.some(m=>m.id===target || m.tiles.some(tile=>ids.includes(tile)));
+      const existing=s.table.find(m=>m.id===target)?.tiles.filter(tile=>!ids.includes(tile)) ?? [];
+      const result=inspectMeld([...existing,...ids]);
+      return {ids:result.ordered, moving:ids, kind:blocked?"blocked":result.valid?"complete":"draft",
+        label:t(blocked?"Open first":result.valid?"Complete meld":"Needs fixing")};
     });
   useLayoutEffect(() => {
     const rack=feedbackRoot.current?.querySelector<HTMLElement>(".rack-tiles");

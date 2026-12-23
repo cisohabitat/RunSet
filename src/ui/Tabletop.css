@@ -90,7 +90,7 @@
   .game[data-board-zoom=fit] .melds > .meld { padding-inline:4px; padding-block-start:5px }
   .game[data-board-zoom="125"] { --face:60px; --tall:82px; --numeral:34px }
   .game[data-board-zoom="150"] { --face:72px; --tall:98px; --numeral:40px }
-  .app.playing > .game:is([data-board-zoom="125"],[data-board-zoom="150"]) .table .meld .meld-tiles .tile {
+  .app.playing > .game:is([data-board-zoom="125"],[data-board-zoom="150"]) :is(.table .meld,.board-preview) .meld-tiles .tile {
     width:var(--face); min-width:var(--face); height:var(--tall); min-height:var(--tall); font-size:var(--numeral);
   }
   .game[data-arranging] .board-handle { width:100%; border-radius:6px; background:var(--soft); margin-bottom:8px }
@@ -239,5 +239,15 @@
     & .action-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between }
     & .turn-tools, & .primary-actions { width:auto; flex:1 1 auto }
     & .table-topline { display:none }
+  }
+}
+.game[data-arranging] {
+  & .insert-before { outline:4px solid #ffe495; border-left:5px solid #135f50 }
+  & .board-preview[data-result] {
+    width:max-content; padding:4px; background:#153c33; color:white;
+    text-align:center; font-weight:bold; line-height:1.8;
+    & .inserted { outline:3px solid #ffe495; outline-offset:-3px }
+    &[data-result=complete] { border:3px solid #86ffc2 }
+    &[data-result=blocked] { background:#712f1f; border-color:#ffd0bd }
   }
 }

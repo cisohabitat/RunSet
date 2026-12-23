@@ -41,6 +41,12 @@ test("tabletop moves whole melds visually and plays a tile on free felt", async 
   await expect.poll(async()=> (await grip.boundingBox())?.x).toBe(placed!.x);
   await expect.poll(async()=> (await grip.boundingBox())?.y).toBe(placed!.y);
   const tile=(await page.locator('.rack [data-tile-id="3"]').boundingBox())!;
+  const red=(await page.locator('.table [data-tile-id="2"]').boundingBox())!;
+  await page.mouse.move(tile.x+20,tile.y+20); await page.mouse.down();
+  await page.mouse.move(red.x+20,red.y+20,{steps:5});
+  await expect(page.locator('.board-preview[data-result="complete"] .tile')).toHaveCount(4);
+  await page.mouse.move(1,1); await page.mouse.up();
+  await expect(page.locator(".board-preview")).toHaveCount(0);
   await drag(tile.x+20,tile.y+20,area.x+600,area.y+224);
   await expect(page.locator('.table [data-tile-id="3"]')).toBeVisible();
   await expect.poll(async()=>JSON.parse((await saved())!).history?.length).toBe(1);

@@ -4,6 +4,8 @@ import { translator } from "./translate";
 const messages: Record<string, string> = {
   "Switch to Classic view": "切换到经典视图",
   "Switch to Tabletop mode": "切换到桌面模式",
+  "Complete meld": "牌组有效",
+  "Open first": "请先用手牌凑够 30 分开局",
   "Free layout": "自由摆放",
   "Auto arrange": "自动排列",
   "Move meld": "移动牌组",

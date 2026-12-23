@@ -3,7 +3,8 @@ import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 type Point = { x: number; y: number };
 const snap = (value: number) => Math.max(0, Math.round(value / 12) * 12);
 export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
-  turn: string, play: (target: string, id?: number, to?:number) => void) {
+  turn: string, play: (target: string, id?: number, to?:number) => void,
+  preview:(target:string,id:number)=>{ids:number[];moving:number[];kind:string;label:string}) {
   const identity = turn.split("/").filter((_,i)=>i!==1).join("/");
   const storage = "runset.boardPositions.v1";
   const [initial] = useState(() => {
@@ -30,8 +31,9 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       positions.current.clear(); arm(null); setManual(false); gameId.current=identity;
     }
   },[identity]);
+  const describe = useRef(preview);
   const place = useRef(play);
-  useLayoutEffect(() => { place.current = play; });
+  useLayoutEffect(() => { place.current = play; describe.current=preview; });
   useLayoutEffect(() => {
     const query = matchMedia("(min-width:960px) and (min-height:600px) and (orientation:landscape)");
     const update = () => setWide(query.matches);
@@ -115,6 +117,10 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     marker.className="board-preview";
     marker.setAttribute("aria-hidden","true");
     let latest:PointerEvent|undefined;
+    const clearLanding=()=>{
+      game.querySelector(".landing")?.classList.remove("landing");
+      game.querySelector(".insert-before")?.classList.remove("insert-before");
+    };
     const follow = () => {
       frame=0;
       if(!latest || !drag?.moved || !ghost) return;
@@ -127,20 +133,49 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       if(dy) table.scrollTop+=dy;
       if(dx && rack) rack.scrollLeft+=dx;
       const target=destination(e);
-      game.querySelector(".landing")?.classList.remove("landing");
-      if (!drag.card && target?.matches(".meld,.rack,.new-meld")) target.classList.add("landing");
-      if (target?.closest(".table") && (drag.card || target.matches(".melds,.table"))) {
+      clearLanding();
+      marker.remove();
+      if (target && !drag.card && target.closest(".rack")) {
+        target.classList.add("landing");
+        const before=document.elementFromPoint(e.clientX,e.clientY)?.closest(".tile");
+        if(before && before!==drag.node) before.classList.add("insert-before");
+      } else if (target?.closest(".table")) {
         const bounds=board.getBoundingClientRect(), rect=ghost.getBoundingClientRect();
-        const pos=drag.card ? point(rect.left,rect.top) : point(e.clientX-30,e.clientY-30);
-        const width=Math.min(bounds.width,drag.card?rect.width:146);
-        Object.assign(marker.style,{left:bounds.left+Math.min(pos.x,bounds.width-width)+"px",
-          top:bounds.top+pos.y+"px",width:width+"px",height:(drag.card?rect.height:94)+"px"});
-        if (!marker.isConnected) game.append(marker);
-      } else marker.remove();
+        if (drag.card) {
+          const pos=point(rect.left,rect.top);
+          Object.assign(marker.style,{left:bounds.left+Math.min(pos.x,bounds.width-rect.width)+"px",
+            top:bounds.top+pos.y+"px",width:rect.width+"px",height:rect.height+"px"});
+          game.append(marker);
+        } else {
+          const next=describe.current(target.dataset.meldId??"new",Number(drag.node.dataset.tileId));
+          const existing=target.matches(".meld");
+          const pos=point(e.clientX-30,e.clientY-30);
+          const origin=target.getBoundingClientRect();
+          const tray=document.createElement("div");
+          tray.className="meld-tiles";
+          for(const id of next.ids){
+            const tile=game.querySelector<HTMLElement>(`.rack-tiles [data-tile-id="${id}"],.table [data-tile-id="${id}"]`)?.cloneNode(true) as HTMLElement|undefined;
+            if(!tile) continue;
+            tile.classList.remove("lifting","selected","recent","glow");
+            tile.removeAttribute("data-tile-id");
+            tile.removeAttribute("id");
+            if(next.moving.includes(id)) tile.classList.add("inserted");
+            tray.append(tile);
+          }
+          marker.inert=true;
+          marker.dataset.result=next.kind;
+          marker.replaceChildren(tray,next.label);
+          marker.style.maxWidth=bounds.width+"px";
+          game.append(marker);
+          const left=existing?origin.left:bounds.left+pos.x;
+          marker.style.left=Math.min(left,bounds.right-marker.offsetWidth)+"px";
+          marker.style.top=(existing?origin.top:bounds.top+pos.y)+"px";
+        }
+      }
       if(dy||dx) frame=requestAnimationFrame(follow);
     };
     const reset = () => {
-      cancelAnimationFrame(frame); frame=0; latest=undefined; marker.remove();
+      cancelAnimationFrame(frame); frame=0; latest=undefined; marker.remove(); marker.replaceChildren(); marker.removeAttribute("style"); delete marker.dataset.result;
       ghost?.remove();
       ghost = undefined;
       if (drag) {
@@ -148,7 +183,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
         drag.node.classList.remove("lifting");
         drag = undefined;
       }
-      game.querySelector(".landing")?.classList.remove("landing");
+      clearLanding();
     };
     let dragged = false;
     const click = (e:MouseEvent) => {

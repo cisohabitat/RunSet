@@ -97,6 +97,12 @@ export function Game({
     guidance?: Pick<MoveHelpData, "reason" | "next">;
   } | null>(null);
   const practiceOpener = useRef<HTMLButtonElement>(null);
+  const themes=["Classic Club","Imperial Jade","Midnight","Tea House","High Clarity"];
+  const [felt,setFelt]=useState(()=>{
+    try { const stored=localStorage.getItem("runset.felt"); if(stored && themes.includes(stored)) return stored; }
+    catch { /* Use the default finish. */ }
+    return themes[0];
+  });
   const [showPlan,setShowPlan]=useState(false);
   const [tidied,setTidied]=useState(false);
   const priorZoom=useRef("100");
@@ -557,6 +563,7 @@ export function Game({
       data-dense={tabletop && board.wide && (s.table.length>=12 || tidied || zoom==="fit") || undefined}
       data-guided={guided || undefined}
       data-arranging={board.active || undefined}
+      data-felt={tabletop ? felt : undefined}
       data-tabletop={tabletop || undefined}
       className={`game ${touch ? "touch-friendly" : ""} ${tableView === "wide" ? "table-expanded" : ""}`}
       onKeyDownCapture={()=>{lastTap.current=null;}}
@@ -1418,6 +1425,13 @@ export function Game({
                     </details>}
                     {tabletop && <button className="text-button board-choice" aria-pressed={twoRows}
                       onClick={()=>{setTwoRows(!twoRows); setExpanded(false)}}>{t("Two-row rack")}</button>}
+                    {tabletop && <label className="board-choice board-zoom">{t("Table theme")}
+                      <select value={felt} onChange={e=>{
+                        setFelt(e.currentTarget.value);
+                        try { localStorage.setItem("runset.felt",e.currentTarget.value); }
+                        catch { /* Keep the selected finish for this visit. */ }
+                      }}>{themes.map(theme=><option key={theme} value={theme}>{t(theme)}</option>)}</select>
+                    </label>}
                     {tabletop && <label className="board-choice board-zoom">{t("Board zoom")}
                       <select value={zoom} onChange={e=>setZoom(e.currentTarget.value)}>
                         <option value="fit">{t("Fit more melds")}</option>

@@ -197,3 +197,21 @@ test("private plans survive collapse and only Place changes the game",async({pag
   await button("Undo move").click();
   await expect(page.locator(".rack .tile")).toHaveCount(13);
 });
+
+test("all five table finishes are distinct and the choice survives reload",async({page})=>{
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),landscapePosition());
+  await page.goto("/");
+  const resume=page.getByRole("button",{name:"Continue game →"});
+  await resume.click();
+  await page.locator(".more-actions > summary").click();
+  const finishes=new Set<string>();
+  for(const theme of ["Classic Club","Imperial Jade","Midnight","Tea House","High Clarity"]){
+    await page.getByLabel("Table theme").selectOption(theme);
+    finishes.add(await page.locator(".table").evaluate(el=>getComputedStyle(el).background));
+  }
+  expect(finishes.size).toBe(5);
+  await page.reload();
+  await resume.click();
+  await expect(page.locator(".game")).toHaveAttribute("data-felt","High Clarity");
+});

@@ -313,3 +313,34 @@
   }
 }
 @keyframes seat-wait { from { opacity:.65 } to { opacity:1 } }
+
+@media (min-width:960px) and (min-height:600px) and (orientation:landscape) and (forced-colors:none) {
+  :root:not([data-contrast=high]) .game[data-tabletop] {
+    &[data-felt="Imperial Jade"] {
+      --cloth:radial-gradient(ellipse at 50% 30%,#097565,#004536);
+      --rim:#e6b956; --timber:#68341d;
+    }
+    &[data-felt="Midnight"] {
+      --cloth:radial-gradient(ellipse at 48% 25%,#294d76,#101e38);
+      --rim:#9eb5ce; --timber:#302321;
+    }
+    &[data-felt="Tea House"] {
+      --cloth:repeating-linear-gradient(90deg,#e4cea1 0 2px,#e9d8b4 2px 5px);
+      --rim:#805023; --timber:#b38149;
+      & .table .meld:not(.invalid) .meld-actions { background:#50381f; border-radius:7px }
+      & .table .empty-table { background:#50381f; border-radius:12px }
+      & .table .new-meld:not([data-suggested-destination]) { background:#50381f }
+    }
+    &[data-felt="High Clarity"] {
+      --cloth:#051821; --rim:white; --timber:#080d10;
+      & :is(.rack-tiles,.meld-tiles) .tile:not(.selected,.recent,.glow,.rejected,:focus-visible) {
+        background:white; box-shadow:0 0 0 1px black; border-color:black; font-weight:800;
+      }
+    }
+    &[data-felt]:not([data-felt="Classic Club"]) {
+      & > .table { background:var(--cloth); box-shadow:inset 0 0 0 3px var(--rim),inset 0 6px 20px #0004 }
+      & .rack-tiles { background:repeating-linear-gradient(3deg,#fff1 0 1px,transparent 1px 7px),var(--timber); border-color:var(--timber) }
+      & .seat-strip, & .table-topline { background:#182f32 }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- More → Table theme (牌桌主题) offers Classic Club, Imperial Jade, Midnight, Tea House and High Clarity. Your choice is local to this browser. High contrast overrides the decorative finishes.
 - More → Replay recent turns outlines changed melds before and after a turn. Opponent racks use face-down backs and public counts only. Draw and placement animations respect reduced motion.
 - More → Planning area (理牌区) lets you group selected rack tiles privately for this turn. Collapse keeps your plans. Place creates a new draft meld. Reloading clears plans.
 - Double-tap a tile to inspect it. Drag a selected tile to move the selection. After opening, select a tile in a run to split before it when each side has at least three tiles.

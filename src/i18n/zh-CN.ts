@@ -2,6 +2,12 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Table theme": "牌桌主题",
+  "Classic Club": "经典绿绒",
+  "Imperial Jade": "金边翡翠",
+  "Midnight": "午夜蓝",
+  "Tea House": "竹韵茶室",
+  "High Clarity": "清晰醒目",
   "Planning area": "理牌区",
   "Plan selected": "放入理牌区",
   "Place": "摆上牌桌",

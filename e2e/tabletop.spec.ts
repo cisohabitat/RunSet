@@ -458,3 +458,17 @@ test("extra guidance offers one safe destination and draw can be cancelled",asyn
   await expect(page.locator('.table [data-tile-id="3"]')).toHaveCount(1);
   await expect(page.locator(".assist-row summary")).toBeInViewport();
 });
+
+test("assigned joker displays its number and accessible colour",async({page})=>{
+  const game=landscapePosition();
+  const rack=game.players[0].rack;
+  rack[rack.indexOf(104)]=game.table[0].tiles.splice(1,1,104)[0];
+  game.turnStart=structuredClone({rack,table:game.table});
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),game);
+  await page.goto("/");
+  await page.getByRole("button",{name:"Continue game →"}).click();
+  const joker=page.getByRole("button",{name:"Joker representing red 2"});
+  await expect(joker).toHaveAttribute("data-wild-value","2");
+  await expect(joker.locator(".tile-foot")).toHaveText("red 2");
+});

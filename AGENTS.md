@@ -1,6 +1,7 @@
 # Contributor and agent guidance
 
 ## Tabletop controls
+- Assigned jokers show their represented numeral and colour below a star. Selected tiles lift slightly and retain their check mark. Reduced motion disables lift transitions.
 - Last move lists additions and tiles whose groups changed during this visit. Gold marks opponents with three or fewer tiles. More can add three seconds between computer turns in untimed games.
 - More → Assistance level → Extra guidance keeps What should I do? visible and offers one-tap placement for a unique safe destination. Confirm before drawing is optional. Timers keep running.
 - More → Fit entire table temporarily compacts the board. Toggle it again to restore the preferred zoom. Tiles stay at least 44px wide. Long runs and large boards can still scroll.

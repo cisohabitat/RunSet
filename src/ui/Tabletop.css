@@ -464,3 +464,22 @@
     overflow:auto; background:var(--paper); color:var(--ink); border-radius:12px; padding:12px; box-shadow:0 3px 12px #0005 }
   & .tile-demo { flex-wrap:wrap }
 }
+@media (min-width:960px) and (min-height:600px) and (orientation:landscape) {
+  .game[data-tabletop] :is(.rack-tiles,.meld-tiles) .tile[data-wild-value] {
+    & > .tile-mark + span { font-size:15px; position:absolute; top:2px; line-height:1 }
+    &::after { content:attr(data-wild-value); font-size:24px; font-weight:800; line-height:1 }
+    & .tile-foot { font-size:10px; font-weight:700; bottom:3px; white-space:nowrap }
+  }
+  @media (forced-colors:none) {
+    :root:not([data-contrast=high]) .game[data-tabletop]:not([data-felt="High Clarity"]) :is(.rack-tiles,.meld-tiles) .tile {
+      border-radius:8px;
+      &:not(.selected,.glow,.recent,.rejected,:focus-visible) {
+        box-shadow:inset 1px 2px 1px white,inset -1px -2px 1px #e1d1ad,0 2px #d7c29a,0 3px #947c56,1px 5px 4px #180b0659;
+      }
+      &.selected { z-index:2; transform:translateY(-6px); box-shadow:0 3px #b09b6e,1px 7px 5px #180c0759 }
+      @media (prefers-reduced-motion:no-preference) {
+        &:not(.lifting,.board-ghost) { transition:transform 120ms ease-out,box-shadow 120ms ease-out }
+      }
+    }
+  }
+}

@@ -36,6 +36,7 @@ export const Tile = memo(function Tile({
   return (
     <button
       type="button"
+      data-wild-value={tile.joker ? represents?.split(" ").at(-1) : undefined}
       data-gap={gap || undefined}
       data-tile-id={id}
       tabIndex={tabIndex}

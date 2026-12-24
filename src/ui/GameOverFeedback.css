@@ -46,3 +46,47 @@
     opacity: 0;
   }
 }
+.scoreboard {
+  margin: 35px auto;
+  max-width: 720px;
+  text-align: left;
+}
+.scoreboard article {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  background: var(--card);
+}
+.scoreboard h2 {
+  font-size: 19px;
+}
+.scoreboard p {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 7px;
+}
+.scoreboard article > strong {
+  font-size: 24px;
+}
+.scoreboard .tile-demo {
+  width: 100%;
+}
+.scoreboard .tile {
+  width: 36px;
+  height: 50px;
+  font-size: 20px;
+}
+.winner-badge {
+  background: var(--soft);
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 9px;
+  margin-left: 8px;
+  font-family: var(--font-ui);
+  vertical-align: middle;
+}

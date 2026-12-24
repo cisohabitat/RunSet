@@ -850,50 +850,6 @@ legend {
 .game-over .hero-actions {
   justify-content: center;
 }
-.scoreboard {
-  margin: 35px auto;
-  max-width: 720px;
-  text-align: left;
-}
-.scoreboard article {
-  padding: 22px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  margin-bottom: 12px;
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  flex-wrap: wrap;
-  background: var(--card);
-}
-.scoreboard h2 {
-  font-size: 19px;
-}
-.scoreboard p {
-  font-size: 11px;
-  color: var(--muted);
-  margin-top: 7px;
-}
-.scoreboard article > strong {
-  font-size: 24px;
-}
-.scoreboard .tile-demo {
-  width: 100%;
-}
-.scoreboard .tile {
-  width: 36px;
-  height: 50px;
-  font-size: 20px;
-}
-.winner-badge {
-  background: var(--soft);
-  padding: 5px 9px;
-  border-radius: 20px;
-  font-size: 9px;
-  margin-left: 8px;
-  font-family: var(--font-ui);
-  vertical-align: middle;
-}
 @keyframes tile-in {
   from {
     opacity: 0;
@@ -3513,6 +3469,71 @@ button:not(.tile) {
   max-height: none;
 }
 
+/* Expanded table is an actual viewport workspace with rack and turn controls. */
+.app .game.table-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding: max(8px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper);
+}
+.app:has(> .game.table-expanded) > .site-header {
+  display: none;
+}
+.app .game.table-expanded .game-context {
+  display: none;
+}
+.app .game.table-expanded .table-tools {
+  order: -1;
+  margin: 0 0 8px;
+  flex-wrap: wrap;
+  min-height: 44px;
+}
+.app .game.table-expanded .table-tools > span:not(.board-save, .board-clock) {
+  display: none;
+}
+.app .game.table-expanded :is(.board-save, .board-clock) {
+  display: inline;
+  font-size: 13px;
+}
+.app.playing .game.table-expanded .table {
+  flex: 1 1 0;
+  height: auto;
+  max-height: none;
+  min-height: 180px;
+}
+.app .game.table-expanded .table-topline {
+  display: none;
+}
+.app .game.table-expanded .rack-heading {
+  display: none;
+}
+.app .game.table-expanded .player-dock {
+  position: static;
+}
+.app .game.table-expanded .rack-tiles {
+  max-height: 116px;
+}
+.app .game.table-expanded .selection-actions {
+  display: none;
+}
+.app .game.table-expanded .mobile-clear {
+  display: inline-flex;
+}
+.app .game.table-expanded .focused-rack-options {
+  display: flex;
+  gap: var(--space-3);
+}
 .app .game.table-expanded:has(.coach-card) .game-context {
   display: block;
   flex: none;

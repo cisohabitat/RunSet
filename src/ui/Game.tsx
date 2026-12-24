@@ -153,6 +153,26 @@ export function Game({
     catch { return true; }
   });
   const tabletop = coaching && !embedded && !positionCopy && boardStyle;
+  const effect=useRef<HTMLAudioElement|null>(null);
+  const playFelt=(cue:"place"|"shuffle")=>{
+    if(!tabletop || muted || lowPower || document.hidden) return;
+    effect.current?.pause();
+    const clip=new Audio("/"+cue+".wav");
+    effect.current=clip;
+    clip.volume=0.48;
+    void clip.play().catch(()=>{});
+  };
+  useEffect(()=>()=>effect.current?.pause(),[muted,lowPower,tabletop]);
+  const lastPool=useRef(s.pool.length);
+  useEffect(()=>{
+    const drawn=lastPool.current>s.pool.length;
+    lastPool.current=s.pool.length;
+    if(!drawn || !tabletop || lowPower || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    feedbackRoot.current?.querySelectorAll(".pool-count strong,.strip-pool").forEach(el=>
+      el.animate([{transform:"translateY(-3px) rotate(-5deg)"},{transform:"none"}],{duration:280,easing:"ease-out"}));
+    if(s.current===1)
+      feedbackRoot.current?.querySelector(".rack-tiles")?.animate([{translate:"0 3px"},{translate:"0 0"}],{duration:260,easing:"ease-out"});
+  },[s.pool.length,tabletop,lowPower]);
   useSeatPlay(feedbackRoot,s,tabletop && !lowPower,muted,replayEpoch);
   const [tableOrder, setTableOrder] = useState<TableOrder>(readTableOrder);
   const displayTable = useMemo(
@@ -311,6 +331,7 @@ export function Game({
     setPlacement(result);
     if (result) {
       setBlockedMove(null);
+      if(result.group) playFelt("place");
       if(tabletop && haptic) navigator.vibrate?.(15);
     }
     if (
@@ -388,7 +409,8 @@ export function Game({
   ) => {
     if(tabletop && layout.locked) return;
     if(mode!=="manual" && layout.gaps.length) changeLayout({gaps:[]});
-    if(tabletop) sound(mode==="manual"?"clack":"draw",muted);
+    if(mode==="manual") playFelt("shuffle");
+    else if(tabletop) sound("draw",muted);
     const saved = rememberRackOrder({ seed: s.seed, mode, ids });
     setOrderNotice(
       saved

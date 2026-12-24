@@ -474,7 +474,8 @@
     :root:not([data-contrast=high]) .game[data-tabletop]:not([data-felt="High Clarity"]) :is(.rack-tiles,.meld-tiles) .tile {
       border-radius:8px;
       &:not(.selected,.glow,.recent,.rejected,:focus-visible) {
-        box-shadow:inset 1px 2px 1px white,inset -1px -2px 1px #e1d1ad,0 2px #d7c29a,0 3px #947c56,1px 5px 4px #180b0659;
+        background-image:linear-gradient(135deg,#ffffff52,transparent 55%,#6035000d);
+        box-shadow:inset 1px 2px 1px white,inset -1px -2px 1px #e1d1ad,0 2px #d7c29a,0 3px #947c56,2px 5px 4px #180b0659,4px 8px 10px #17090024;
       }
       &.selected { z-index:2; transform:translateY(-6px); box-shadow:0 3px #b09b6e,1px 7px 5px #180c0759 }
       @media (prefers-reduced-motion:no-preference) {
@@ -505,7 +506,7 @@
     .game[data-tabletop]:not([data-low-power]) .runset-seal { animation:seal-arrive 360ms ease-out }
   }
 }
-@keyframes seal-arrive { from { opacity:.35; translate:0 5px } to { opacity:1; translate:0 } }
+@keyframes seal-arrive { from { opacity:.35; translate:0 5px; rotate:-5deg; scale:.92 } to { opacity:1; translate:0 } }
 .game .table-profile { width:100%; overflow-wrap:anywhere }
 .game .table-profile :is(button,summary) { min-height:48px; padding:10px; cursor:pointer }
 .game .table-profile p { line-height:1.5; margin:8px 0 }

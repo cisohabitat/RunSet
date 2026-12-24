@@ -7,7 +7,10 @@
 }
 @keyframes victory-settle {
   from {
-    transform: scale(0.92);
+    transform: perspective(360px) rotateX(28deg) scale(0.92);
+  }
+  70% {
+    transform: perspective(360px) rotateX(-4deg) scale(1.04);
   }
   to {
     transform: scale(1);

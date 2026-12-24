@@ -933,6 +933,7 @@ export function Game({
                   className={`opponent ${x === p ? "is-turn" : ""}`}
                   title={tabletop && x===p ? t(["Taking a careful look.","Weighing up the options.","Looking for a clever play."][i]):undefined}
                   data-near-win={tabletop && x.rack.length<=3 || undefined}
+                  data-rhythm={["Atlas","电脑小兰"].includes(x.name)?"steady":["Cleo","电脑老陈"].includes(x.name)?"quick":"patient"}
                   data-seat={["north","west","east"][i]}
                   key={x.name}
                 >
@@ -2127,6 +2128,7 @@ function MeldTarget({
 }
 
 function LatestChanges({frame}:{frame:PublicTurn}){
+  const [stage,setStage]=useState<"before"|"after"|null>(null);
   const {t}=useI18n();
   const rearranged=frame.after.flatMap(m=>m.tiles.filter(id=>{
     const original=frame.before.find(g=>g.tiles.includes(id));
@@ -2137,5 +2139,14 @@ function LatestChanges({frame}:{frame:PublicTurn}){
     {frame.added.length>0 && <><strong>{t("Added tiles:")}</strong><TileArt ids={frame.added}/></>}
     {rearranged.length>0 && <><strong>{t("Regrouped tiles")}</strong><TileArt ids={rearranged}/></>}
     {!rearranged.length && !frame.added.length && t("Public table unchanged")}
+    <div className="replay-steps">
+      <button className="secondary" onClick={()=>setStage(stage==="before"?"after":"before")}>
+        {t(stage==="before"?"Show result":"Replay move")}</button>
+      {stage && <div aria-live="polite" key={stage}>
+        <strong>{frame.actor} · {t(stage==="before"?"Before move":"After move")}</strong>
+        {!frame[stage].length && <p>{t("Empty table")}</p>}
+        {frame[stage].map(m=><TileArt key={m.id} ids={inspectMeld(m.tiles).ordered}/>)}
+      </div>}
+    </div>
   </>;
 }

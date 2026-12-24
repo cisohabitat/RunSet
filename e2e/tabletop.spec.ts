@@ -317,6 +317,12 @@ test("opponent draws animate a face-down back across a turn change",async({page}
   expect(await page.locator("html").getAttribute("data-flight")).not.toContain("data-tile-id");
   await page.getByRole("button",{name:"Last move"}).click();
   await expect(page.locator(".last-copy")).toContainText("Public table unchanged");
+  const before=await page.evaluate(()=>localStorage.getItem("runset.save.v1"));
+  await page.getByRole("button",{name:"Replay move"}).click();
+  await expect(page.locator(".replay-steps .tile-demo")).toHaveCount(6);
+  await page.getByRole("button",{name:"Show result"}).click();
+  await expect(page.locator(".replay-steps")).toContainText("After move");
+  expect(await page.evaluate(()=>localStorage.getItem("runset.save.v1"))).toBe(before);
   await expect(page.locator(".opponent[data-near-win]")).toHaveCount(1);
 });
 

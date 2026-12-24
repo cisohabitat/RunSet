@@ -1,6 +1,7 @@
 # Contributor and agent guidance
 
 ## Tabletop controls
+- Last move → Replay move → Show result steps through the previous public table during the current session. Face-down opponent tiles move at individual rhythms without changing the actual turn timer or showing private tiles.
 - The landing-feedback tests seed language and the saved game before startup so initial preference writes cannot overwrite the WebKit fixture.
 - Tablet and desktop tile faces use an opaque ivory bevel and ringed wild stars. Assigned jokers keep their number and colour. Low power, High Clarity and forced colours skip the extra decorative finishes.
 - Extra assistance → What should I do? highlights the current step, shows an incomplete meld and opens a practice copy. Untimed turns offer a quiet prompt after 45 seconds without a selection or board change.

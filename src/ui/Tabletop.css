@@ -576,3 +576,19 @@
     }
   }
 }
+.game .last-copy .replay-steps {
+  & button { min-height:44px; margin-block:8px }
+  & .tile-demo { margin:6px 0; display:flex; gap:3px }
+  & .tile-demo .tile { width:40px; min-width:40px; height:54px; min-height:54px; font-size:24px }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .game[data-tabletop]:not([data-low-power]) {
+    & .opponent[data-rhythm=steady] { --think:1.7s }
+    & .opponent[data-rhythm=quick] { --think:1.25s }
+    & .opponent.is-turn .seat-backs i:nth-child(4n+1) {
+      animation:seat-check var(--think,2.3s) ease-in-out infinite;
+    }
+    & .replay-steps [aria-live] { animation:seal-arrive 200ms ease-out }
+  }
+}
+@keyframes seat-check { 0%,65%,100% { translate:0 } 83% { translate:0 -4px } }

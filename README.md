@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- [Tabletop 6 release checks](docs/TABLETOP_6_QA.md) cover 106 tiles, rack folding across rotation, gesture controls, assistance and replay. Verify the final commit in CI and retain the original performance limits.
 - Last move → Replay move → Show result steps through the previous public table during the current session. Face-down opponent tiles move at individual rhythms without changing the actual turn timer or showing private tiles.
 - The landing-feedback tests seed language and the saved game before startup so initial preference writes cannot overwrite the WebKit fixture.
 - Tablet and desktop tile faces use an opaque ivory bevel and ringed wild stars. Assigned jokers keep their number and colour. Low power, High Clarity and forced colours skip the extra decorative finishes.

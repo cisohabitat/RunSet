@@ -91,6 +91,21 @@ test("full inventory stays reachable through landscape, portrait and reload",asy
   const table=page.locator(".table");
   const save=()=>page.evaluate(()=>localStorage.getItem("runset.save.v1"));
   const before=await save();
+  await page.locator(".view-picker select").selectOption("focus");
+  const fold=page.locator(".fold-rack");
+  await expect(fold).toBeInViewport({ratio:.98});
+  await fold.click();
+  await expect(page.locator(".rack")).toBeHidden();
+  await expect(table.locator(".tile")).toHaveCount(104);
+  await page.setViewportSize({width:820,height:1180});
+  await expect(page.locator(".rack")).toBeVisible();
+  await expect(fold).toHaveCount(0);
+  await page.setViewportSize({width:1180,height:820});
+  await expect(fold).toHaveAttribute("aria-expanded","false");
+  await fold.click();
+  await expect(page.locator(".rack .tile")).toBeVisible();
+  await page.locator(".focus-felt").click();
+  expect(await save()).toBe(before);
   await page.locator(".board-arrange").click();
   for(const [width,height] of [[1180,820],[820,1180],[1180,820]]){
     await page.setViewportSize({width,height});

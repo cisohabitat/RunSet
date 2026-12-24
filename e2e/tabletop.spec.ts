@@ -609,3 +609,28 @@ test("pinned rack tiles stay together through grouping and unpin",async({page})=
   await click("Unpin rack tiles");
   await expect(page.locator(".rack [data-pinned]")).toHaveCount(0);
 });
+
+test("Free layout reserves automatic positions across a new turn and fills a vacancy",async({page})=>{
+  const game=landscapePosition();
+  delete game.turnSeconds; delete game.deadline;
+  await page.setViewportSize({width:1440,height:960});
+  await page.addInitScript(s=>{if(!localStorage.getItem("runset.save.v1"))localStorage.setItem("runset.save.v1",JSON.stringify(s));},game);
+  await page.goto("/");
+  const resume=page.getByRole("button",{name:"Continue game →"});
+  await resume.click();
+  await page.getByRole("button",{name:"Free layout"}).click();
+  const positions=()=>page.locator(".meld").evaluateAll(cards=>Object.fromEntries(cards.map(el=>{
+    const card=el as HTMLElement;return [card.dataset.meldId,[card.style.left,card.style.top]];
+  })));
+  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem("runset.boardPositions.v1")!).points.length)).toBe(6);
+  const original=await positions();
+  game.turn+=2;
+  game.table.reverse();
+  game.table.at(-1)!.id="replacement";
+  game.turnStart.table=structuredClone(game.table);
+  await page.evaluate(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),game);
+  await page.reload();await resume.click();
+  const expected={...original,replacement:original["red-run"]};
+  delete (expected as Record<string,unknown>)["red-run"];
+  await expect.poll(positions).toEqual(expected);
+});

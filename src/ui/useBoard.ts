@@ -56,6 +56,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       const gap=game.hasAttribute("data-dense")?(items.length>20?4:6):12;
       const occupied: (Point & {w:number; h:number})[] = [];
       let bottom = 0;
+      let added=false;
       const order = Array.from(spots.keys());
       const rank = (el: HTMLElement) => spots.has(key(el)) ? order.indexOf(key(el)) : order.length;
       // Measure once before writing positions to avoid repeated layout on rotation.
@@ -72,11 +73,16 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
             y = Math.min(...occupied.filter(r => r.y+r.h+gap > y).map(r => r.y+r.h+gap));
           }
         }
+        // Anchor automatic placements too. A resize can temporarily displace
+        // a card, but the original position survives when space returns.
+        const id=key(el);
+        if(id && !saved){spots.set(id,{x,y});added=true;}
         occupied.push({x,y,w,h});
         el.style.left = x+"px";
         el.style.top = y+"px";
         bottom = Math.max(bottom,y+h);
       }
+      if(added) remember();
       const table = board.parentElement!;
       const available = table.clientHeight - (board.getBoundingClientRect().top - table.getBoundingClientRect().top + table.scrollTop) - parseFloat(getComputedStyle(table).paddingBottom);
       board.style.height = Math.max(available,bottom + 4) + "px";

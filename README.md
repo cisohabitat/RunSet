@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- Free layout remembers automatically placed melds as well as hand-placed ones for this round. New melds fill open space after existing positions are reserved. Tidy table temporarily packs the display and Restore layout returns to those anchors.
 - [Tabletop 6 release checks](docs/TABLETOP_6_QA.md) cover 106 tiles, rack folding across rotation, gesture controls, assistance and replay. Verify the final commit in CI and retain the original performance limits.
 - Last move → Replay move → Show result steps through the previous public table during the current session. Face-down opponent tiles move at individual rhythms without changing the actual turn timer or showing private tiles.
 - The landing-feedback tests seed language and the saved game before startup so initial preference writes cannot overwrite the WebKit fixture.

@@ -242,6 +242,10 @@ test("all five table finishes are distinct and the choice survives reload",async
   const finishes=new Set<string>();
   for(const theme of ["Classic Club","Imperial Jade","Midnight","Tea House","High Clarity"]){
     await page.getByLabel("Table theme").selectOption(theme);
+    for(const area of [".rack-tiles",".meld-tiles"]){
+      const face=page.locator(area+" .tile").first();
+      await expect(face).toHaveCSS("background-color",/^rgb\(25[0-5], 2[4-5][0-9], 2[3-5][0-9]\)$/);
+    }
     await expect(page.locator(".table .tile").first()).toHaveCSS("animation-name","none");
     await expect(page.locator(".table .tile").first()).toBeInViewport();
     const result=await new AxeBuilder({page}).include(".game > .table").analyze();

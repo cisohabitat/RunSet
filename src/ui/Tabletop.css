@@ -474,7 +474,7 @@
     :root:not([data-contrast=high]) .game[data-tabletop]:not([data-felt="High Clarity"]) :is(.rack-tiles,.meld-tiles) .tile {
       border-radius:8px;
       &:not(.selected,.glow,.recent,.rejected,:focus-visible) {
-        background-image:linear-gradient(135deg,#ffffff52,transparent 55%,#6035000d);
+        background:linear-gradient(135deg,#fffffc,#fff9e9 55%,#f2e4c5) #fff9e9;
         box-shadow:inset 1px 2px 1px white,inset -1px -2px 1px #e1d1ad,0 2px #d7c29a,0 3px #947c56,2px 5px 4px #180b0659,4px 8px 10px #17090024;
       }
       &.selected { z-index:2; transform:translateY(-6px); box-shadow:0 3px #b09b6e,1px 7px 5px #180c0759 }

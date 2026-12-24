@@ -1,6 +1,7 @@
 # Contributor and agent guidance
 
 ## Tabletop controls
+- See [Tabletop 5 release checks](docs/TABLETOP_5_QA.md) for visual findings, coverage, and remaining physical device checks. Keep rack and meld tile faces opaque across all five finishes.
 - New game → More game options → My game room saves one local setup including name, profile picture and opponent rotation. Restore or remove it there. Table profile shows recent results, achievements and a Monday-to-Sunday three-round goal from the last 30 local rounds. Play again keeps the opponent lineup.
 - Tabletop adds local Sound-generated felt effects on placement and manual rack organisation. Mute and Low power mode suppress these effects. Draw pile and rack motion respect reduced motion and Low power mode.
 - Compare the opponents offers a level change after three straight wins or losses at one level. You choose whether to apply it. Equal-size extensions favour saving jokers (Juniper), shedding points (Atlas) or spreading plays (Cleo). Cleo can also prefer more groups on a tied Hard rebuild.

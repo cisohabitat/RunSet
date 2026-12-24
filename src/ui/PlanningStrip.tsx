@@ -37,7 +37,7 @@ export function PlanningStrip({ table,opening,placeAll,plans,setPlans,rack, sele
         <button className="secondary" onClick={()=>{setPlans([...plans,ids]);clear();showIdeas(false);}}>{t("Pin pair")}</button>
       </div>)}
       {advice && !advice.fits.length && !advice.pairs.length && <span>{t("No extra ideas")}</span>}
-      {!plans.length && <span>{t("Select rack tiles to plan. Only Place moves them to the table.")}</span>}
+      {!plans.length && <span>{t("Select rack tiles to plan. Tap Place or drag a plan onto the table in Free layout.")}</span>}
       {plans.map(group=>{
         const info=inspectMeld(group);
         const remove=()=>setPlans(plans.filter(plan=>plan!==group));

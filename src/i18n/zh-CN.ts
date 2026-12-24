@@ -98,7 +98,7 @@ const messages: Record<string, string> = {
   "Remove plan": "移除此组",
   "Clear plans": "清空理牌区",
   "Collapse": "收起",
-  "Select rack tiles to plan. Only Place moves them to the table.": "先选手牌，再放入理牌区。点“摆上牌桌”才会出牌。",
+  "Select rack tiles to plan. Tap Place or drag a plan onto the table in Free layout.": "先选手牌，再放入理牌区。点“摆上牌桌”，或在自由摆放模式下把计划拖到牌桌上。",
   "Split run here": "从此处分开顺子",
   "Tidy table": "整理牌桌",
   "Restore layout": "恢复摆放",

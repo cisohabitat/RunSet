@@ -1,6 +1,8 @@
 # RunSet
 
 ## Tabletop controls
+- The More menu mounts on first open. Short Chinese translations use a bounded memory cache. Undo validation removes each physical tile from a fresh membership set and rejects duplicates or omissions.
+- Reduced motion skips landing measurements. Keep the tile selection callback stable so selecting a tile on a full board avoids redrawing unchanged faces.
 - Focus keeps a compact opponent strip. Hide rack frees the rack space for inspecting the felt. Show rack restores it, and changing turns restores it automatically.
 - Free layout snaps a loose tile to the closest compatible edge within 16 pixels (24 with touch). Pair previews still need a third tile. Leave space for separate drafts. The green preview indicates a complete meld, while End turn checks the whole table.
 - The 50-tile rack switches to two rows on tall landscape tablet and desktop screens. Crowded navigation checks wait for the expected rack rows before comparing exact table heights.

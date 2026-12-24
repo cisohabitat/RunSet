@@ -1529,5 +1529,15 @@ const messages: Record<string, string> = {
   "On expiry: valid plays stay; draw one if available. An empty rack wins.": "时间到：保留合法出牌，牌池有牌则摸一张；合法出完手牌即获胜。",
   "Time has run out for this turn. Continuing keeps valid plays, draws one tile if available and ends this turn. An empty rack wins.": "本回合时间已到。继续后会保留合法出牌，牌池有牌则摸一张，然后结束回合；合法出完手牌即获胜。",
 };
-export const translateChinese = translator(messages);
+const translate=translator(messages);
+const cache=new Map<string,string>();
+export function translateChinese(text:string){
+  if(text.length>256) return translate(text);
+  const hit=cache.get(text);
+  if(hit!==undefined) return hit;
+  const result=translate(text);
+  if(cache.size>=512) cache.clear();
+  cache.set(text,result);
+  return result;
+}
 export default messages;

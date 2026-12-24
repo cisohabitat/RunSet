@@ -196,13 +196,11 @@ function validateSave(value: unknown): value is GameState {
           )
         )
           return true;
-        const ids = [...h.rack, ...h.table.flatMap((m) => m.tiles)];
-        return (
-          new Set(h.table.map((m) => m.id)).size !== h.table.length ||
-          ids.length !== active.length ||
-          new Set(ids).size !== ids.length ||
-          ids.some((id) => !activeIds.has(id))
-        );
+        const remaining=new Set(activeIds);
+        for(const id of h.rack) if(!remaining.delete(id)) return true;
+        for(const m of h.table)
+          for(const id of m.tiles) if(!remaining.delete(id)) return true;
+        return remaining.size!==0 || new Set(h.table.map(m=>m.id)).size!==h.table.length;
       }))
   )
     return false;

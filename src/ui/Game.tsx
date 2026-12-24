@@ -186,6 +186,7 @@ export function Game({
   const [breaking, setBreaking] = useState(false);
   const breakRequest = useRef<AbortController | null>(null);
   useEffect(() => () => breakRequest.current?.abort(), []);
+  const [menuReady,prepareMenu]=useState(false);
   const [focused, setFocused] = useState<number | null>(null);
   const rackRef = useRef<HTMLDivElement>(null);
   const focusRack = () => {
@@ -496,7 +497,7 @@ export function Game({
       window.removeEventListener("keydown",hide,true);
     };
   },[lens]);
-  const select = useCallback(
+  const handleSelect = useCallback(
     (id: number) => {
       if (myTurn) {
         const tap=lastTap.current;
@@ -523,6 +524,10 @@ export function Game({
     },
     [selected, myTurn, muted, onSelectionChange,tabletop],
   );
+  // A stable callback lets unchanged memoised tiles skip selection renders.
+  const currentSelect=useRef(handleSelect);
+  useLayoutEffect(()=>{currentSelect.current=handleSelect;},[handleSelect]);
+  const select=useCallback((id:number)=>currentSelect.current(id),[]);
   const dragTile = useCallback(() => {
     pendingPlacement.current = null;
     setPlacement(null);
@@ -601,7 +606,7 @@ export function Game({
     const trial=reducer({...s,history:[]},{type:"applyPlan",table});
     return trial.history?.length ? table : null;
   },[s,plans,myTurn,human.rack]);
-  useEffect(()=>setPlans(groups=>groups.filter(g=>g.every(id=>human.rack.includes(id)))),[human.rack]);
+  useEffect(()=>setPlans(groups=>groups.length ? groups.filter(g=>g.every(id=>human.rack.includes(id))) : groups),[human.rack]);
   const board = useBoard(feedbackRoot, tabletop && !tidied, [s.seed,s.turn,s.match?.round].join("/"),
     (target,id,to) => {
       if (id === undefined) return;
@@ -1536,9 +1541,9 @@ export function Game({
                 {t("Return to rack")}
               </button>
             ) : (
-              <details className="more-actions">
+              <details className="more-actions" onToggle={event=>{if(event.currentTarget.open) prepareMenu(true);}}>
                 <summary>{t("More")}</summary>
-                <div>
+                {menuReady && <div>
                   {tabletop && board.wide && <nav className="menu-jump" aria-label={t("Table shortcuts")}>
                     {["Help with this turn","Find and arrange tiles","Game details"].map((title,i)=>
                       <button className="text-button" key={title} onClick={e=>{
@@ -1931,7 +1936,7 @@ export function Game({
                       ))}
                     </details>
                   </section>
-                </div>
+                </div>}
               </details>
             )}
             {coaching ? (

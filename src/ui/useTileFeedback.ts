@@ -19,7 +19,7 @@ export function useTileFeedback(
   useLayoutEffect(() => {
     active.current.forEach((animation) => animation.cancel());
     active.current = [];
-    if(root.current?.hasAttribute("data-low-power")){
+    if(root.current?.hasAttribute("data-low-power") || matchMedia("(prefers-reduced-motion: reduce)").matches){
       observed.current=game;
       previous.current.clear();
       return;
@@ -33,7 +33,6 @@ export function useTileFeedback(
       latestEdit(observed.current, game).map((edit) => edit.id),
     );
     observed.current = game;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     root.current
       ?.querySelectorAll<HTMLElement>(".table .tile, .rack .tile")
       .forEach((el) => {
@@ -60,7 +59,6 @@ export function useTileFeedback(
           visible &&
           edited.has(id) &&
           !document.hidden &&
-          !reduced &&
           typeof el.animate === "function"
         ) {
           const dx = old.x - rect.x,

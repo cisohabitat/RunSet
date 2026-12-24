@@ -51,7 +51,7 @@
   max-width: 720px;
   text-align: left;
 }
-.scoreboard article {
+.scoreboard :where(article) {
   padding: 22px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -60,7 +60,7 @@
   justify-content: space-between;
   gap: 20px;
   flex-wrap: wrap;
-  background: var(--card);
+  background:var(--card);
 }
 .scoreboard h2 {
   font-size: 19px;
@@ -76,7 +76,7 @@
 .scoreboard .tile-demo {
   width: 100%;
 }
-.scoreboard .tile {
+.scoreboard :where(.tile) {
   width: 36px;
   height: 50px;
   font-size: 20px;

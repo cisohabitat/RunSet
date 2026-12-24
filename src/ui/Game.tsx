@@ -114,6 +114,7 @@ export function Game({
     catch { /* Use normal tile numbers. */ }
     return "auto";
   });
+  const [activeMeld,setActiveMeld]=useState<string>();
   const [immersive,setImmersive]=useState(()=>{
     try {return sessionStorage.getItem("runset.focus")==="true";} catch {return false;}
   });
@@ -937,7 +938,7 @@ export function Game({
       )}
       {!positionCopy && (
         <div className="table-tools">
-          {tabletop && board.wide && <button className="focus-felt text-button"
+          {tabletop && board.wide && immersive && tableView==="wide" && !rackHidden && <button className="focus-felt text-button"
             aria-pressed={immersive && tableView==="wide" && !rackHidden}
             onClick={()=>{
               const next=!(immersive && tableView==="wide" && !rackHidden);
@@ -962,15 +963,18 @@ export function Game({
                   ? "normal"
                   : rackHidden
                     ? "table"
-                    : "wide"
+                    : immersive && tabletop && board.wide ? "focus" : "wide"
               }
               onChange={(event) => {
                 const value = event.target.value;
+                setImmersive(value==="focus");
+                try {sessionStorage.setItem("runset.focus",String(value==="focus"));}catch{/* optional */}
                 setTableView(value === "normal" ? "normal" : "wide");
                 setRackHidden(value === "table");
               }}
             >
               <option value="normal">{t("Standard")}</option>
+              {tabletop && board.wide && <option value="focus">{t("Focus")}</option>}
               <option value="wide">{t("Full screen")}</option>
               {coaching && <option value="table">{t("Table only")}</option>}
             </select>
@@ -1096,6 +1100,9 @@ export function Game({
               <div
                 key={m.id}
                 data-meld-id={m.id}
+                data-show-tools={activeMeld===m.id || activeSelected.length>0 || board.active || !info.valid || undefined}
+                onFocus={immersive ? ()=>setActiveMeld(m.id):undefined}
+                onPointerDown={immersive ? ()=>setActiveMeld(m.id):undefined}
                 data-meld-index={s.table.indexOf(m) + 1}
                 data-placed-destination={placement?.group === m.id || undefined}
                 data-invalid-label={t("Needs fixing")}
@@ -1456,6 +1463,14 @@ export function Game({
               <details className="more-actions">
                 <summary>{t("More")}</summary>
                 <div>
+                  {tabletop && board.wide && <nav className="menu-jump" aria-label={t("Table shortcuts")}>
+                    {["Help with this turn","Find and arrange tiles","Game details"].map((title,i)=>
+                      <button className="text-button" key={title} onClick={e=>{
+                        const section=e.currentTarget.closest("details")?.querySelectorAll<HTMLElement>(".more-section")[i];
+                        section?.querySelector<HTMLElement>("h3")?.focus({preventScroll:true});
+                        section?.querySelector("h3")?.scrollIntoView({block:"start"});
+                      }}>{t(["Help","Tiles","Game"][i])}</button>)}
+                  </nav>}
                   {onBreak && (
                     <>
                       <button
@@ -1487,7 +1502,7 @@ export function Game({
                     className="more-section"
                     aria-label={t("Help with this turn")}
                   >
-                    <h3>{t("Help with this turn")}</h3>
+                    <h3 tabIndex={-1}>{t("Help with this turn")}</h3>
                     {coaching && (
                       <button
                         ref={practiceOpener}
@@ -1588,7 +1603,7 @@ export function Game({
                     className="more-section"
                     aria-label={t("Find and arrange tiles")}
                   >
-                    <h3>{t("Find and arrange tiles")}</h3>
+                    <h3 tabIndex={-1}>{t("Find and arrange tiles")}</h3>
                     {coaching && !embedded && !positionCopy && (
                       <button className="text-button board-choice" aria-pressed={boardStyle}
                         onClick={() => {
@@ -1789,7 +1804,7 @@ export function Game({
                     className="more-section"
                     aria-label={t("Game details")}
                   >
-                    <h3>{t("Game details")}</h3>
+                    <h3 tabIndex={-1}>{t("Game details")}</h3>
                     {tabletop && board.wide && <TableProfile name={human.name}
                       current={{felt,digits,zoom,rows:layout.rows,lowPower,simple:simpleTable,extra:assistance}}
                       restore={f=>{

@@ -330,7 +330,7 @@ test("Focus keeps the rack and actions while expanding the felt",async({page})=>
   await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),game);
   await page.goto("/");
   await page.getByRole("button",{name:"Continue game →"}).click();
-  await page.locator(".focus-felt").click();
+  await page.locator(".view-picker select").selectOption("focus");
   await expect(page.locator(".strip-seat")).toHaveCount(3);
   await expect(page.locator(".primary-actions")).toBeInViewport({ratio:.98});
   const area=await page.locator(".table").evaluate(t=>t.clientWidth*t.clientHeight/innerWidth/innerHeight);
@@ -405,7 +405,7 @@ test("fit twenty melds in iPad Focus and restore preferred zoom",async({page})=>
   await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),lateTabletopPosition());
   await page.goto("/");
   await page.getByRole("button",{name:"Continue game →"}).click();
-  await page.locator(".focus-felt").click();
+  await page.locator(".view-picker select").selectOption("focus");
   const menu=page.locator(".more-actions > summary");
   await menu.click();
   await page.getByLabel("Board zoom").selectOption("150");

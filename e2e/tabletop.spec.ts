@@ -396,3 +396,20 @@ test("music is opt-in and levels remain independent",async({page})=>{
   expect(await page.evaluate(()=>["effects","music","voice"].map(k=>localStorage.getItem("runset."+k+"Level"))))
     .toEqual(["0.22","0.41","0.78"]);
 });
+
+test("fit twenty melds in iPad Focus and restore preferred zoom",async({page})=>{
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),lateTabletopPosition());
+  await page.goto("/");
+  await page.getByRole("button",{name:"Continue game →"}).click();
+  await page.locator(".focus-felt").click();
+  const menu=page.locator(".more-actions > summary");
+  await menu.click();
+  await page.getByLabel("Board zoom").selectOption("150");
+  const fit=page.getByRole("button",{name:"Fit entire table"});
+  await fit.click();
+  await expect(page.locator(".meld").last()).toBeInViewport({ratio:.99});
+  await expect(page.locator(".table .tile").first()).toHaveCSS("min-width","44px");
+  await menu.click(); await fit.click();
+  await expect(page.locator(".game")).toHaveAttribute("data-board-zoom","150");
+});

@@ -122,7 +122,17 @@ export function Game({
   const [showPlan,setShowPlan]=useState(false);
   const [tidied,setTidied]=useState(false);
   const priorZoom=useRef("100");
-  const [zoom, setZoom] = useState("100");
+  const [zoom, setZoom] = useState(()=>{
+    try {const saved=localStorage.getItem("runset.zoom"); if(saved && ["fit","100","125","150"].includes(saved)) return saved;}
+    catch { /* Use readable defaults. */ }
+    return "100";
+  });
+  const [fitAll,setFitAll]=useState(false);
+  const zoomRef=useRef(zoom); zoomRef.current=fitAll?"fit":zoom;
+  const chooseZoom=(level:string)=>{
+    setFitAll(false); setZoom(level);
+    try {localStorage.setItem("runset.zoom",level);} catch { /* Session only. */ }
+  };
   const [boardStyle, setBoardStyle] = useState(() => {
     try { return localStorage.getItem("runset.boardStyle") !== "classic"; }
     catch { return true; }
@@ -561,7 +571,7 @@ export function Game({
       if(Math.abs(distance-start)<48) return;
       const direction=distance>start?1:-1;
       const levels=["fit","100","125","150"];
-      setZoom(value=>levels[Math.max(0,Math.min(3,levels.indexOf(value)+direction))]);
+      chooseZoom(levels[Math.max(0,Math.min(3,levels.indexOf(zoomRef.current)+direction))]);
       start=distance;
     };
     const events=["touchstart","touchmove","touchend","touchcancel"] as const;
@@ -646,7 +656,8 @@ export function Game({
       aria-label={embedded ? t("Practice table") : undefined}
       ref={feedbackRoot}
       aria-describedby={coachTarget ? "practice-instructions" : undefined}
-      data-board-zoom={tabletop ? zoom : undefined}
+      data-board-zoom={tabletop ? fitAll?"fit":zoom : undefined}
+      data-fit={tabletop && board.wide && (fitAll || zoom==="fit" || (zoom==="100" && s.table.length>=18)) || undefined}
       data-dense={tabletop && board.wide && (s.table.length>=12 || tidied || zoom==="fit") || undefined}
       data-guided={guided || undefined}
       data-arranging={board.active || undefined}
@@ -1109,7 +1120,7 @@ export function Game({
                           className="meld-index"
                           aria-hidden="true"
                         >{`${s.table.indexOf(m) + 1}\u00a0·\u00a0`}</span>
-                        {board.active && info.valid && placement?.group!==m.id ? info.points : caption}
+                        {(board.active || fitAll) && info.valid && placement?.group!==m.id ? info.points : caption}
                       </span>
                     ) : (
                       caption
@@ -1587,8 +1598,14 @@ export function Game({
                         catch { /* Keep the selected finish for this visit. */ }
                       }}>{themes.map(theme=><option key={theme} value={theme}>{t(theme)}</option>)}</select>
                     </label>}
+                    {tabletop && board.wide && <button className="board-choice text-button" aria-pressed={fitAll}
+                      onClick={e=>{
+                        setFitAll(!fitAll);
+                        const menu=e.currentTarget.closest("details"); if(menu) menu.open=false;
+                        tableRef.current?.scrollTo({top:0});
+                      }}>{t("Fit entire table")}</button>}
                     {tabletop && <label className="board-choice board-zoom">{t("Board zoom")}
-                      <select value={zoom} onChange={e=>setZoom(e.currentTarget.value)}>
+                      <select value={zoom} onChange={e=>chooseZoom(e.currentTarget.value)}>
                         <option value="fit">{t("Fit more melds")}</option>
                         <option value="100">100%</option><option value="125">125%</option><option value="150">150%</option>
                       </select>

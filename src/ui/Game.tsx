@@ -16,7 +16,7 @@ import {
   useState,
   type ButtonHTMLAttributes,
 } from "react";
-import { type GameState, type Action, turnCheck, reviewingBlocked } from "../engine/game";
+import { type GameState, type Action, reducer, turnCheck, reviewingBlocked } from "../engine/game";
 import { inspectMeld } from "../engine/meld";
 import { explainMeld, narrateMove, type Hint } from "../engine/coaching";
 import { runPlanner } from "../lib/planner";
@@ -495,7 +495,36 @@ export function Game({
     ids.splice(index<0 ? ids.length : index,0,...group);
     saveOrder("manual",ids);
   };
-  const [plans,setPlans]=useState<number[][]>([]);
+  const planIdentity=[s.seed,s.match?.round,s.turn].join("/");
+  const [plans,setPlans]=useState<number[][]>(()=>{
+    if(!tabletop || !myTurn) return [];
+    try {
+      const saved=JSON.parse(sessionStorage.getItem("runset.plans")??"null");
+      if(saved?.identity!==planIdentity || !Array.isArray(saved.groups) || saved.groups.length>106 ||
+        !saved.groups.every((g:unknown)=>Array.isArray(g) && g.length>0 && g.length<=106)) return [];
+      const ids=saved.groups.flat();
+      if(new Set(ids).size===ids.length && ids.every((id:number)=>human.rack.includes(id))) return saved.groups;
+    }catch{ /* Ignore malformed or unavailable plans. */ }
+    return [];
+  });
+  useEffect(()=>{
+    if(!tabletop || !myTurn) return;
+    try{
+      if(plans.length) sessionStorage.setItem("runset.plans",JSON.stringify({identity:planIdentity,groups:plans}));
+      else sessionStorage.removeItem("runset.plans");
+    }catch{ /* Private planning works without storage. */ }
+  },[plans,planIdentity,tabletop,myTurn]);
+  const batch=useMemo(()=>{
+    if(!plans.length || !myTurn || plans.flat().some(id=>!human.rack.includes(id))) return null;
+    const table=[...s.table];
+    let index=0;
+    for(const group of plans){
+      while(table.some(m=>m.id==="plan-"+index)) index++;
+      table.push({id:"plan-"+index++,tiles:group});
+    }
+    const trial=reducer({...s,history:[]},{type:"applyPlan",table});
+    return trial.history?.length ? table : null;
+  },[s,plans,myTurn,human.rack]);
   useEffect(()=>setPlans(groups=>groups.filter(g=>g.every(id=>human.rack.includes(id)))),[human.rack]);
   const board = useBoard(feedbackRoot, tabletop && !tidied, [s.seed,s.turn,s.match?.round].join("/"),
     (target,id,to) => {
@@ -1220,7 +1249,8 @@ export function Game({
           )}
         </span>
       </div>
-      {tabletop && myTurn && <PlanningStrip plans={plans} setPlans={setPlans} key={s.seed+"-"+s.turn} rack={human.rack}
+      {tabletop && myTurn && <PlanningStrip opening={human.melded?undefined:check.points}
+        placeAll={batch?()=>{act({type:"applyPlan",table:batch}); setPlans([]);}:undefined} plans={plans} setPlans={setPlans} key={s.seed+"-"+s.turn} rack={human.rack}
         visible={board.wide && showPlan && !rackHidden} selected={activeSelected} clear={clearSelection}
         play={ids=>move("new",ids)} close={()=>setShowPlan(false)}/> }
       <div className="player-dock">

@@ -413,3 +413,26 @@ test("fit twenty melds in iPad Focus and restore preferred zoom",async({page})=>
   await menu.click(); await fit.click();
   await expect(page.locator(".game")).toHaveAttribute("data-board-zoom","150");
 });
+
+test("rack suggestions survive reload and batch placement is one undo",async({page})=>{
+  const game=landscapePosition();
+  game.players[0].melded=false;
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),game);
+  await page.goto("/");
+  const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+  const open=async()=>{
+    await click("Continue game →");
+    await page.locator(".more-actions > summary").click();
+    await click("Planning area");
+  };
+  await open();
+  await click("Suggest groups");
+  await expect(page.locator(".plan-group")).toHaveCount(2);
+  await page.reload(); await open();
+  await expect(page.locator(".plan-scroll strong")).toContainText("91 / 30");
+  await click("Place all");
+  await expect(page.locator(".meld")).toHaveCount(8);
+  await click("Undo move");
+  await expect(page.locator(".meld")).toHaveCount(6);
+});

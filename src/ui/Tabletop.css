@@ -444,3 +444,5 @@
 .app.playing.comfortable-reading > .game[data-fit] .table .meld .meld-tiles .tile {
   width:52px; height:70px;
 }
+.game .planning-strip .plan-scroll > strong { flex:none }
+.game .planning-strip .plan-group[data-incomplete] { border:2px dashed var(--red) }

@@ -14,7 +14,7 @@
 - More → Tile numbers enlarges numerals independently. Simple tabletop offers spoken next steps on the toolbar using your device voice. Settings → Learning help → Explain penalties before ending a turn controls the invalid-turn confirmation.
 - More → Table theme (牌桌主题) offers Classic Club, Imperial Jade, Midnight, Tea House and High Clarity. Your choice is local to this browser. High contrast overrides the decorative finishes.
 - More → Replay recent turns outlines changed melds before and after a turn. Opponent racks use face-down backs and public counts only. Draw and placement animations respect reduced motion.
-- More → Planning area (理牌区) lets you group selected rack tiles privately for this turn. Collapse keeps your plans. Place creates a new draft meld. Reloading clears plans.
+- More → Planning area (理牌区) lets you group selected rack tiles privately for this turn. Collapse keeps your plans. Place creates a new draft meld. Plans survive a reload in the same tab for the same turn. Suggest groups finds natural combinations. Place all checks the complete turn and creates one Undo step.
 - Double-tap a tile to inspect it. Drag a selected tile to move the selection. After opening, select a tile in a run to split before it when each side has at least three tiles.
 
 - Tidy table temporarily packs the board. Restore layout returns to your positions. Pinch on the table to change board zoom without reducing the base numeral size.

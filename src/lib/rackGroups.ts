@@ -23,7 +23,8 @@ export function rackGroups(rack:number[]){
     }
   }
   for(let n=1;n<=13;n++) take([...unique.values()].filter(id=>tiles[id].num===n));
+  const playable=groups.slice();
   groups.push([...unique.values()],duplicates,wild);
   const nonempty=groups.filter(g=>g.length);
-  return {ids:nonempty.flat(), gaps:nonempty.slice(1).map(g=>g[0])};
+  return {playable,ids:nonempty.flat(), gaps:nonempty.slice(1).map(g=>g[0])};
 }

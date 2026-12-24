@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- The 50-tile rack switches to two rows on tall landscape tablet and desktop screens. Crowded navigation checks wait for the expected rack rows before comparing exact table heights.
 - See [Tabletop 5 release checks](docs/TABLETOP_5_QA.md) for visual findings, coverage, and remaining physical device checks. Keep rack and meld tile faces opaque across all five finishes.
 - New game → More game options → My game room saves one local setup including name, profile picture and opponent rotation. Restore or remove it there. Table profile shows recent results, achievements and a Monday-to-Sunday three-round goal from the last 30 local rounds. Play again keeps the opponent lineup.
 - Tabletop adds local Sound-generated felt effects on placement and manual rack organisation. Mute and Low power mode suppress these effects. Draw pile and rack motion respect reduced motion and Low power mode.

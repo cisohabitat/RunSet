@@ -2,6 +2,21 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Table profile": "个人牌桌",
+  "Touch device favourite": "触屏设备偏好",
+  "Desktop favourite": "电脑偏好",
+  "Save favourite": "保存偏好",
+  "Remove favourite": "删除偏好",
+  "Restore favourite": "恢复偏好",
+  "Favourite saved": "已保存偏好",
+  "Favourite removed": "已删除偏好",
+  "Favourite restored": "已恢复偏好",
+  "Could not save favourite": "未能保存偏好",
+  "Recent scores": "最近得分",
+  "Best saved score": "已保存的最高分",
+  "A winning round": "赢得一局",
+  "Five rounds played": "已完成五局",
+  "Open Quick exercises from Home to play today's puzzle.": "在首页打开快速练习，就能挑战今天的题目。",
   "Last move": "上一步",
   "Regrouped tiles": "重新组合的牌",
   "Pause 3 seconds between opponents": "电脑之间暂停三秒",

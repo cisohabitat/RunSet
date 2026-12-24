@@ -2,6 +2,7 @@ import "./GameLayout.css";
 import "./Tabletop.css";
 import { useSeatPlay } from "./useSeatPlay";
 import { useBoard } from "./useBoard";
+import { TableProfile, finishes } from "./TableProfile";
 import { PlanningStrip } from "./PlanningStrip";
 import "./GameStates.css";
 import { useI18n } from "../i18n/I18n";
@@ -102,7 +103,7 @@ export function Game({
     guidance?: Pick<MoveHelpData, "reason" | "next">;
   } | null>(null);
   const practiceOpener = useRef<HTMLButtonElement>(null);
-  const themes=["Classic Club","Imperial Jade","Midnight","Tea House","High Clarity"];
+  const themes=finishes;
   const [felt,setFelt]=useState(()=>{
     try { const stored=localStorage.getItem("runset.felt"); if(stored && themes.includes(stored)) return stored; }
     catch { /* Use the default finish. */ }
@@ -1789,6 +1790,17 @@ export function Game({
                     aria-label={t("Game details")}
                   >
                     <h3>{t("Game details")}</h3>
+                    {tabletop && board.wide && <TableProfile name={human.name}
+                      current={{felt,digits,zoom,rows:layout.rows,lowPower,simple:simpleTable,extra:assistance}}
+                      restore={f=>{
+                        setFelt(f.felt);setDigits(f.digits);chooseZoom(f.zoom);setTidied(false);
+                        changeLayout({rows:f.rows});setExpanded(false);setLowPower(f.lowPower);
+                        setSimpleTable(f.simple);setAssistance(f.extra);
+                        try{
+                          for(const [key,value] of Object.entries({felt:f.felt,numerals:f.digits,lowPower:f.lowPower,simpleTable:f.simple,assist:f.extra}))
+                            localStorage.setItem("runset."+key,String(value));
+                        }catch{/* Apply to current visit. */}
+                      }}/>}
                     {s.match && (
                       <details className="compact-match-scores">
                         <summary>{t("Match scores")}</summary>

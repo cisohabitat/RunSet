@@ -506,3 +506,6 @@
   }
 }
 @keyframes seal-arrive { from { opacity:.35; translate:0 5px } to { opacity:1; translate:0 } }
+.game .table-profile { width:100%; overflow-wrap:anywhere }
+.game .table-profile :is(button,summary) { min-height:48px; padding:10px; cursor:pointer }
+.game .table-profile p { line-height:1.5; margin:8px 0 }

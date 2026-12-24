@@ -472,3 +472,23 @@ test("assigned joker displays its number and accessible colour",async({page})=>{
   await expect(joker).toHaveAttribute("data-wild-value","2");
   await expect(joker.locator(".tile-foot")).toHaveText("red 2");
 });
+
+test("a player can restore a favourite without changing the game",async({page})=>{
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),landscapePosition());
+  await page.goto("/");
+  const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+  await click("Continue game →");
+  const saved=()=>page.evaluate(()=>localStorage.getItem("runset.save.v1"));
+  const before=await saved();
+  await page.locator(".more-actions > summary").click();
+  await page.getByLabel("Table theme").selectOption("Imperial Jade");
+  await page.locator(".table-profile summary").click();
+  await click("Save favourite");
+  await page.getByLabel("Table theme").selectOption("Midnight");
+  await click("Restore favourite");
+  await expect(page.getByLabel("Table theme")).toHaveValue("Imperial Jade");
+  await click("Remove favourite");
+  await expect(page.getByText("Favourite removed")).toBeVisible();
+  expect(await saved()).toBe(before);
+});

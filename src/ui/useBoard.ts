@@ -144,7 +144,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       if(!target?.closest(".table")) marker.remove();
       if(drag.node.dataset.planId || target?.matches(".planning-strip")){
         marker.remove();
-        if(drag.node.dataset.planId ? target?.matches(".rack") : drag.node.closest(".rack")) target?.classList.add("landing");
+        if(drag.node.dataset.planId ? target?.closest(".table") || (drag.node.dataset.planId!=="-1" && target?.matches(".rack")) : drag.node.closest(".rack")) target?.classList.add("landing");
       } else if (target && !drag.card && target.closest(".rack")) {
         target.classList.add("landing");
         const before=document.elementFromPoint(e.clientX,e.clientY)?.closest(".tile");
@@ -221,14 +221,14 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       if (!node || !node.closest(".rack-tiles,.melds,.planning-strip")) return;
       const card = node.classList.contains("board-handle") ? node.closest<HTMLElement>(".meld") : null;
       reset();
-      const scroll = node.closest<HTMLElement>(".rack-tiles,.table,.plan-scroll")!;
+      const scroll = node.closest<HTMLElement>(".rack-tiles,.table,.plan-scroll,.planning-strip")!;
       drag = {holdUntil:e.pointerType==="touch" && !card ? e.timeStamp+300 : 0,
         pan:scroll,left:scroll.scrollLeft,top:scroll.scrollTop,pointer:e.pointerId,node:card ?? node,card,x:e.clientX,y:e.clientY,moved:false};
       node.setPointerCapture(e.pointerId);
     };
     const destination = (e:PointerEvent) => {
       const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>(".meld,.new-meld,.rack,.melds,.table,.planning-strip");
-      if(!drag || drag.card || !hit?.matches(".melds,.table")) return hit;
+      if(!drag || drag.card || drag.node.dataset.planId || !hit?.matches(".melds,.table")) return hit;
       const id=Number(drag.node.dataset.tileId);
       const nearest=cards().find(card=>{
         if(!card.dataset.meldId || card.contains(drag!.node)) return false;
@@ -291,6 +291,15 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       const target=destination(e);
       const over = document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>("[data-tile-id]");
       const rect=(ghost ?? node).getBoundingClientRect();
+      if(ghost && moved && (!target || !game.contains(target) || marker.dataset.result==="blocked")
+        && !game.hasAttribute("data-low-power") && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+        const returning=ghost;
+        ghost=undefined;
+        returning.removeAttribute("data-tile-id");
+        returning.querySelectorAll("[data-tile-id]").forEach(el=>el.removeAttribute("data-tile-id"));
+        returning.animate([{translate:returning.style.translate},{translate:"0px 0px"}],
+          {duration:160,easing:"ease-out"}).finished.finally(()=>returning.remove()).catch(()=>{});
+      }
       reset();
       if (!moved || !target || !game.contains(target)) return;
       if (card) {
@@ -301,7 +310,9 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
         return;
       }
       if(node.dataset.planId){
-        if(target.closest(".rack")) place.current("unplan",Number(node.dataset.planId));
+        const id=Number(node.dataset.planId);
+        if(target.closest(".table")) place.current("place-plans",id);
+        else if(id!==-1 && target.closest(".rack")) place.current("unplan",id);
         return;
       }
       if(target.matches(".planning-strip")){

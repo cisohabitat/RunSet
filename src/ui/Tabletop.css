@@ -528,3 +528,4 @@
   & span { font-size:16px; line-height:1.4 }
 }
 .game[data-assisted] .assist-row p:lang(zh-CN) { font-size:22px; line-height:1.6 }
+.split-preview { display:block; font-variant-numeric:tabular-nums; font-weight:bold; word-spacing:.12em }

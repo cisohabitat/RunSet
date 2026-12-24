@@ -1,3 +1,4 @@
+import {tiles} from "../engine/tiles";
 import "./GameLayout.css";
 import "./Tabletop.css";
 import { useSeatPlay } from "./useSeatPlay";
@@ -562,6 +563,15 @@ export function Game({
   const board = useBoard(feedbackRoot, tabletop && !tidied, [s.seed,s.turn,s.match?.round].join("/"),
     (target,id,to) => {
       if (id === undefined) return;
+      if(target==="place-plans"){
+        if(id===-1){
+          if(batch){act({type:"applyPlan",table:batch}); setPlans([]);}
+        }else{
+          const group=plans.find(g=>g[0]===id);
+          if(group) move("new",group);
+        }
+        return;
+      }
       if(target==="plan"){
         const group=activeSelected.includes(id)?activeSelected:[id];
         if(group.every(x=>displayRack.includes(x) && !plans.flat().includes(x))){
@@ -1164,9 +1174,12 @@ export function Game({
                 {tabletop && board.wide && myTurn && human.melded && info.kind==="run" &&
                   activeSelected.length===1 && info.ordered.indexOf(activeSelected[0])>=3 &&
                   info.ordered.indexOf(activeSelected[0])<=info.ordered.length-3 &&
-                  <button className="secondary split-run"
+                  <button className="secondary split-run" aria-label={t("Split run here")}
                     onClick={()=>move("new",info.ordered.slice(info.ordered.indexOf(activeSelected[0])))}>
-                    {t("Split run here")}</button>}
+                    {t("Split run here")}
+                    <span className="split-preview">{info.ordered.map(id=>
+                      (id===activeSelected[0]?" │ ":"")+(tiles[id].num||"★")).join(" ")}</span>
+                  </button>}
                 <div className="meld-actions">
                 {board.active && <button className="board-handle"
                   title={t(board.armed===m.id ? "Tap empty felt" : "Move meld")}

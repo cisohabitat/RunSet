@@ -36,7 +36,7 @@ export function PlanningStrip({ opening,placeAll,plans,setPlans,rack, selected, 
         </div>;
       })}
     </div>
-    {plans.length>1 && <button className="secondary" disabled={!placeAll} onClick={placeAll}>{t("Place all")}</button>}
+    {plans.length>1 && <button className="secondary" data-plan-id={placeAll?"-1":undefined} disabled={!placeAll} onClick={placeAll}>{t("Place all")}</button>}
     <button className="text-button" disabled={!plans.length} onClick={()=>setPlans([])}>{t("Clear plans")}</button>
     <button className="text-button" onClick={close}>{t("Collapse")}</button>
   </section>;

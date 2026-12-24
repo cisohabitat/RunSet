@@ -181,6 +181,7 @@ test("inspect a tile and split a six-tile run with one Undo",async({page})=>{
   await page.locator(".rack .tile").first().dblclick();
   await expect(page.locator(".tile-lens")).toBeVisible();
   await page.locator('.table [data-tile-id="3"]').click();
+  await expect(page.locator(".split-preview")).toHaveText("1 2 3 │ 4 5 6");
   await page.getByRole("button",{name:"Split run here"}).click();
   await expect(page.locator(".meld")).toHaveCount(7);
   await page.getByRole("button",{name:"Undo move"}).click();
@@ -434,7 +435,8 @@ test("rack suggestions survive reload and batch placement is one undo",async({pa
   await expect(page.locator(".plan-group")).toHaveCount(2);
   await page.reload(); await open();
   await expect(page.locator(".plan-scroll strong")).toContainText("91 / 30");
-  await click("Place all");
+  await click("Free layout");
+  await page.getByRole("button",{name:"Place all"}).dragTo(page.locator(".table"));
   await expect(page.locator(".meld")).toHaveCount(8);
   await click("Undo move");
   await expect(page.locator(".meld")).toHaveCount(6);

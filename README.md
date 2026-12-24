@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- In Free layout drag a plan or Place all onto the table. Place all keeps the whole batch in one undo step. Selecting a split point previews both sides before the split.
 - More → Playing style applies Easy (large numerals, reminders and draw confirmation), Classic (standard view) or Expert (compact Focus). The presets change the interface only. Opponent difficulty and Classic rules stay the same.
 - View → Focus hides idle meld controls. Select a tile or use keyboard focus to reveal them. More has shortcuts to Help, Tiles and Game.
 - See [Tabletop 4 checks](docs/TABLETOP_4_QA.md) for the Classic review, inventory stress tests and browser verification.

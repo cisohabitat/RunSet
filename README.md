@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- See [Tabletop 4 checks](docs/TABLETOP_4_QA.md) for the Classic review, inventory stress tests and browser verification.
 - More → Game details → Table profile saves and restores a favourite by player name and pointer type on this browser. Recent scores and milestones use matching local history (up to 30 saved rounds). Home → Quick exercises opens the optional daily puzzle.
 - The opening seal and results medallion respect reduced motion. Tabletop menus retain bilingual labels and the selected contrast mode.
 - Assigned jokers show their represented numeral and colour below a star. Selected tiles lift slightly and retain their check mark. Reduced motion disables lift transitions.

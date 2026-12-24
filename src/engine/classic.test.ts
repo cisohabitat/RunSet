@@ -137,3 +137,43 @@ it("translates Classic joker help and difference calculations", () => {
   for(const message of ["Reuse every table joker in a valid group or run this turn.","Complete the joker’s group or run, or use Reset to restore this turn.","Rack value 12 minus lowest value 5: 7 points deducted."])
     expect(t(message)).not.toMatch(/[a-z]/i);
 });
+
+it("checks exact opening threshold, conservation and Undo for private plan batches",()=>{
+  const start=fixture([0,1,2,6,7,8,10,12],[{id:"old",tiles:[26,27,28]}]);
+  const table=[...start.table,{id:"low",tiles:[0,1,2]},{id:"high",tiles:[6,7,8]}];
+  const batch=reducer(start,{type:"applyPlan",table});
+  expect(turnCheck(batch)).toMatchObject({valid:true,points:30});
+  expect(batch.history).toHaveLength(1);
+  for(const draft of [batch,reducer(batch,{type:"undo"}),reducer(batch,{type:"resetTurn"}),reducer(batch,{type:"endTurn"})]){
+    conserved(draft);
+    expect(validSave(draft)).toBe(true);
+  }
+  expect(reducer(batch,{type:"undo"}).table).toEqual(start.table);
+  const short=fixture([0,1,2,5,6,7]);
+  expect(reducer(short,{type:"applyPlan",table:[{id:"a",tiles:[0,1,2]},{id:"b",tiles:[5,6,7]}]})).toBe(short);
+  for(const invalid of [table.slice(1),[...table,{id:"dup",tiles:[0,1,2]}],
+    [...table,{id:"hidden",tiles:[52,53,54]}],[{...table[0],id:"changed"},...table.slice(1)]]){
+    expect(reducer(start,{type:"applyPlan",table:invalid})).toBe(start);
+  }
+});
+
+it("preserves 106 physical tiles across 120 edits, capped history, reload and reset",()=>{
+  const table=Array.from({length:8},(_,i)=>({id:"run"+i,tiles:Array.from({length:13},(_,j)=>i*13+j)}));
+  const start=fixture([104],table,true);
+  expect(start.pool).toHaveLength(0);
+  let state=start;
+  for(let i=0;i<120;i++){
+    state=reducer(state,{type:"move",ids:[104],target:i%2?"rack":"new"});
+    conserved(state);
+  }
+  expect(state.history).toHaveLength(100);
+  const loaded=JSON.parse(JSON.stringify(state));
+  expect(validSave(loaded)).toBe(true);
+  const undo=reducer(loaded,{type:"undo"});
+  expect(undo.table.flatMap(m=>m.tiles)).toHaveLength(105);
+  conserved(undo);
+  const restored=reducer(undo,{type:"resetTurn"});
+  expect(restored.table).toEqual(start.table);
+  expect(restored.players[start.current].rack).toEqual([104]);
+  conserved(restored);
+});

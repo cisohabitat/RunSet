@@ -66,3 +66,50 @@ for (const locale of ["en","zh-CN"]) test(locale+" tabletop keeps saved moves th
   expect(await save()).toBe(before);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
+
+test("full inventory stays reachable through landscape, portrait and reload",async({page},info)=>{
+  const game=landscapePosition();
+  delete game.turnSeconds;
+  delete game.deadline;
+  delete game.match;
+  game.coach=false;
+  game.table=Array.from({length:8},(_,i)=>({
+    id:"row"+i,tiles:Array.from({length:13},(_,n)=>i*13+n),
+  }));
+  game.players[0].rack=[104];
+  game.players[1].rack=[105];
+  game.pool=[];
+  game.turnStart=structuredClone({table:game.table,rack:[104]});
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(s=>{
+    localStorage.setItem("runset.language","zh-CN");
+    if(!localStorage.getItem("runset.save.v1")) localStorage.setItem("runset.save.v1",JSON.stringify(s));
+  },game);
+  await page.goto("/");
+  const resume=page.getByRole("button",{name:"继续游戏 →"});
+  await resume.click();
+  const table=page.locator(".table");
+  const save=()=>page.evaluate(()=>localStorage.getItem("runset.save.v1"));
+  const before=await save();
+  await page.locator(".board-arrange").click();
+  for(const [width,height] of [[1180,820],[820,1180],[1180,820]]){
+    await page.setViewportSize({width,height});
+    await expect(page.locator(".board-handle")).toHaveCount(width>height?8:0);
+    await expect(table.locator(".tile")).toHaveCount(104);
+    await expect.poll(()=>table.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await expect.poll(()=>table.locator(".meld").evaluateAll(melds=>melds.every((m,i)=>{
+      const a=m.getBoundingClientRect();
+      return melds.slice(i+1).every(other=>{
+        const b=other.getBoundingClientRect();
+        return b.bottom<=a.top || b.top>=a.bottom || b.left>=a.right || b.right<=a.left;
+      });
+    }))).toBe(true);
+    await table.locator(".tile").last().scrollIntoViewIfNeeded();
+    await expect(table.locator(".tile").last()).toBeInViewport();
+    await page.screenshot({path:info.outputPath("inventory-"+width+".png")});
+  }
+  await page.reload();await resume.click();
+  expect(await save()).toBe(before);
+  await expect(page.locator(".rack .tile")).toHaveCount(1);
+  await expect(page.locator(".table .tile")).toHaveCount(104);
+});

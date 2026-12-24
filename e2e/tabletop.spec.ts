@@ -204,6 +204,12 @@ test("private plans survive collapse and only Place changes the game",async({pag
     await button("Planning area").click();
   };
   await open();
+  await button("Rack ideas").click();
+  await expect(page.locator(".plan-scroll")).toContainText("Table meld 1");
+  await button("Pin pair").first().click();
+  await expect(page.locator(".plan-group .tile")).toHaveCount(2);
+  await button("Remove plan").click();
+  expect(await saved()).toEqual(before);
   for(const id of [3,4,5]) await page.locator(`.rack [data-tile-id="${id}"]`).click();
   await page.locator(".board-arrange").click();
   const tile=page.locator('.rack [data-tile-id="3"]');

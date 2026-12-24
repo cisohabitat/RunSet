@@ -396,6 +396,23 @@ export function Game({
         : "Rack order changed for this view, but could not be remembered on this device.",
     );
   };
+  const autoKey="runset.autoGroup";
+  const [autoGroup,setAutoGroup]=useState(()=>{
+    try{return localStorage.getItem(autoKey)==="yes";}catch{return false;}
+  });
+  useEffect(()=>{
+    if(!tabletop || !myTurn || !autoGroup || !coaching) return;
+    const signature=[s.seed,s.match?.round,...s.turnStart.rack].join("/");
+    try{
+      const last=localStorage.getItem(autoKey+".rack");
+      if(last===signature) return;
+      localStorage.setItem(autoKey+".rack",signature);
+      if(!last?.startsWith([s.seed,s.match?.round,""].join("/")) || layout.locked || dirty || last.split("/").length>=s.turnStart.rack.length+2) return;
+      const groups=rackGroups(human.rack);
+      rememberRackOrder({seed:s.seed,mode:"manual",ids:groups.ids});
+      changeLayout({gaps:groups.gaps});
+    }catch{ /* Storage unavailable. */ }
+  },[autoGroup,myTurn,tabletop,s.turnStart,layout.locked]);
   const selectionKey = activeSelected.join(",");
   useTileFeedback(
     feedbackRoot,
@@ -1314,7 +1331,7 @@ export function Game({
           )}
         </span>
       </div>
-      {tabletop && myTurn && <PlanningStrip opening={human.melded?undefined:check.points}
+      {tabletop && myTurn && <PlanningStrip table={s.table} opening={human.melded?undefined:check.points}
         placeAll={batch?()=>{act({type:"applyPlan",table:batch}); setPlans([]);}:undefined} plans={plans} setPlans={setPlans} key={s.seed+"-"+s.turn} rack={human.rack}
         visible={board.wide && showPlan && !rackHidden} selected={activeSelected} clear={clearSelection}
         play={ids=>move("new",ids)} close={()=>setShowPlan(false)}/> }
@@ -1694,6 +1711,14 @@ export function Game({
                         const groups=rackGroups(displayRack);
                         saveOrder("manual",groups.ids); changeLayout({gaps:groups.gaps});
                       }}>{t("Group runs and sets")}</button>
+                      <button className="text-button board-choice" disabled={layout.locked || !myTurn} onClick={()=>{
+                        const groups=rackGroups(displayRack,true);
+                        saveOrder("manual",groups.ids); changeLayout({gaps:groups.gaps});
+                      }}>{t("Group sets first")}</button>
+                      <button className="text-button board-choice" aria-pressed={autoGroup} disabled={layout.locked} onClick={()=>{
+                        try{localStorage.setItem(autoKey,autoGroup?"no":"yes");localStorage.removeItem(autoKey+".rack");}catch{return;}
+                        setAutoGroup(!autoGroup);
+                      }}>{t("Group after drawing")}</button>
                       <button className="text-button board-choice" disabled={layout.locked || activeSelected.length!==1 || !displayRack.includes(activeSelected[0])}
                         onClick={()=>{
                           const id=activeSelected[0];

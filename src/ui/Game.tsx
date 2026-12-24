@@ -1543,7 +1543,7 @@ export function Game({
             ) : (
               <details className="more-actions" onToggle={event=>{if(event.currentTarget.open) prepareMenu(true);}}>
                 <summary>{t("More")}</summary>
-                {menuReady && <div>
+                {(menuReady || crowded) && <div>
                   {tabletop && board.wide && <nav className="menu-jump" aria-label={t("Table shortcuts")}>
                     {["Help with this turn","Find and arrange tiles","Game details"].map((title,i)=>
                       <button className="text-button" key={title} onClick={e=>{

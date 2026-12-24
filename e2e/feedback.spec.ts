@@ -40,17 +40,16 @@ for (const locale of ["en", "zh-CN"] as const)
           return animation;
         };
       });
-      await page.goto("/");
       const game = landscapePosition();
       game.lastPlaced = [9, 35, 61];
-      await page.evaluate(
+      await page.addInitScript(
         ({ game, locale }) => {
           localStorage.setItem("runset.save.v1", JSON.stringify(game));
           localStorage.setItem("runset.language", locale);
         },
         { game, locale },
       );
-      await page.reload();
+      await page.goto("/");
       await page
         .getByRole("button", { name: t("Continue game →"), exact: true })
         .click();

@@ -1,3 +1,5 @@
+import {suggestedLevel} from "../lib/adaptive";
+import {readRoundHistory} from "../lib/roundHistory";
 import "./Setup.css";
 import { useI18n } from "../i18n/I18n";
 import type { GameSettings } from "../lib/gameSettings";
@@ -20,6 +22,7 @@ export function Setup({
   initial?: GameSettings;
 }) {
   const { t, locale } = useI18n();
+  const [history]=useState(()=>readRoundHistory().rounds??[]);
   const [optionsOpen, setOptionsOpen] = useState(!!initial);
   const [coach, setCoach] = useState(initial?.coach ?? true);
   const [classicRounds, setClassicRounds] = useState<GameOptions["classicRounds"]>(initial?.classicRounds);
@@ -36,6 +39,7 @@ export function Setup({
     [difficulty, setDifficulty] = useState<Difficulty>(
       initial?.difficulty ?? "easy",
     );
+  const suggested=suggestedLevel(history,name.trim(),difficulty);
   return (
     <main id="main-content" tabIndex={-1} className="page setup">
       <button className="text-button" onClick={onBack}>
@@ -133,6 +137,8 @@ export function Setup({
               <p>{t("When the pool is empty and their usual moves run out, all computers also try additions and rearrangements to keep the game moving.")}</p>
               <details className="difficulty-guide">
                 <summary>{t("Compare the opponents")}</summary>
+                <p>{t("On equal additions, Juniper saves jokers, Atlas sheds high points and Cleo spreads tiles across melds.")}</p>
+                {suggested!==difficulty && <button type="button" className="secondary" onClick={()=>setDifficulty(suggested)}>{t("Based on your last three rounds, try")} {t(suggested)}</button>}
                 <table>
                   <caption>{t("Moves after the 30-point opening")}</caption>
                   <thead>

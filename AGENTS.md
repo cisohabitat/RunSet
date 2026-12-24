@@ -1,6 +1,8 @@
 # Contributor and agent guidance
 
 ## Tabletop controls
+- Compare the opponents offers a level change after three straight wins or losses at one level. You choose whether to apply it. Equal-size extensions favour saving jokers (Juniper), shedding points (Atlas) or spreading plays (Cleo). Cleo can also prefer more groups on a tied Hard rebuild.
+- See docs/TABLETOP_5_MIXED.json and docs/TABLETOP_5_PAIRS.json for one production-budget deal per format with all seat orders, zero rejected proposals, maximum 256.15 ms on the recorded host. These correlated samples cannot rank strength. A separate 20 ms smoke run stalled in one rotation of deal 1.
 - Planning area → Rack ideas shows possible additions to public melds after opening and missing faces for natural pairs. Pin pair reserves tiles privately for this turn. Group sets first and opt-in Group after drawing respect Lock rack order.
 - In Free layout drag a plan or Place all onto the table. Place all keeps the whole batch in one undo step. Selecting a split point previews both sides before the split.
 - More → Playing style applies Easy (large numerals, reminders and draw confirmation), Classic (standard view) or Expert (compact Focus). The presets change the interface only. Opponent difficulty and Classic rules stay the same.

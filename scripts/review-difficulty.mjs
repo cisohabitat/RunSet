@@ -173,6 +173,7 @@ try {
     },
     method: {
       mode,
+      personalities: args.personalities==="true",
       firstSeed,
       seeds,
       assignments,
@@ -285,7 +286,7 @@ try {
       const easyTrace = [];
       s.players.forEach((p, i) => {
         p.bot = seating[i];
-        p.name = p.bot;
+        p.name = args.personalities==="true" ? ["Juniper","Atlas","Cleo"][i] : p.bot;
       });
       checkState(s);
       while (s.phase === "playing" && moves < 1000) {

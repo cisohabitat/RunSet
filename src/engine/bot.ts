@@ -55,6 +55,16 @@ function extendGreedily(s: GameState, input: Meld[], deadline: number): Meld[] {
   return table;
 }
 /** Try alternate first extensions, retaining the legal greedy baseline on timeout. */
+// Only break ties after full validation. A larger legal play always wins.
+export function extensionPreference(name:string,rack:number[],base:Meld[],proposal:Meld[]){
+  const used=new Set(proposal.flatMap(m=>m.tiles));
+  const played=rack.filter(id=>used.has(id));
+  const changed=proposal.filter((m,i)=>m.tiles.length!==base[i]?.tiles.length).length;
+  if(name==="Juniper") return -played.filter(id=>tiles[id].joker).length*106-changed;
+  if(name==="Atlas") return played.reduce((sum,id)=>sum+(tiles[id].joker?30:tiles[id].num),0);
+  if(name==="Cleo") return changed;
+  return 0;
+}
 function improveExtensions(
   s: GameState,
   base: Meld[],
@@ -81,7 +91,9 @@ function improveExtensions(
         Math.min(searchDeadline, performance.now() + 3),
       );
       const count = candidate.flatMap((m) => m.tiles).length;
-      if (count > bestCount) {
+      const name=s.players[s.current].name;
+      if (count > bestCount || (count===bestCount &&
+        extensionPreference(name,rack,base,candidate)>extensionPreference(name,rack,base,best))) {
         best = candidate;
         bestCount = count;
       }
@@ -236,7 +248,9 @@ export function planBot(s: GameState, budget = 380): Meld[] {
     );
     if (
       hard &&
-      hard.flatMap((m) => m.tiles).length > table.flatMap((m) => m.tiles).length
+      (hard.flatMap((m) => m.tiles).length > table.flatMap((m) => m.tiles).length ||
+        (p.name==="Cleo" && hard.length>table.length &&
+          hard.flatMap(m=>m.tiles).length===table.flatMap(m=>m.tiles).length))
     ) {
       table = hard;
     }

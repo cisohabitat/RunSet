@@ -2,6 +2,8 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "On equal additions, Juniper saves jokers, Atlas sheds high points and Cleo spreads tiles across melds.": "能加同样多的牌时，Juniper 倾向保留万能牌，Atlas 优先打出高分牌，Cleo 喜欢分散加到不同牌组。",
+  "Based on your last three rounds, try": "根据最近三局的成绩，建议试试",
   "Rack ideas": "理牌建议", "Table meld": "桌面牌组", "Needs one of": "还差其中一张", "Pin pair": "留作计划", "No extra ideas": "暂无其他建议", "Group sets first": "先排同数组", "Group after drawing": "摸牌后自动理牌",
   "Playing style": "操作模式",
   "Easy interface": "简易",

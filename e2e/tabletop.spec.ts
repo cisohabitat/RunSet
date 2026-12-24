@@ -546,3 +546,26 @@ test("game room restores a local preset and seats the chosen opponent",async({pa
   await page.getByRole("button",{name:/Deal the tiles/}).click();
   await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem("runset.save.v1")??"null")?.players.find((p:{bot:string|null})=>p.bot).name)).toBe("Cleo");
 });
+
+test("Free layout recognises a loose pair and then a run at the felt edge",async({page})=>{
+  await page.setViewportSize({width:1440,height:960});
+  const game=landscapePosition();
+  delete game.turnSeconds; delete game.deadline;
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),game);
+  await page.goto("/");
+  await page.getByRole("button",{name:"Continue game →"}).click();
+  await page.getByRole("button",{name:"Free layout"}).click();
+  const rack=(id:number)=>page.locator('.rack [data-tile-id="'+id+'"]');
+  await rack(3).dragTo(page.locator(".melds"),{targetPosition:{x:540,y:235}});
+  const draft=page.locator('.meld:has([data-tile-id="3"])');
+  for(const id of [4,5]){
+    const box=(await draft.boundingBox())!;
+    await rack(id).hover(); await page.mouse.down();
+    await page.mouse.move(box.x+box.width+8,box.y+18,{steps:6});
+    await expect(page.locator(".board-preview")).toHaveAttribute("data-result",id===4?"pair":"complete");
+    await page.mouse.up();
+    await expect(draft.locator(".tile")).toHaveCount(id-2);
+  }
+  await page.getByRole("button",{name:"Undo move"}).click();
+  await expect(draft.locator(".tile")).toHaveCount(2);
+});

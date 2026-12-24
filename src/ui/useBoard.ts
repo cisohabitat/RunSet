@@ -230,13 +230,19 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>(".meld,.new-meld,.rack,.melds,.table,.planning-strip");
       if(!drag || drag.card || drag.node.dataset.planId || !hit?.matches(".melds,.table")) return hit;
       const id=Number(drag.node.dataset.tileId);
-      const nearest=cards().find(card=>{
-        if(!card.dataset.meldId || card.contains(drag!.node)) return false;
+      // Prefer the closest visible edge when two magnetic zones overlap.
+      let nearest:HTMLElement|undefined;
+      let distance=Infinity;
+      for(const card of cards()){
+        if(!card.dataset.meldId || card.contains(drag.node)) continue;
         const box=card.getBoundingClientRect();
-        return e.clientX>=box.left-10 && e.clientX<=box.right+10 &&
-          e.clientY>=box.top-10 && e.clientY<=box.bottom+10 &&
-          describe.current(card.dataset.meldId,id).kind==="complete";
-      });
+        const dx=Math.max(box.left-e.clientX,0,e.clientX-box.right);
+        const dy=Math.max(box.top-e.clientY,0,e.clientY-box.bottom);
+        const d=Math.hypot(dx,dy);
+        if(d>=distance || d>(e.pointerType==="touch"?24:16)) continue;
+        const kind=describe.current(card.dataset.meldId,id).kind;
+        if(kind==="complete" || kind==="pair"){nearest=card;distance=d;}
+      }
       return nearest ?? hit;
     };
     const move = (e:PointerEvent) => {
@@ -356,7 +362,11 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     const ids = Array.from(root.current?.querySelectorAll<HTMLElement>(".meld[data-meld-id]") ?? [], el=>el.dataset.meldId!);
     const added = ids.find(id=>!previous.current.includes(id));
     if (pending.current && active && added) {
+      // Give an explicit drop priority over auto-packed cards.
+      const rest=[...positions.current];
+      positions.current.clear();
       positions.current.set(added,pending.current);
+      for(const [id,pos] of rest) positions.current.set(id,pos);
       remember();
     }
     pending.current=null;

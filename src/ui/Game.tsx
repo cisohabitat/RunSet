@@ -1,3 +1,4 @@
+import {pairDraft} from "../lib/felt";
 import {tiles} from "../engine/tiles";
 import "./GameLayout.css";
 import "./Tabletop.css";
@@ -627,8 +628,9 @@ export function Game({
       const blocked=!human.melded && old.some(m=>m.id===target || m.tiles.some(tile=>ids.includes(tile)));
       const existing=s.table.find(m=>m.id===target)?.tiles.filter(tile=>!ids.includes(tile)) ?? [];
       const result=inspectMeld([...existing,...ids]);
-      return {ids:result.ordered, moving:ids, kind:blocked?"blocked":result.valid?"complete":"draft",
-        label:t(blocked?"Open first":result.valid?"Complete meld":"Needs fixing")};
+      const pair=existing.length===1 && pairDraft(result.ordered);
+      return {ids:result.ordered, moving:ids, kind:blocked?"blocked":result.valid?"complete":pair?"pair":"draft",
+        label:t(blocked?"Open first":result.valid?"Complete meld":pair?"Pair · add one tile":"Needs fixing")};
     });
   useLayoutEffect(() => {
     const rack=feedbackRoot.current?.querySelector<HTMLElement>(".rack-tiles");
@@ -1717,6 +1719,7 @@ export function Game({
                       <p>{t("Tap the magnifying glass to see larger numbers. Use Board zoom to enlarge all melds.")}</p>
                       <p>{t("In Free layout, tap the ⠿ grip, then tap an empty space. Swipe to scroll. Hold a tile briefly before dragging it. Auto arrange puts the melds back in rows.")}</p>
                       <p>{t("Double-tap to magnify a tile. Undo reverses one move. Reset restores the turn without a penalty.")}</p>
+                      <p>{t("Drop beside a matching tile to start a pair. Leave a gap to keep tiles apart. A green border shows a complete meld.")}</p>
                       <p>{t("Moving a whole meld only changes its position. End turn confirms your play.")}</p>
                       <p>{t("Simple tabletop shows the next step above your rack. Choose Listen to reminder for spoken guidance. Turn Simple tabletop off to enter Free layout.")}</p>
                     </details>}

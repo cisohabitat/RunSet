@@ -347,6 +347,11 @@ test("Focus keeps the rack and actions while expanding the felt",async({page})=>
   const area=await page.locator(".table").evaluate(t=>t.clientWidth*t.clientHeight/innerWidth/innerHeight);
   await expect(page.locator(".board-arrange")).toBeHidden();
   expect(area).toBeGreaterThan(.75);
+  await page.getByRole("button",{name:"Hide rack"}).click();
+  await expect(page.locator(".rack")).toBeHidden();
+  expect(await page.locator(".table").evaluate(t=>t.clientWidth*t.clientHeight/innerWidth/innerHeight)).toBeGreaterThan(area+.04);
+  await page.getByRole("button",{name:"Show rack"}).click();
+  await expect(page.locator(".rack")).toBeVisible();
   await page.getByRole("button",{name:"Exit focus"}).click();
   await expect(page.locator(".view-picker select")).toHaveValue("normal");
 });

@@ -221,7 +221,9 @@ export function Game({
       }
     });
   const viewButton = useRef<HTMLSelectElement>(null);
+  const [folded,foldRack]=useState(false);
   const [rackHidden, setRackHidden] = useState(false);
+  useEffect(()=>foldRack(false),[tableView,immersive,s.current]);
   const previousView = useRef(tableView);
   const lessonButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -632,6 +634,7 @@ export function Game({
       return {ids:result.ordered, moving:ids, kind:blocked?"blocked":result.valid?"complete":pair?"pair":"draft",
         label:t(blocked?"Open first":result.valid?"Complete meld":pair?"Pair · add one tile":"Needs fixing")};
     });
+  const tucked=folded && immersive && tabletop && board.wide && tableView==="wide" && !rackHidden;
   useLayoutEffect(() => {
     const rack=feedbackRoot.current?.querySelector<HTMLElement>(".rack-tiles");
     const tile=rack?.querySelector<HTMLElement>(".tile");
@@ -651,7 +654,7 @@ export function Game({
     window.addEventListener("resize",measure);
     measure();
     return ()=>{ observer.disconnect(); window.removeEventListener("resize",measure); };
-  },[tabletop,board.wide,displayRack.length,expanded,rowChoice,rackHidden,tableView]);
+  },[tabletop,board.wide,displayRack.length,expanded,rowChoice,rackHidden,tucked,tableView]);
   const [simpleTable,setSimpleTable]=useState(()=>{
     try { return localStorage.getItem("runset.simpleTable")==="true"; }
     catch { return false; }
@@ -743,7 +746,7 @@ export function Game({
     const menu =
       feedbackRoot.current?.querySelector<HTMLDetailsElement>(".more-actions");
     if (menu) menu.open = false;
-    if (human.rack.includes(id)) setRackHidden(false);
+    if (human.rack.includes(id)) {setRackHidden(false);foldRack(false);}
     requestAnimationFrame(() => {
       const target = Array.from(
         feedbackRoot.current?.querySelectorAll<HTMLButtonElement>(
@@ -1130,9 +1133,12 @@ export function Game({
           {s.players.filter(x=>x.bot).map((x,i)=>
             <span key={i} className="strip-seat" data-near-win={x.rack.length<=3 || undefined} data-seat-index={i} aria-current={x===p ? "true" : undefined}>
               <span aria-hidden="true">{x===p ? "▶ " : ["✳ ","◈ ","✦ "][i]}</span>
-              {x.name} · <b>{x.rack.length}{t(" tiles")}</b>
+              <span className="seat-name">{x.name}</span> · <b>{x.rack.length}{t(" tiles")}</b>
               {x===p && <span> · {t("Taking a turn")}</span>}
             </span>)}
+          {immersive && board.wide && !rackHidden && <button className="secondary fold-rack"
+            aria-controls="player-rack" aria-expanded={!tucked}
+            onClick={()=>foldRack(!tucked)}>{t(tucked?"Show rack":"Hide rack")}</button>}
           <span className="strip-pool">{s.pool.length} {t("in the pool")}</span>
         </div>}
         <div className="table-topline">
@@ -1357,7 +1363,7 @@ export function Game({
       </div>
       {tabletop && myTurn && <PlanningStrip table={s.table} opening={human.melded?undefined:check.points}
         placeAll={batch?()=>{act({type:"applyPlan",table:batch}); setPlans([]);}:undefined} plans={plans} setPlans={setPlans} key={s.seed+"-"+s.turn} rack={human.rack}
-        visible={board.wide && showPlan && !rackHidden} selected={activeSelected} clear={clearSelection}
+        visible={board.wide && showPlan && !rackHidden && !tucked} selected={activeSelected} clear={clearSelection}
         play={ids=>move("new",ids)} close={()=>setShowPlan(false)}/> }
       {drawRequest===s && myTurn && <ConfirmDialog title="Draw and end your turn?"
         confirmLabel="Draw a tile" onCancel={()=>requestDraw(undefined)}
@@ -1377,7 +1383,7 @@ export function Game({
         <section
           id={positionCopy ? "copy-player-rack" : "player-rack"}
           data-placed-destination={placement?.group === null || undefined}
-          hidden={tableView === "wide" && rackHidden}
+          hidden={tucked || (tableView === "wide" && rackHidden)}
           data-rows={rows>1 && displayRack.length>1 ? rows : undefined}
           className={`rack ${expanded ? "expanded-rack" : ""}`}
           aria-label={t("Your rack")}
@@ -1701,7 +1707,7 @@ export function Game({
                     )}
                     {tabletop && board.wide && <button className="text-button board-choice" disabled={!myTurn}
                       aria-pressed={showPlan} onClick={e=>{
-                        setRackHidden(false); setShowPlan(!showPlan);
+                        foldRack(false); setRackHidden(false); setShowPlan(!showPlan);
                         const menu=e.currentTarget.closest("details"); if(menu) menu.open=false;
                       }}>{t("Planning area")}</button>}
                     {tabletop && board.wide && <button className="text-button board-choice"

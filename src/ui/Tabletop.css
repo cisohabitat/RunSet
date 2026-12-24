@@ -530,3 +530,14 @@
 }
 .game[data-assisted] .assist-row p:lang(zh-CN) { font-size:22px; line-height:1.6 }
 .split-preview { display:block; font-variant-numeric:tabular-nums; font-weight:bold; word-spacing:.12em }
+
+.app.playing > .game[data-immersive].table-expanded {
+  & .seat-strip { gap:4px; padding-block:2px }
+  & .strip-seat { padding:3px 6px; line-height:1.2; min-width:0 }
+  & .strip-pool { flex:none; padding-inline:5px }
+  & .fold-rack { min-height:44px; flex:none; padding:4px 9px; margin:0 }
+  & .rack[hidden] { display:none }
+  & .melds { row-gap:8px }
+  & .rack-tiles { padding-block:8px 4px }
+  & .strip-seat:not([aria-current]) .seat-name { display:inline-block; vertical-align:bottom; max-width:8vw; text-overflow:ellipsis; white-space:nowrap; overflow:hidden }
+}

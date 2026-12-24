@@ -395,7 +395,7 @@
 @media (prefers-reduced-motion:no-preference) {
   .game .board-ghost { animation:pickup 130ms ease-out }
 }
-@keyframes pickup { from { scale:.94 } to { scale:1 } }
+@keyframes pickup { from { scale:.96; rotate:-1deg } 70% { scale:1.015 } to { scale:1; rotate:0deg } }
 .game .help-step summary, .win-message summary {
   cursor:pointer; font-weight:750; min-height:44px; padding:10px; color:var(--ink); background:var(--soft); border-radius:10px;
 }
@@ -550,4 +550,29 @@
   & .lesson-fix { border:2px dashed var(--red); padding:6px; margin-block:8px }
   & .tile-demo { display:flex; gap:4px; flex-wrap:wrap }
   & p { margin:8px 0; font:inherit }
+}
+
+@media (min-width:960px) and (min-height:600px) and (orientation:landscape) and (forced-colors:none) {
+  :root:not([data-contrast=high]) .game[data-tabletop]:not([data-felt="High Clarity"]):not([data-low-power]) {
+    & :is(.rack-tiles,.meld-tiles) .tile:not(.selected,.glow,.recent,.rejected,:focus-visible) {
+      background:linear-gradient(125deg,#fff 0%,#fffcf2 32%,#fff8e5 72%,#eeddbb) #fff9e9;
+      border-radius:9px;
+      box-shadow:inset 1px 2px 1px #fff,inset -1px -2px 1px #dcc9a3,
+        inset 0 0 0 2px #fffefa80,0 2px #cfb888,0 3px #856944,1px 4px 2px #160b0766,3px 7px 7px #160b073d;
+      text-shadow:0 1px white;
+    }
+    & .tile.joker:not([data-wild-value]) > .tile-mark + span {
+      display:grid; place-items:center; width:1.1em; aspect-ratio:1;
+      background:radial-gradient(circle,#fff8d7 46%,#bc9246 48% 50%,transparent 52% 57%,#b88428 58% 61%,transparent 62%);
+      text-shadow:0 1px #fff;
+    }
+    & .tile.joker[data-wild-value] > .tile-mark + span { color:#77500a }
+    & .rack-tiles {
+      box-shadow:inset 0 2px #ffdda955,inset 0 6px 7px #260f0c77,inset 0 -3px #452718,inset 0 -6px #d3a06d,inset 0 -8px #724625;
+    }
+    &[data-felt="Imperial Jade"], &[data-felt="Midnight"] {
+      & .table { background-image:repeating-linear-gradient(48deg,#fff1 0 .4px,transparent .5px 4px),linear-gradient(125deg,#ffffff0a,transparent 40%,#00121424),var(--cloth) }
+      & .rack-tiles { background:repeating-radial-gradient(ellipse 95% 14% at 29% 60%,#361c161c 0 1px,transparent 2px 8px),linear-gradient(#fff1,#16050024),var(--timber) }
+    }
+  }
 }

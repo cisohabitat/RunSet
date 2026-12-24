@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- Tablet and desktop tile faces use an opaque ivory bevel and ringed wild stars. Assigned jokers keep their number and colour. Low power, High Clarity and forced colours skip the extra decorative finishes.
 - Extra assistance → What should I do? highlights the current step, shows an incomplete meld and opens a practice copy. Untimed turns offer a quiet prompt after 45 seconds without a selection or board change.
 - Double-tap empty felt to toggle Fit entire table. Two fingers pan together or pinch to zoom. Dashed outlines during Free layout drags identify complete destination melds. End turn validates the entire board.
 - More → Pin selected at front keeps one combination together through sorting and draws. Unpin rack tiles releases it. The rack shows a gap after pins and newly drawn tiles slide into place when motion is enabled.

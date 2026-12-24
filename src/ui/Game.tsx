@@ -627,6 +627,14 @@ export function Game({
   const board = useBoard(feedbackRoot, tabletop && !tidied, [s.seed,s.turn,s.match?.round].join("/"),
     (target,id,to) => {
       if (id === undefined) return;
+      if(target==="sweep"){
+        const source=displayRack.includes(id)?displayRack:inspectMeld(s.table.find(m=>m.tiles.includes(id))?.tiles??[]).ordered;
+        const start=source.indexOf(id),end=source.indexOf(to??id);
+        if(start<0 || end<0 || !myTurn) return;
+        const next=[...new Set([...activeSelected,...source.slice(start,end+1)])];
+        setSelected(next);onSelectionChange?.(next);lastTap.current=null;
+        return;
+      }
       if(target==="place-plans"){
         if(id===-1){
           if(batch){act({type:"applyPlan",table:batch}); setPlans([]);}
@@ -652,9 +660,11 @@ export function Game({
       const blocked=!human.melded && old.some(m=>m.id===target || m.tiles.some(tile=>ids.includes(tile)));
       const existing=s.table.find(m=>m.id===target)?.tiles.filter(tile=>!ids.includes(tile)) ?? [];
       const result=inspectMeld([...existing,...ids]);
+      const unfinished=s.table.some(m=>m.id!==target && m.tiles.some(id=>ids.includes(id)) &&
+        m.tiles.some(id=>!ids.includes(id)) && !inspectMeld(m.tiles.filter(id=>!ids.includes(id))).valid);
       const pair=existing.length===1 && pairDraft(result.ordered);
       return {ids:result.ordered, moving:ids, kind:blocked?"blocked":result.valid?"complete":pair?"pair":"draft",
-        label:t(blocked?"Open first":result.valid?"Complete meld":pair?"Pair · add one tile":"Needs fixing")};
+        label:t(blocked?"Open first":unfinished?"Source meld needs repair":result.valid?"Complete meld":pair?"Pair · add one tile":"Needs fixing")};
     });
   const tucked=folded && immersive && tabletop && board.wide && tableView==="wide" && !rackHidden;
   useLayoutEffect(() => {
@@ -828,6 +838,7 @@ export function Game({
       data-assisted={assisted || undefined}
       data-pause-bots={tabletop && board.wide && pauseBots && s.players[(s.current+s.players.length-1)%s.players.length].bot && s.turn>1 || undefined}
       data-guided={guided || undefined}
+      data-sweeping={board.active && board.sweep || undefined}
       data-arranging={board.active || undefined}
       data-digits={tabletop && board.wide ? digits : undefined}
       data-low-power={tabletop && lowPower || undefined}
@@ -1142,6 +1153,8 @@ export function Game({
             }}>{t(tidied?"Restore layout":"Tidy table")}</button>}
           {tabletop && !tidied && (!guided || board.manual) && <button className="text-button board-arrange" aria-pressed={board.manual}
             onClick={()=>{setTidied(false); board.toggle()}}>{t(board.manual ? "Auto arrange" : "Free layout")}</button>}
+          {board.active && myTurn && <button className="text-button sweep-control" aria-pressed={board.sweep}
+            onClick={()=>board.setSweep(!board.sweep)}>{t("Sweep select")}</button>}
           <span>{t("Scroll the table to see more groups and runs.")}</span>
           {tableView === "wide" && (
             <span className="board-save" role="status">

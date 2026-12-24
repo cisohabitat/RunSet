@@ -634,3 +634,18 @@ test("Free layout reserves automatic positions across a new turn and fills a vac
   delete (expected as Record<string,unknown>)["red-run"];
   await expect.poll(positions).toEqual(expected);
 });
+
+test("a reverse sweep selects a rack run and places it with one drag",async({page})=>{
+  await page.setViewportSize({width:1440,height:960});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),landscapePosition());
+  await page.goto("/");
+  const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+  await click("Continue game →");await click("Free layout");await click("Sweep select");
+  const tiles=page.locator(".rack .tile");
+  await tiles.nth(2).dragTo(tiles.first());
+  await expect(page.locator('.rack .tile[aria-pressed="true"]')).toHaveCount(3);
+  await tiles.first().dragTo(page.locator(".melds"),{targetPosition:{x:510,y:240}});
+  await expect(page.locator(".table .tile")).toHaveCount(21);
+  await click("Undo move");
+  await expect(tiles).toHaveCount(13);
+});

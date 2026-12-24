@@ -42,6 +42,8 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     return () => query.removeEventListener("change", update);
   }, []);
   const active = enabled && wide && manual;
+  const [sweep,setSweep]=useState(false);
+  useLayoutEffect(()=>setSweep(false),[active,turn]);
   useLayoutEffect(() => {
     const game = root.current;
     const board = game?.querySelector<HTMLElement>(".table > .melds");
@@ -119,6 +121,16 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     refresh();
     let drag: {pointer:number; node:HTMLElement; card:HTMLElement|null; x:number; y:number; moved:boolean; holdUntil:number; pan?:HTMLElement; left:number; top:number; scrolling?:boolean} | undefined;
     let ghost: HTMLElement | undefined;
+    let range:HTMLElement[]=[];
+    const markRange=(node:HTMLElement,x:number,y:number)=>{
+      const last=document.elementFromPoint(x,y)?.closest<HTMLElement>(".tile[data-tile-id]");
+      if(!last || last.parentElement!==node.parentElement) return;
+      const row=Array.from(node.parentElement!.querySelectorAll<HTMLElement>(".tile[data-tile-id]"));
+      const a=row.indexOf(node), b=row.indexOf(last);
+      range.forEach(el=>el.removeAttribute("data-swept"));
+      range=row.slice(Math.min(a,b),Math.max(a,b)+1);
+      range.forEach(el=>el.setAttribute("data-swept",""));
+    };
     let frame=0;
     const table=board.parentElement!;
     const marker=document.createElement("div");
@@ -196,6 +208,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       if(table.scrollTop!==top || rack?.scrollLeft!==left) frame=requestAnimationFrame(follow);
     };
     const reset = () => {
+      range.forEach(el=>el.removeAttribute("data-swept"));range=[];
       lastFrame=0; previewTarget=undefined;
       cancelAnimationFrame(frame); frame=0; latest=undefined; marker.remove(); marker.replaceChildren(); marker.removeAttribute("style"); delete marker.dataset.result;
       board.querySelectorAll("[data-drag-fit]").forEach(el=>el.removeAttribute("data-drag-fit"));
@@ -232,6 +245,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       drag = {holdUntil:e.pointerType==="touch" && !card ? e.timeStamp+300 : 0,
         pan:scroll,left:scroll.scrollLeft,top:scroll.scrollTop,pointer:e.pointerId,node:card ?? node,card,x:e.clientX,y:e.clientY,moved:false};
       node.setPointerCapture(e.pointerId);
+      if(game.hasAttribute("data-sweeping") && node.dataset.tileId) markRange(node,e.clientX,e.clientY);
     };
     const destination = (e:PointerEvent) => {
       const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest<HTMLElement>(".meld,.new-meld,.rack,.melds,.table,.planning-strip");
@@ -254,6 +268,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     };
     const move = (e:PointerEvent) => {
       if (!drag || drag.pointer!==e.pointerId) return;
+      if(range.length){markRange(drag.node,e.clientX,e.clientY);return;}
       const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
       if (!drag.moved && !drag.scrolling && Math.hypot(dx,dy)<=8) return;
       if (drag.pan && (drag.scrolling || (!drag.moved && e.timeStamp < drag.holdUntil))) {
@@ -304,6 +319,15 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     };
     const up = (e:PointerEvent) => {
       if (!drag || drag.pointer!==e.pointerId) return;
+      if(range.length){
+        markRange(drag.node,e.clientX,e.clientY);
+        const ids=range.map(el=>Number(el.dataset.tileId));
+        // Keep click suppression installed until the synthetic click has fired.
+        dragged=true;reset();
+        place.current("sweep",ids[0],ids.at(-1));
+        setSweep(false);
+        return;
+      }
       const {card,node,moved}=drag;
       dragged = moved || !!drag.scrolling;
       const target=destination(e);
@@ -385,7 +409,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     previous.current=ids;
     for (const id of positions.current.keys()) if (!ids.includes(id)) positions.current.delete(id);
   });
-  return {active, wide, manual, armed, arm, toggle:()=>{arm(null);positions.current.clear();
+  return {active, wide, manual, armed, arm, sweep, setSweep, toggle:()=>{arm(null);positions.current.clear();
     try { if(manual) localStorage.removeItem(storage); else remember(); } catch { /* optional */ }
     setManual(!manual)}};
 }

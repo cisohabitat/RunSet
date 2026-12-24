@@ -6,6 +6,7 @@ import { useTouchClick } from "./useTouchClick";
 export const Tile = memo(function Tile({
   id,
   gap=false,
+  pinned=false,
   selected = false,
   glow = false,
   recent = false,
@@ -19,6 +20,7 @@ export const Tile = memo(function Tile({
 }: {
   id: number;
   gap?:boolean;
+  pinned?:boolean;
   selected?: boolean;
   glow?: boolean;
   recent?: boolean;
@@ -38,6 +40,7 @@ export const Tile = memo(function Tile({
       type="button"
       data-wild-value={tile.joker ? represents?.split(" ").at(-1) : undefined}
       data-gap={gap || undefined}
+      data-pinned={pinned || undefined}
       data-tile-id={id}
       tabIndex={tabIndex}
       onFocus={() => onFocus?.(id)}

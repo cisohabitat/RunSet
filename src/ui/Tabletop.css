@@ -541,3 +541,4 @@
   & .rack-tiles { padding-block:8px 4px }
   & .strip-seat:not([aria-current]) .seat-name { display:inline-block; vertical-align:bottom; max-width:8vw; text-overflow:ellipsis; white-space:nowrap; overflow:hidden }
 }
+.game .rack-tiles .tile[data-pinned] { border-top:4px solid #805016; text-decoration:underline; text-underline-offset:.13em }

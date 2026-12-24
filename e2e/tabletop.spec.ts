@@ -365,6 +365,7 @@ test("rack groups, gaps, locks and three rows change only layout",async({page})=
   const saved=()=>page.evaluate(()=>localStorage.getItem("runset.save.v1"));
   const before=await saved();
   await page.locator(".more-actions > summary").click();
+  await button("Group sets first").click();
   await button("Group runs and sets").click();
   await page.getByLabel("Rack rows").selectOption("3");
   await expect.poll(()=>page.locator(".rack .tile").evaluateAll(nodes=>new Set(nodes.map(n=>n.getBoundingClientRect().top)).size)).toBe(3);
@@ -573,4 +574,21 @@ test("Free layout recognises a loose pair and then a run at the felt edge",async
   }
   await page.getByRole("button",{name:"Undo move"}).click();
   await expect(draft.locator(".tile")).toHaveCount(2);
+});
+
+test("pinned rack tiles stay together through grouping and unpin",async({page})=>{
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),landscapePosition());
+  await page.goto("/");
+  const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+  await click("Continue game →");
+  for(const id of [6,7]) await page.locator('.rack [data-tile-id="'+id+'"]').click();
+  await page.locator(".more-actions > summary").click();
+  await click("Pin selected at front");
+  await click("Group runs and sets");
+  await expect(page.locator(".rack .tile").first()).toHaveAttribute("data-tile-id","6");
+  await expect(page.locator(".rack .tile").nth(1)).toHaveAttribute("data-tile-id","7");
+  await expect(page.locator(".rack .tile").nth(2)).toHaveAttribute("data-gap","true");
+  await click("Unpin rack tiles");
+  await expect(page.locator(".rack [data-pinned]")).toHaveCount(0);
 });

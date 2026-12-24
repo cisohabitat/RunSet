@@ -1,6 +1,7 @@
 # Contributor and agent guidance
 
 ## Tabletop controls
+- More → Pin selected at front keeps one combination together through sorting and draws. Unpin rack tiles releases it. The rack shows a gap after pins and newly drawn tiles slide into place when motion is enabled.
 - The More menu mounts on first open or when the crowded-board overview needs its shortcut. Short Chinese translations use a bounded memory cache. Undo validation removes each physical tile from a fresh membership set and rejects duplicates or omissions.
 - Reduced motion skips landing measurements. Keep the tile selection callback stable so selecting a tile on a full board avoids redrawing unchanged faces.
 - Focus keeps a compact opponent strip. Hide rack frees the rack space for inspecting the felt. Show rack restores it, and changing turns restores it automatically.

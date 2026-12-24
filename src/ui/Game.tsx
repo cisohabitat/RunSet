@@ -164,6 +164,21 @@ export function Game({
     void clip.play().catch(()=>{});
   };
   useEffect(()=>()=>effect.current?.pause(),[muted,lowPower,tabletop]);
+  useLayoutEffect(()=>{
+    if(!tabletop || s.players[s.current].bot || lowPower || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const key="runset.rackArrival";
+    const rack=s.turnStart.rack;
+    try{
+      const identity=[s.seed,s.match?.round].join("/");
+      const previous=JSON.parse(sessionStorage.getItem(key)??"null");
+      sessionStorage.setItem(key,JSON.stringify({identity,count:rack.length}));
+      if(previous?.identity!==identity || !Number.isInteger(previous.count) || previous.count<0 || rack.length<=previous.count) return;
+      for(const id of rack.slice(previous.count)){
+        feedbackRoot.current?.querySelector('.rack [data-tile-id="'+id+'"]')?.animate(
+          [{translate:"12px -6px",opacity:.65},{translate:"0 0",opacity:1}],{duration:320,easing:"ease-out"});
+      }
+    }catch{ /* Optional visual cue. */ }
+  },[s.turnStart,tabletop,lowPower]);
   const lastPool=useRef(s.pool.length);
   useEffect(()=>{
     const drawn=lastPool.current>s.pool.length;
@@ -389,20 +404,22 @@ export function Game({
     index: number;
     total: number;
   } | null>(null);
-  const displayRack = coaching
+  const ordered = coaching
     ? orderedRack(human.rack, rackOrder, s.seed)
     : human.rack;
   const rackKey="runset.rackLayout";
   const [layout,setLayout]=useState(()=>{
-    const fallback={locked:false,gaps:[] as number[],rows:0};
+    const fallback={pins:[] as number[],locked:false,gaps:[] as number[],rows:0};
     try {
       const data=JSON.parse(localStorage.getItem(rackKey)??"null");
       if(data?.seed===s.seed && data.round===s.match?.round && Array.isArray(data.gaps) &&
         data.gaps.length<=106 && data.gaps.every(Number.isInteger) && [0,1,2,3].includes(data.rows))
-        return {locked:data.locked===true,gaps:data.gaps as number[],rows:Number(data.rows)};
+        return {pins:Array.isArray(data.pins) && data.pins.length<=106 && data.pins.every(Number.isInteger)?[...new Set<number>(data.pins)]:[],locked:data.locked===true,gaps:data.gaps as number[],rows:Number(data.rows)};
     } catch { /* Ignore invalid preferences. */ }
     return fallback;
   });
+  const pins=tabletop?layout.pins.filter(id=>ordered.includes(id)):[];
+  const displayRack=pins.length?[...pins,...ordered.filter(id=>!pins.includes(id))]:ordered;
   const changeLayout=(patch:Partial<typeof layout>)=>{
     const next={...layout,...patch}; setLayout(next);
     try {localStorage.setItem(rackKey,JSON.stringify({...next,seed:s.seed,round:s.match?.round}));} catch { /* Session only. */ }
@@ -1445,7 +1462,8 @@ export function Game({
           >
             {displayRack.map((id) => (
               <Tile
-                gap={tabletop && board.wide && layout.gaps.includes(id)}
+                pinned={pins.includes(id)}
+                gap={tabletop && board.wide && (layout.gaps.includes(id) || (pins.length>0 && displayRack[pins.length]===id))}
                 key={id}
                 id={id}
                 tabIndex={
@@ -1755,6 +1773,11 @@ export function Game({
                         try{localStorage.setItem(autoKey,autoGroup?"no":"yes");localStorage.removeItem(autoKey+".rack");}catch{return;}
                         setAutoGroup(!autoGroup);
                       }}>{t("Group after drawing")}</button>
+                      <button className="text-button board-choice" disabled={!myTurn || layout.locked ||
+                        (!pins.length && (!activeSelected.length || !activeSelected.every(id=>displayRack.includes(id))))}
+                        onClick={()=>changeLayout({pins:pins.length?[]:displayRack.filter(id=>activeSelected.includes(id))})}>
+                        {t(pins.length?"Unpin rack tiles":"Pin selected at front")}
+                      </button>
                       <button className="text-button board-choice" disabled={layout.locked || activeSelected.length!==1 || !displayRack.includes(activeSelected[0])}
                         onClick={()=>{
                           const id=activeSelected[0];

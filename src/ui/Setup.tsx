@@ -1,3 +1,4 @@
+import {badges,seats,chineseSeats,readRoom,roomKey} from "../lib/room";
 import {suggestedLevel} from "../lib/adaptive";
 import {readRoundHistory} from "../lib/roundHistory";
 import "./Setup.css";
@@ -16,6 +17,7 @@ export function Setup({
     bots: number,
     difficulty: Difficulty,
     options?: GameOptions,
+    seats?: string[],
   ) => void;
   onBack: () => void;
   hasSave: boolean;
@@ -39,6 +41,12 @@ export function Setup({
     [difficulty, setDifficulty] = useState<Difficulty>(
       initial?.difficulty ?? "easy",
     );
+  const [room,setRoom]=useState(readRoom);
+  const [badge,setBadge]=useState("");
+  const [first,setFirst]=useState(0);
+  const [notice,setNotice]=useState("");
+  const names=locale==="zh-CN"?chineseSeats:seats;
+  const opponents=names.map((_,i)=>names[(first+i)%3]).slice(0,bots);
   const suggested=suggestedLevel(history,name.trim(),difficulty);
   return (
     <main id="main-content" tabIndex={-1} className="page setup">
@@ -56,6 +64,7 @@ export function Setup({
             bots,
             difficulty,
             { target, classicRounds, turnSeconds, coach },
+            opponents,
           );
         }}
       >
@@ -225,6 +234,37 @@ export function Setup({
                 </p>
               )}
             </fieldset>
+            <details className="difficulty-guide">
+              <summary>{t("My game room")}</summary>
+              <label>{t("First opponent")}
+                <select value={first} onChange={e=>setFirst(Number(e.target.value))}>
+                  {names.map((n,i)=><option value={i} key={n}>{n}</option>)}
+                </select>
+              </label>
+              <p>{opponents.join(" · ")}</p>
+              <label>{t("Profile picture")}
+                <select value={badge} onChange={e=>setBadge(e.target.value)}>
+                  {badges.map(b=><option key={b} value={b}>{b||"—"}</option>)}
+                </select>
+              </label>
+              <button className="secondary" disabled={!name.trim()} type="button" onClick={()=>{
+                const saved={name:name.trim(),bots,difficulty,target,classicRounds,turnSeconds,coach,first,badge};
+                try{localStorage.setItem(roomKey,JSON.stringify(saved));setRoom(saved);setNotice("Favourite saved");}
+                catch{setNotice("Could not save favourite");}
+              }}>{t("Save game setup")}</button>
+              {room && <>
+                <button type="button" className="secondary" onClick={()=>{
+                  setName(room.name);setBots(room.bots);setDifficulty(room.difficulty);
+                  setTarget(room.target);setClassicRounds(room.classicRounds);setTurnSeconds(room.turnSeconds);
+                  setCoach(room.coach);setFirst(room.first);setBadge(room.badge);setNotice("Favourite restored");
+                }}>{t("Restore game setup")} · {room.badge} {room.name}</button>
+                <button type="button" className="text-button" onClick={()=>{
+                  try{localStorage.removeItem(roomKey);setRoom(undefined);setNotice("Favourite removed");}
+                  catch{setNotice("Could not save favourite");}
+                }}>{t("Remove favourite")}</button>
+              </>}
+              <span role="status">{t(notice)}</span>
+            </details>
             <label className="setup-coach">
               <input
                 type="checkbox"
@@ -237,7 +277,7 @@ export function Setup({
               type="button"
               className="secondary"
               onClick={() => {
-                setBots(1);
+                setFirst(0);setBots(1);
                 setDifficulty("easy");
                 setTarget(0);
                 setClassicRounds(undefined);

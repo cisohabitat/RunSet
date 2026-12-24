@@ -334,13 +334,14 @@ export default function App() {
     bots: number,
     d: Difficulty,
     options: GameOptions = {},
+    seats?:string[],
   ) => {
     const next = nameFreshComputers(
       newGame(name, bots, d, Date.now(), {
         ...options,
         now: Date.now(),
       }),
-      locale,
+      locale,seats,
     );
     if (game) {
       setConfirmation({ kind: "replace", next });
@@ -352,7 +353,7 @@ export default function App() {
   const replay = () => {
     if (!game) return;
     const { name, bots, difficulty, ...options } = settingsForGame(game);
-    start(name, bots, difficulty, options);
+    start(name, bots, difficulty, options,game.players.filter(p=>p.bot).map(p=>p.name));
   };
   const restore = (restored: GameState) => {
     if (game) {

@@ -60,9 +60,9 @@ export function extensionPreference(name:string,rack:number[],base:Meld[],propos
   const used=new Set(proposal.flatMap(m=>m.tiles));
   const played=rack.filter(id=>used.has(id));
   const changed=proposal.filter((m,i)=>m.tiles.length!==base[i]?.tiles.length).length;
-  if(name==="Juniper") return -played.filter(id=>tiles[id].joker).length*106-changed;
-  if(name==="Atlas") return played.reduce((sum,id)=>sum+(tiles[id].joker?30:tiles[id].num),0);
-  if(name==="Cleo") return changed;
+  if((name==="Juniper" || name==="电脑阿明")) return -played.filter(id=>tiles[id].joker).length*106-changed;
+  if((name==="Atlas" || name==="电脑小兰")) return played.reduce((sum,id)=>sum+(tiles[id].joker?30:tiles[id].num),0);
+  if((name==="Cleo" || name==="电脑老陈")) return changed;
   return 0;
 }
 function improveExtensions(
@@ -249,7 +249,7 @@ export function planBot(s: GameState, budget = 380): Meld[] {
     if (
       hard &&
       (hard.flatMap((m) => m.tiles).length > table.flatMap((m) => m.tiles).length ||
-        (p.name==="Cleo" && hard.length>table.length &&
+        ((p.name==="Cleo" || p.name==="电脑老陈") && hard.length>table.length &&
           hard.flatMap(m=>m.tiles).length===table.flatMap(m=>m.tiles).length))
     ) {
       table = hard;

@@ -521,3 +521,24 @@ test("interface presets keep the deal and difficulty intact",async({page})=>{
     expect(await saved()).toBe(before);
   }
 });
+
+test("game room restores a local preset and seats the chosen opponent",async({page})=>{
+  await page.setViewportSize({width:1180,height:820});
+  await page.goto("/");
+  const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+  await click("New game →");
+  await page.locator("#name").fill("Lin");
+  await page.getByText("More game options",{exact:true}).click();
+  await page.getByText("My game room",{exact:true}).click();
+  await page.getByLabel("First opponent").selectOption("2");
+  await page.getByLabel("Profile picture").selectOption("🐼");
+  await click("Save game setup");
+  await page.reload();
+  await click("New game →");
+  await page.getByText("More game options",{exact:true}).click();
+  await page.getByText("My game room",{exact:true}).click();
+  await click("Restore game setup · 🐼 Lin");
+  await expect(page.locator("#name")).toHaveValue("Lin");
+  await page.getByRole("button",{name:/Deal the tiles/}).click();
+  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem("runset.save.v1")??"null")?.players.find((p:{bot:string|null})=>p.bot).name)).toBe("Cleo");
+});

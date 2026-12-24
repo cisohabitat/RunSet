@@ -170,7 +170,7 @@ export function Game({
     if(!drawn || !tabletop || lowPower || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     feedbackRoot.current?.querySelectorAll(".pool-count strong,.strip-pool").forEach(el=>
       el.animate([{transform:"translateY(-3px) rotate(-5deg)"},{transform:"none"}],{duration:280,easing:"ease-out"}));
-    if(s.current===1)
+    if(!s.players[(s.current+s.players.length-1)%s.players.length].bot)
       feedbackRoot.current?.querySelector(".rack-tiles")?.animate([{translate:"0 3px"},{translate:"0 0"}],{duration:260,easing:"ease-out"});
   },[s.pool.length,tabletop,lowPower]);
   useSeatPlay(feedbackRoot,s,tabletop && !lowPower,muted,replayEpoch);

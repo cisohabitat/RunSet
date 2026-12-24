@@ -1,3 +1,4 @@
+import {readRoom,weekStart} from "../lib/room";
 import {useState} from "react";
 import {useI18n} from "../i18n/I18n";
 import {readRoundHistory} from "../lib/roundHistory";
@@ -27,6 +28,11 @@ export function TableProfile({name,current,restore}:{name:string;current:Favouri
     const p=round.players.find(player=>player.bot===null && player.name===name);
     return p?[p.score]:[];
   })??[];
+  const room=open?readRoom():undefined;
+  const mine=(rounds??[]).filter(r=>r.players.some(p=>!p.bot && p.name===name));
+  const wins=mine.filter(r=>r.players[r.winner]?.bot===null).length;
+  const start=weekStart(new Date());
+  const count=mine.filter(r=>r.at>=start && r.at<=Date.now()).length;
   const best=Math.max(...scores);
   const save=(remove=false)=>{
     try{
@@ -45,11 +51,20 @@ export function TableProfile({name,current,restore}:{name:string;current:Favouri
         <button className="text-button" onClick={()=>save(true)}>{t("Remove favourite")}</button>
       </>}
       {notice && <span role="status">{t(notice)}</span>}
+      <p>{room?.name===name && room.badge} {t("This week · finish three rounds")} · {Math.min(3,count)} / 3 {count>=3 && "✓"}</p>
       {scores.length>0 && <>
+        <p>{t("Rounds won")} · {wins} / {scores.length}</p>
+        <details><summary>{t("Recent rounds")}</summary>
+          {mine.slice(-5).reverse().map(r=><p key={r.id}>{new Date(r.at).toLocaleDateString()} · {r.players.map(p=>p.name+" "+p.score).join(" · ")}</p>)}
+        </details>
+        <details><summary>{t("Achievements")}</summary>
+        {wins>0 && <p>◆ {t("A winning round")}</p>}
+        {scores.length>=5 && <p>◆ {t("Five rounds played")}</p>}
+        {count>=3 && <p>◆ {t("Weekly goal reached")}</p>}
+        </details>
         <p>{t("Recent scores")} · {scores.slice(-5).join(" → ")}</p>
         <p>{t("Best saved score")} · {best}</p>
-        {best>0 && <p>◆ {t("A winning round")}</p>}
-        {scores.length>=5 && <p>◆ {t("Five rounds played")}</p>}
+
       </>}
       <p>{t("Open Quick exercises from Home to play today's puzzle.")}</p>
     </>}

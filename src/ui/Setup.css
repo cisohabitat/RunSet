@@ -142,3 +142,4 @@
 
 .setup fieldset { min-inline-size: 0; }
 .setup .choices { flex-wrap: wrap; }
+.setup-options .difficulty-guide select {min-height:44px; margin:6px; font:inherit; color:var(--ink); background:var(--paper)}

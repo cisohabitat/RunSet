@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- More → Assistance level → Extra guidance keeps What should I do? visible and offers one-tap placement for a unique safe destination. Confirm before drawing is optional. Timers keep running.
 - More → Fit entire table temporarily compacts the board. Toggle it again to restore the preferred zoom. Tiles stay at least 44px wide. Long runs and large boards can still scroll.
 - More → Low power mode (省电模式) skips decorative animations and movement measurements while keeping the board interactive.
 - Settings → Music and volume (音乐和音量) includes optional instrumental music and separate music, effects and voice levels. Music pauses in hidden tabs. Voice volume applies to the next playback.

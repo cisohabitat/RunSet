@@ -25,6 +25,7 @@ import { Tile } from "./Tile";
 import { MoveReview } from "./MoveReview";
 import { MeldInspector } from "./MeldInspector";
 import { HintPreview } from "./HintPreview";
+import { ConfirmDialog } from "./ConfirmDialog";
 import { Companion } from "./Companion";
 import { ReadAloud } from "./ReadAloud";
 import { useTileFeedback } from "./useTileFeedback";
@@ -119,6 +120,15 @@ export function Game({
   const [haptic,setHaptic]=useState(()=>{
     try {return localStorage.getItem("runset.haptic")==="true";} catch {return false;}
   });
+  const [assistance,setAssistance]=useState(()=>{
+    try {return localStorage.getItem("runset.assist")==="true";} catch {return false;}
+  });
+  const [confirmDraw,setConfirmDraw]=useState(()=>{
+    try {return localStorage.getItem("runset.confirmDraw")==="true";} catch {return false;}
+  });
+  const [drawRequest,requestDraw]=useState<GameState>();
+  const drawReady=useRef(0);
+  const askDraw=()=>{drawReady.current=performance.now()+350;requestDraw(s);};
   const [showPlan,setShowPlan]=useState(false);
   const [tidied,setTidied]=useState(false);
   const priorZoom=useRef("100");
@@ -622,7 +632,8 @@ export function Game({
     });
     return ()=>cancelAnimationFrame(frame);
   },[crowded,placement]);
-  const guided=tabletop && board.wide && simpleTable;
+  const assisted=tabletop && board.wide && assistance;
+  const guided=tabletop && board.wide && (simpleTable || assistance);
   const greeting=!myTurn ? "" :
     dirty && !check.valid ? t("Almost there. Let's check the tiles together.") :
     check.valid && check.played.length ? t("Well done! This play is ready.") :
@@ -688,6 +699,7 @@ export function Game({
       data-board-zoom={tabletop ? fitAll?"fit":zoom : undefined}
       data-fit={tabletop && board.wide && (fitAll || zoom==="fit" || (zoom==="100" && s.table.length>=18)) || undefined}
       data-dense={tabletop && board.wide && (s.table.length>=12 || tidied || zoom==="fit") || undefined}
+      data-assisted={assisted || undefined}
       data-guided={guided || undefined}
       data-arranging={board.active || undefined}
       data-digits={tabletop && board.wide ? digits : undefined}
@@ -1253,6 +1265,20 @@ export function Game({
         placeAll={batch?()=>{act({type:"applyPlan",table:batch}); setPlans([]);}:undefined} plans={plans} setPlans={setPlans} key={s.seed+"-"+s.turn} rack={human.rack}
         visible={board.wide && showPlan && !rackHidden} selected={activeSelected} clear={clearSelection}
         play={ids=>move("new",ids)} close={()=>setShowPlan(false)}/> }
+      {drawRequest===s && myTurn && <ConfirmDialog title="Draw and end your turn?"
+        confirmLabel="Draw a tile" onCancel={()=>requestDraw(undefined)}
+        onConfirm={()=>{if(performance.now()<drawReady.current)return;requestDraw(undefined);act({type:"draw"});}}>
+        {dirty?"Drawing restores your unfinished edits and ends your turn.":"Drawing takes one tile and ends your turn."}
+      </ConfirmDialog>}
+      {assisted && <div className="assist-row">
+        <details><summary>{t("What should I do?")}</summary>
+          <p>{t(guidance.message)} {t(guidance.endHelp)}</p>
+        </details>
+        {myTurn && activeSelected.length>0 && destinations.length===1 &&
+          <button className="secondary" onClick={()=>move(destinations[0])}>
+            {destinations[0]==="new"?t("New group or run"):t("Add to meld")+" "+(s.table.findIndex(m=>m.id===destinations[0])+1)}
+          </button>}
+      </div>}
       <div className="player-dock">
         <section
           id={positionCopy ? "copy-player-rack" : "player-rack"}
@@ -1570,7 +1596,8 @@ export function Game({
                       }}>{t("Planning area")}</button>}
                     {tabletop && board.wide && <button className="text-button board-choice"
                       aria-pressed={simpleTable} onClick={()=>{
-                        setSimpleTable(!simpleTable);
+                        setSimpleTable(!simpleTable);setAssistance(false);
+                        try {localStorage.removeItem("runset.assist");}catch{/* Session only. */}
                         try { localStorage.setItem("runset.simpleTable",String(!simpleTable)); }
                         catch { /* Keep this session usable. */ }
                       }}>
@@ -1606,6 +1633,23 @@ export function Game({
                     </>}
                     {tabletop && <button className="text-button board-choice" aria-pressed={twoRows}
                       onClick={()=>{setTwoRows(!twoRows); setExpanded(false)}}>{t("Two-row rack")}</button>}
+                    {tabletop && board.wide && <>
+                      <label className="board-choice board-zoom">{t("Assistance level")}
+                        <select value={assistance?"extra":simpleTable?"simple":"standard"} onChange={e=>{
+                          const mode=e.currentTarget.value;
+                          setAssistance(mode==="extra");setSimpleTable(mode!=="standard");
+                          try {localStorage.setItem("runset.assist",String(mode==="extra"));localStorage.setItem("runset.simpleTable",String(mode!=="standard"));}catch{/* Session only. */}
+                        }}>
+                          <option value="standard">{t("Standard")}</option>
+                          <option value="simple">{t("Simple tabletop")}</option>
+                          <option value="extra">{t("Extra guidance")}</option>
+                        </select>
+                      </label>
+                      <button className="text-button board-choice" aria-pressed={confirmDraw} onClick={()=>{
+                        setConfirmDraw(!confirmDraw);
+                        try{localStorage.setItem("runset.confirmDraw",String(!confirmDraw));}catch{/* Session only. */}
+                      }}>{t("Confirm before drawing")}</button>
+                    </>}
                     {tabletop && <button className="text-button board-choice" aria-pressed={lowPower}
                       onClick={()=>{setLowPower(!lowPower);try{localStorage.setItem("runset.lowPower",String(!lowPower));}catch{/* optional */}}}>{t("Low power mode")}</button>}
                     {tabletop && typeof navigator.vibrate==="function" && <button className="text-button board-choice" aria-pressed={haptic}
@@ -1787,7 +1831,7 @@ export function Game({
                     aria-label={tabletop && myTurn && s.pool.length ? t("Draw a tile")+" ↓" : undefined}
                     data-pile={tabletop && myTurn && s.pool.length ? s.pool.length : undefined}
                     data-coach-target={coachTarget === "draw" || undefined}
-                    onClick={() => act({ type: "draw" })}
+                    onClick={() => tabletop && board.wide && confirmDraw && s.pool.length ? askDraw() : act({ type: "draw" })}
                   >
                     {myTurn ? (
                       <>{t(s.pool.length ? "Draw a tile" : "Pass")} ↓</>

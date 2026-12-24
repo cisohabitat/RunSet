@@ -2,6 +2,14 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Assistance level": "辅助程度",
+  "Extra guidance": "详细引导",
+  "Confirm before drawing": "摸牌前确认",
+  "Draw and end your turn?": "确定要摸牌并结束回合吗？",
+  "Drawing takes one tile and ends your turn.": "摸一张牌后，本回合就结束了。",
+  "Drawing restores your unfinished edits and ends your turn.": "摸牌会撤回本回合的摆牌并结束回合。",
+  "What should I do?": "我该怎么做？",
+  "Add to meld": "加到牌组",
   "Suggest groups": "推荐牌组",
   "Place all": "全部摆上牌桌",
   "Planned points": "计划分数",

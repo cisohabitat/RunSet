@@ -446,3 +446,10 @@
 }
 .game .planning-strip .plan-scroll > strong { flex:none }
 .game .planning-strip .plan-group[data-incomplete] { border:2px dashed var(--red) }
+.game[data-assisted] .assist-row {
+  display:flex; align-items:center; justify-content:space-between; gap:12px; flex:none;
+  & summary, & button { cursor:pointer; font-size:18px; font-weight:700; min-height:48px; padding:10px }
+  & p { position:absolute; z-index:22; left:5vw; bottom:40vh; max-height:35vh; overflow:auto;
+    width:min(90vw,540px); background:var(--paper); color:var(--ink); padding:16px; border:2px solid; border-radius:12px; font-size:20px }
+}
+.game[data-assisted] .turn-tools button, .game[data-assisted] .primary-actions button { min-height:48px }

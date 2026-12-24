@@ -436,3 +436,22 @@ test("rack suggestions survive reload and batch placement is one undo",async({pa
   await click("Undo move");
   await expect(page.locator(".meld")).toHaveCount(6);
 });
+
+test("extra guidance offers one safe destination and draw can be cancelled",async({page})=>{
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),landscapePosition());
+  await page.goto("/");
+  const button=(name:string)=>page.getByRole("button",{name,exact:true});
+  await button("Continue game →").click();
+  const menu=page.locator(".more-actions > summary");
+  await menu.click();
+  await page.getByLabel("Assistance level").selectOption("extra");
+  await button("Confirm before drawing").click();
+  await menu.click();
+  await page.locator('.rack [data-tile-id="3"]').click();
+  await button("Add to meld 1").click();
+  await button("Draw a tile ↓").click();
+  await button("Cancel").click();
+  await expect(page.locator('.table [data-tile-id="3"]')).toHaveCount(1);
+  await expect(page.locator(".assist-row summary")).toBeInViewport();
+});

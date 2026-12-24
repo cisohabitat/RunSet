@@ -52,6 +52,7 @@ test("tabletop moves whole melds visually and plays a tile on free felt", async 
   await page.mouse.move(tile.x+20,tile.y+20); await page.mouse.down();
   await page.mouse.move(red.x+20,red.y+20,{steps:5});
   await expect(page.locator('.board-preview[data-result="complete"] .tile')).toHaveCount(4);
+  await expect(page.locator("[data-drag-fit]").first()).toBeVisible();
   await page.mouse.move(1,1); await page.mouse.up();
   await expect(page.locator(".board-preview")).toHaveCount(0);
   await drag(tile.x+20,tile.y+20,area.x+600,area.y+224);
@@ -393,6 +394,12 @@ test("pinch retains an edit and a two-finger felt tap undoes it",async({page})=>
     }
     throw Error("No empty felt");
   });
+  const blank=(await points())[0];
+  await page.mouse.dblclick(blank.x,blank.y);
+  await expect(page.locator(".game")).toHaveAttribute("data-board-zoom","fit");
+  const again=(await points())[0];
+  await page.mouse.dblclick(again.x,again.y);
+  await expect(page.locator(".game")).toHaveAttribute("data-board-zoom","100");
   for(const zoom of [true,false]){
     const touchPoints=await points();
     await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints});

@@ -684,7 +684,20 @@ export function Game({
   useLayoutEffect(()=>{
     const table=tableRef.current;
     if(!table || !tabletop || !board.wide) return;
-    let start=0, time=0;
+    let start=0, time=0, midX=0,midY=0;
+    let last:{x:number;y:number;time:number}|undefined;
+    const tap=(event:MouseEvent)=>{
+      const previous=last;
+      last=undefined;
+      if(!(event.target instanceof Element) || !event.target.matches(".table,.melds") ||
+        table.querySelector('.board-handle[aria-pressed="true"]')) return;
+      const {clientX:x,clientY:y,timeStamp:time}=event;
+      if(previous && time-previous.time<360 && Math.hypot(x-previous.x,y-previous.y)<28){
+        setFitAll(fit=>!fit);
+        table.scrollTo({top:0,left:0});
+      }else last={x,y,time};
+    };
+    table.addEventListener("click",tap);
     let fingers:Touch[]=[];
     const onEnd=(event:TouchEvent)=>{
       if(event.type==="touchend" && fingers.length===2 && event.timeStamp-time<300 &&
@@ -699,13 +712,17 @@ export function Game({
       if(event.touches.length!==2){start=0; fingers=[]; return;}
       const [a,b]=Array.from(event.touches);
       const distance=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+      const x=(a.clientX+b.clientX)/2,y=(a.clientY+b.clientY)/2;
       if(!start && event.type==="touchstart"){
+        midX=x;midY=y;last=undefined;
         start=distance; time=event.timeStamp;
         fingers=[a,b].every(t=>t.target instanceof Element && t.target.matches(".table,.melds")) ? [a,b] : [];
       }
       if(!start) return;
       if([a,b].some((t,i)=>fingers[i] && Math.hypot(t.clientX-fingers[i].clientX,t.clientY-fingers[i].clientY)>8)) fingers=[];
       if(event.cancelable) event.preventDefault();
+      if(!fingers.length && Math.abs(distance-start)<24) table.scrollBy(midX-x,midY-y);
+      midX=x;midY=y;
       if(Math.abs(distance-start)<48) return;
       const direction=distance>start?1:-1;
       const levels=["fit","100","125","150"];
@@ -714,7 +731,7 @@ export function Game({
     };
     const events=["touchstart","touchmove","touchend","touchcancel"] as const;
     for(const type of events) table.addEventListener(type,pinch,{passive:false});
-    return ()=>{for(const type of events) table.removeEventListener(type,pinch)};
+    return ()=>{table.removeEventListener("click",tap);for(const type of events) table.removeEventListener(type,pinch)};
   },[tabletop,board.wide,s]);
   const overviewShortcut=useRef(false);
   const crowded=tabletop && board.wide && s.table.length>=12;
@@ -1747,6 +1764,7 @@ export function Game({
                       <p>{t("Tap a tile, then tap + under a meld or choose New group or run.")}</p>
                       <p>{t("Tap the magnifying glass to see larger numbers. Use Board zoom to enlarge all melds.")}</p>
                       <p>{t("In Free layout, tap the ⠿ grip, then tap an empty space. Swipe to scroll. Hold a tile briefly before dragging it. Auto arrange puts the melds back in rows.")}</p>
+                      <p>{t("Double-tap empty felt to fit the board or restore zoom. Slide two fingers to pan.")}</p>
                       <p>{t("Double-tap to magnify a tile. Undo reverses one move. Reset restores the turn without a penalty.")}</p>
                       <p>{t("Drop beside a matching tile to start a pair. Leave a gap to keep tiles apart. A green border shows a complete meld.")}</p>
                       <p>{t("Moving a whole meld only changes its position. End turn confirms your play.")}</p>

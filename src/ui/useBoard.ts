@@ -192,6 +192,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     const reset = () => {
       lastFrame=0; previewTarget=undefined;
       cancelAnimationFrame(frame); frame=0; latest=undefined; marker.remove(); marker.replaceChildren(); marker.removeAttribute("style"); delete marker.dataset.result;
+      board.querySelectorAll("[data-drag-fit]").forEach(el=>el.removeAttribute("data-drag-fit"));
       ghost?.remove();
       ghost = undefined;
       if (drag) {
@@ -280,6 +281,11 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
           width:rect.width+"px", height:rect.height+"px", zIndex:"100", transform:"none"});
         game.append(ghost);
         drag.node.classList.add("lifting");
+        if(!drag.card && !drag.node.dataset.planId){
+          const id=Number(drag.node.dataset.tileId);
+          for(const card of cards()) if(card.dataset.meldId && !card.contains(drag.node) &&
+            describe.current(card.dataset.meldId,id).kind==="complete") card.setAttribute("data-drag-fit","");
+        }
         drag.moved = true;
       }
       if (ghost) ghost.style.translate = dx+"px "+dy+"px";

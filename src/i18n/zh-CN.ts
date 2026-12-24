@@ -2,6 +2,9 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Choose tiles from your rack": "先从手牌中选牌", "Place or fix the tiles": "摆牌或调整牌组",
+  "Check and end your turn": "检查牌组并结束回合", "Try on a practice copy": "用副本练习",
+  "Take your time. Tap for help.": "别着急，点一下查看提示。",
   "Double-tap empty felt to fit the board or restore zoom. Slide two fingers to pan.": "双击牌桌空白处可缩放全桌或恢复原比例。双指滑动可平移。",
   "Pin selected at front": "将所选手牌固定在前面", "Unpin rack tiles": "取消固定手牌",
   "Pair · add one tile": "两张牌 · 再添一张",

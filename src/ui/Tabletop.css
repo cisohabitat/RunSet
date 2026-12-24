@@ -449,7 +449,7 @@
 .game[data-assisted] .assist-row {
   display:flex; align-items:center; justify-content:space-between; gap:12px; flex:none;
   & summary, & button { cursor:pointer; font-size:18px; font-weight:700; min-height:48px; padding:10px }
-  & p { position:absolute; z-index:22; left:5vw; bottom:40vh; max-height:35vh; overflow:auto;
+  & .turn-lesson { position:absolute; z-index:22; left:5vw; bottom:40vh; max-height:35vh; overflow:auto;
     width:min(90vw,540px); background:var(--paper); color:var(--ink); padding:16px; border:2px solid; border-radius:12px; font-size:20px }
 }
 .game[data-assisted] .turn-tools button, .game[data-assisted] .primary-actions button { min-height:48px }
@@ -528,7 +528,7 @@
   & strong { flex:none; font-size:18px }
   & span { font-size:16px; line-height:1.4 }
 }
-.game[data-assisted] .assist-row p:lang(zh-CN) { font-size:22px; line-height:1.6 }
+.game[data-assisted] .assist-row .turn-lesson:lang(zh-CN) { font-size:22px; line-height:1.6 }
 .split-preview { display:block; font-variant-numeric:tabular-nums; font-weight:bold; word-spacing:.12em }
 
 .app.playing > .game[data-immersive].table-expanded {
@@ -543,3 +543,11 @@
 }
 .game .rack-tiles .tile[data-pinned] { border-top:4px solid #805016; text-decoration:underline; text-underline-offset:.13em }
 .game[data-arranging] .meld[data-drag-fit] { outline:3px dashed #fff4af; outline-offset:-2px }
+.game .turn-lesson {
+  line-height:1.5;
+  & ol { margin:0; padding-left:1.6em }
+  & [aria-current=step] { font-weight:800; text-decoration:underline; text-underline-offset:4px }
+  & .lesson-fix { border:2px dashed var(--red); padding:6px; margin-block:8px }
+  & .tile-demo { display:flex; gap:4px; flex-wrap:wrap }
+  & p { margin:8px 0; font:inherit }
+}

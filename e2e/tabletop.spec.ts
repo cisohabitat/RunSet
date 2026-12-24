@@ -482,6 +482,10 @@ test("extra guidance offers one safe destination and draw can be cancelled",asyn
   await button("Cancel").click();
   await expect(page.locator('.table [data-tile-id="3"]')).toHaveCount(1);
   await expect(page.locator(".assist-row summary")).toBeInViewport();
+  await page.locator(".assist-row summary").click();
+  await expect(page.locator(".turn-lesson [aria-current]")).toHaveText("Check and end your turn");
+  await button("Try on a practice copy").click();
+  await expect(page.locator("dialog").first()).toBeVisible();
 });
 
 test("assigned joker displays its number and accessible colour",async({page})=>{

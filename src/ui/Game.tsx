@@ -750,6 +750,16 @@ export function Game({
   },[crowded,placement]);
   const assisted=tabletop && board.wide && assistance;
   const guided=tabletop && board.wide && (simpleTable || assistance);
+  const [idle,setIdle]=useState(false);
+  useEffect(()=>{
+    setIdle(false);
+    if(!assisted || !myTurn || s.turnSeconds || practiceRequest) return;
+    const timer=setTimeout(()=>setIdle(true),45000);
+    return ()=>clearTimeout(timer);
+  },[assisted,myTurn,s,selectionKey,practiceRequest]);
+  const problem=assisted && myTurn?s.table.find(m=>!inspectMeld(m.tiles).valid):undefined;
+  const ready=myTurn && check.valid && check.played.length>0;
+  const step=ready?3:activeSelected.length || problem?2:1;
   const greeting=!myTurn ? "" :
     dirty && !check.valid ? t("Almost there. Let's check the tiles together.") :
     check.valid && check.played.length ? t("Well done! This play is ready.") :
@@ -1411,8 +1421,20 @@ export function Game({
       </ConfirmDialog>}
       {assisted && <div className="assist-row">
         <details><summary>{t("What should I do?")}</summary>
-          <p>{t(guidance.message)} {t(guidance.endHelp)}</p>
+          <div className="turn-lesson">
+            {myTurn && <ol>
+              {["Choose tiles from your rack","Place or fix the tiles","Check and end your turn"].map((label,i)=>
+                <li key={label} aria-current={step===i+1?"step":undefined}>{t(label)}</li>)}
+            </ol>}
+            {problem && <div className="lesson-fix">
+              <TileArt ids={problem.tiles}/><strong>{t(explainMeld(problem.tiles))}</strong>
+            </div>}
+            <p>{t(guidance.message)} {t(guidance.endHelp)}</p>
+            {myTurn && <button className="secondary" onClick={e=>setPracticeRequest({source:s,opener:e.currentTarget})}>
+              {t("Try on a practice copy")}</button>}
+          </div>
         </details>
+        {idle && <span role="status">{t("Take your time. Tap for help.")}</span>}
         {myTurn && activeSelected.length>0 && destinations.length===1 &&
           <button className="secondary" onClick={()=>move(destinations[0])}>
             {destinations[0]==="new"?t("New group or run"):t("Add to meld")+" "+(s.table.findIndex(m=>m.id===destinations[0])+1)}

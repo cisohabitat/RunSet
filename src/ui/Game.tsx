@@ -1220,7 +1220,7 @@ export function Game({
         </div>
         {!s.table.length && (
           <div className="empty-table">
-            <span>✳</span>
+            {tabletop && board.wide ? <span className="runset-seal" aria-hidden="true">◆ RunSet ◆</span> : <span>✳</span>}
             <h2>
               {t("Every good game")}
               <br />

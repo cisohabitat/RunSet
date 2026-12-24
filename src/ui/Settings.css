@@ -77,3 +77,6 @@
 }
 .mix summary { cursor:pointer; padding-block:12px; min-height:44px; font-weight:650 }
 .mix input[type=range] { width:min(200px,45vw); height:44px; margin-inline-start:auto }
+.settings-dialog legend { border-inline-start:4px solid var(--accent); padding-inline-start:10px; letter-spacing:.02em }
+.settings-dialog select { border-radius:8px }
+.settings-dialog :lang(zh-CN) { line-break:strict }

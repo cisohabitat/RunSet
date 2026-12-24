@@ -483,3 +483,26 @@
     }
   }
 }
+@media (min-width:960px) and (min-height:600px) and (orientation:landscape) {
+  .game[data-tabletop] {
+    & .empty-table .runset-seal { display:inline-block; font:700 20px Georgia,serif; letter-spacing:.08em; opacity:1 }
+    & .empty-table h2:lang(zh-CN) { font-family:"Songti SC","Noto Serif CJK SC",serif; font-style:normal; font-weight:600 }
+    & .empty-table p { font:600 17px/1.4 var(--font-ui) }
+    & .more-section h3 { border-inline-start:4px solid var(--accent); padding-inline-start:10px; letter-spacing:.025em }
+    & .more-section h3:lang(zh-CN) { letter-spacing:.06em }
+    & .board-choice select { border-radius:9px; padding-inline:8px }
+    & .table-topline { font-variant-numeric:tabular-nums }
+  }
+  @media (forced-colors:none) {
+    :root:not([data-contrast=high]) .game[data-tabletop]:not([data-felt="High Clarity"]) {
+      & .runset-seal { color:#ffe6a9; text-shadow:0 2px 2px #00291d }
+      & .empty-table h2 { text-shadow:0 1px 3px #082618 }
+      & .more-section h3 { border-inline-start-color:#b48a43 }
+      &:not([data-felt="Classic Club"]) .table { background-image:linear-gradient(132deg,#ffffff06,transparent 45%,#001c1914),var(--cloth,radial-gradient(ellipse at 42% 16%,#216d57,#11503f 70%,#0a4035)) }
+    }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .game[data-tabletop]:not([data-low-power]) .runset-seal { animation:seal-arrive 360ms ease-out }
+  }
+}
+@keyframes seal-arrive { from { opacity:.35; translate:0 5px } to { opacity:1; translate:0 } }

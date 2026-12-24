@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- The opening seal and results medallion respect reduced motion. Tabletop menus retain bilingual labels and the selected contrast mode.
 - Assigned jokers show their represented numeral and colour below a star. Selected tiles lift slightly and retain their check mark. Reduced motion disables lift transitions.
 - Last move lists additions and tiles whose groups changed during this visit. Gold marks opponents with three or fewer tiles. More can add three seconds between computer turns in untimed games.
 - More → Assistance level → Extra guidance keeps What should I do? visible and offers one-tap placement for a unique safe destination. Confirm before drawing is optional. Timers keep running.

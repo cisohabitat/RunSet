@@ -271,7 +271,7 @@ export default function App() {
           )
             dispatchBase({ type: "draw", at: Date.now() });
         });
-    }, pace);
+    }, pace + (!game.deadline && document.querySelector("[data-pause-bots]") ? 3000 : 0));
     return () => {
       clearTimeout(timer);
       controller.abort();

@@ -2,6 +2,9 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Last move": "上一步",
+  "Regrouped tiles": "重新组合的牌",
+  "Pause 3 seconds between opponents": "电脑之间暂停三秒",
   "Assistance level": "辅助程度",
   "Extra guidance": "详细引导",
   "Confirm before drawing": "摸牌前确认",

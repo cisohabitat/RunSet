@@ -47,6 +47,8 @@ import {
   type TableOrder,
 } from "../lib/tableOrder";
 import { TableArrangement } from "./TableArrangement";
+import { TileArt } from "./TileFace";
+import { recentTurns, type PublicTurn } from "../lib/recentTurns";
 import { useRecentTurns } from "./useRecentTurns";
 const RecentTurns = lazy(() => import("./RecentTurns"));
 const PositionPractice = lazy(() =>
@@ -506,6 +508,11 @@ export function Game({
     saveOrder("manual",ids);
   };
   const planIdentity=[s.seed,s.match?.round,s.turn].join("/");
+  const [pauseBots,setPauseBots]=useState(()=>{
+    try{return localStorage.getItem("runset.pauseBots")==="true";}catch{return false;}
+  });
+  const [lastMove,showLastMove]=useState(false);
+  const latestMove=recentTurns(s,replayEpoch).at(-1);
   const [plans,setPlans]=useState<number[][]>(()=>{
     if(!tabletop || !myTurn) return [];
     try {
@@ -700,6 +707,7 @@ export function Game({
       data-fit={tabletop && board.wide && (fitAll || zoom==="fit" || (zoom==="100" && s.table.length>=18)) || undefined}
       data-dense={tabletop && board.wide && (s.table.length>=12 || tidied || zoom==="fit") || undefined}
       data-assisted={assisted || undefined}
+      data-pause-bots={tabletop && board.wide && pauseBots && s.players[(s.current+s.players.length-1)%s.players.length].bot && s.turn>1 || undefined}
       data-guided={guided || undefined}
       data-arranging={board.active || undefined}
       data-digits={tabletop && board.wide ? digits : undefined}
@@ -805,6 +813,7 @@ export function Game({
                 <div
                   className={`opponent ${x === p ? "is-turn" : ""}`}
                   title={tabletop && x===p ? t(["Taking a careful look.","Weighing up the options.","Looking for a clever play."][i]):undefined}
+                  data-near-win={tabletop && x.rack.length<=3 || undefined}
                   data-seat={["north","west","east"][i]}
                   key={x.name}
                 >
@@ -934,6 +943,13 @@ export function Game({
               setImmersive(next); setRackHidden(false); setTableView(next?"wide":"normal");
               try {sessionStorage.setItem("runset.focus",String(next));} catch { /* Session only. */ }
             }}>{t(immersive && tableView==="wide" && !rackHidden?"Exit focus":"Focus")}</button>}
+      {tabletop && board.wide && s.turn>1 && s.log.length>0 && <div className="last-play">
+        <button className="text-button" aria-expanded={lastMove} onClick={()=>showLastMove(!lastMove)}>{t("Last move")}</button>
+        {lastMove && <div className="last-copy">
+          <p>{t(s.log.at(-1)!)}</p>
+          {latestMove && latestMove.turn===s.turn-1 && <LatestChanges frame={latestMove}/>}
+        </div>}
+      </div>}
           <label className="view-picker">
             <span className="view-picker-label">{t("View")}</span>
             <select
@@ -1042,9 +1058,9 @@ export function Game({
       >
         {tabletop && tableView === "wide" && <div className="seat-strip">
           {s.players.filter(x=>x.bot).map((x,i)=>
-            <span key={i} className="strip-seat" data-seat-index={i} aria-current={x===p ? "true" : undefined}>
+            <span key={i} className="strip-seat" data-near-win={x.rack.length<=3 || undefined} data-seat-index={i} aria-current={x===p ? "true" : undefined}>
               <span aria-hidden="true">{x===p ? "▶ " : ["✳ ","◈ ","✦ "][i]}</span>
-              {x.name} · {x.rack.length}{t(" tiles")}
+              {x.name} · <b>{x.rack.length}{t(" tiles")}</b>
               {x===p && <span> · {t("Taking a turn")}</span>}
             </span>)}
           <span className="strip-pool">{s.pool.length} {t("in the pool")}</span>
@@ -1650,6 +1666,11 @@ export function Game({
                         try{localStorage.setItem("runset.confirmDraw",String(!confirmDraw));}catch{/* Session only. */}
                       }}>{t("Confirm before drawing")}</button>
                     </>}
+                    {tabletop && board.wide && <button className="text-button board-choice" disabled={!!s.deadline}
+                      aria-pressed={pauseBots} onClick={()=>{
+                        setPauseBots(!pauseBots);
+                        try{localStorage.setItem("runset.pauseBots",String(!pauseBots));}catch{/* optional */}
+                      }}>{t("Pause 3 seconds between opponents")}</button>}
                     {tabletop && <button className="text-button board-choice" aria-pressed={lowPower}
                       onClick={()=>{setLowPower(!lowPower);try{localStorage.setItem("runset.lowPower",String(!lowPower));}catch{/* optional */}}}>{t("Low power mode")}</button>}
                     {tabletop && typeof navigator.vibrate==="function" && <button className="text-button board-choice" aria-pressed={haptic}
@@ -1915,4 +1936,18 @@ function MeldTarget({
 }) {
   const touch = useTouchClick(onActivate);
   return <button {...props} {...touch} />;
+}
+
+function LatestChanges({frame}:{frame:PublicTurn}){
+  const {t}=useI18n();
+  const rearranged=frame.after.flatMap(m=>m.tiles.filter(id=>{
+    const original=frame.before.find(g=>g.tiles.includes(id));
+    return original && (original.tiles.some(x=>!m.tiles.includes(x)) ||
+      m.tiles.some(x=>!original.tiles.includes(x) && !frame.added.includes(x)));
+  }));
+  return <>
+    {frame.added.length>0 && <><strong>{t("Added tiles:")}</strong><TileArt ids={frame.added}/></>}
+    {rearranged.length>0 && <><strong>{t("Regrouped tiles")}</strong><TileArt ids={rearranged}/></>}
+    {!rearranged.length && !frame.added.length && t("Public table unchanged")}
+  </>;
 }

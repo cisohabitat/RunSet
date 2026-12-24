@@ -303,6 +303,9 @@ test("opponent draws animate a face-down back across a turn change",async({page}
   await page.locator(".primary-actions button").first().click();
   await expect(page.locator("html")).toHaveAttribute("data-flight",/seat-play/,{timeout:10000});
   expect(await page.locator("html").getAttribute("data-flight")).not.toContain("data-tile-id");
+  await page.getByRole("button",{name:"Last move"}).click();
+  await expect(page.locator(".last-copy")).toContainText("Public table unchanged");
+  await expect(page.locator(".opponent[data-near-win]")).toHaveCount(1);
 });
 
 test("a two-finger pinch zooms the board without selecting tiles",async({page})=>{

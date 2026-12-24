@@ -371,7 +371,7 @@
     position:absolute; top:calc(4px + env(safe-area-inset-top)); left:calc(6px + env(safe-area-inset-left));
     z-index:7; background:var(--paper); border-radius:16px; padding-inline:6px;
     box-shadow:0 3px 8px #0004;
-    && > :not(.focus-felt,.board-clock) { display:none }
+    && > :not(.focus-felt,.board-clock,.last-play) { display:none }
     & .board-clock .board-expiry { display:none }
   }
   & > .table.expanded-table {
@@ -453,3 +453,14 @@
     width:min(90vw,540px); background:var(--paper); color:var(--ink); padding:16px; border:2px solid; border-radius:12px; font-size:20px }
 }
 .game[data-assisted] .turn-tools button, .game[data-assisted] .primary-actions button { min-height:48px }
+.game[data-tabletop] [data-near-win] {
+  outline:2px solid #c78b24; outline-offset:-2px;
+  &::before { content:"!"; font-weight:800; color:#422900; background:#ffdc83; border-radius:50%; padding:0 6px }
+}
+.game[data-tabletop] .last-play {
+  position:relative; z-index:8;
+  & > button { min-height:44px; padding:8px; border-radius:12px; background:var(--paper); box-shadow:0 2px 5px #0004 }
+  & .last-copy { position:fixed; left:5vw; top:30vh; width:min(440px,85vw); max-height:42vh;
+    overflow:auto; background:var(--paper); color:var(--ink); border-radius:12px; padding:12px; box-shadow:0 3px 12px #0005 }
+  & .tile-demo { flex-wrap:wrap }
+}

@@ -492,3 +492,24 @@ test("a player can restore a favourite without changing the game",async({page})=
   await expect(page.getByText("Favourite removed")).toBeVisible();
   expect(await saved()).toBe(before);
 });
+
+test("interface presets keep the deal and difficulty intact",async({page})=>{
+  const game=landscapePosition();
+  game.players[0].melded=false;
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),game);
+  await page.goto("/");
+  await page.getByRole("button",{name:"Continue game →"}).click();
+  const saved=()=>page.evaluate(()=>localStorage.getItem("runset.save.v1"));
+  const before=await saved();
+  for(const name of ["Easy","Expert","Classic"]){
+    await page.locator(".more-actions > summary").click();
+    const panel=page.locator(".preset-list");
+    if(!await panel.evaluate(el=>(el as HTMLDetailsElement).open)) await panel.locator("summary").click();
+    await panel.getByRole("button",{name:new RegExp(name+" interface")}).click();
+    if(name==="Easy") await expect(page.locator(".turn-status-copy")).toContainText("Still needed 30");
+    if(name==="Expert") await expect(page.locator(".focus-felt")).toBeVisible();
+    if(name==="Classic") await expect(page.locator(".view-picker select")).toHaveValue("normal");
+    expect(await saved()).toBe(before);
+  }
+});

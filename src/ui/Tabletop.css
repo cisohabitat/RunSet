@@ -519,3 +519,12 @@
   & .melds { row-gap:14px }
   & .meld .meld-tiles { padding-block:3px }
 }
+.game .preset-list { width:100% }
+.game .preset-list summary { cursor:pointer; min-height:48px; padding:10px; font-weight:700 }
+.game .preset-list button {
+  display:flex; width:100%; align-items:center; gap:16px; min-height:60px;
+  padding:10px; background:var(--soft); color:var(--ink); border-radius:10px; margin-block:6px; text-align:start;
+  & strong { flex:none; font-size:18px }
+  & span { font-size:16px; line-height:1.4 }
+}
+.game[data-assisted] .assist-row p:lang(zh-CN) { font-size:22px; line-height:1.6 }

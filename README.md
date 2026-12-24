@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- More → Playing style applies Easy (large numerals, reminders and draw confirmation), Classic (standard view) or Expert (compact Focus). The presets change the interface only. Opponent difficulty and Classic rules stay the same.
 - View → Focus hides idle meld controls. Select a tile or use keyboard focus to reveal them. More has shortcuts to Help, Tiles and Game.
 - See [Tabletop 4 checks](docs/TABLETOP_4_QA.md) for the Classic review, inventory stress tests and browser verification.
 - More → Game details → Table profile saves and restores a favourite by player name and pointer type on this browser. Recent scores and milestones use matching local history (up to 30 saved rounds). Home → Quick exercises opens the optional daily puzzle.

@@ -510,6 +510,20 @@ export function Game({
     saveOrder("manual",ids);
   };
   const planIdentity=[s.seed,s.match?.round,s.turn].join("/");
+  const setPreset=(mode:"easy"|"classic"|"expert")=>{
+    const easy=mode==="easy", focus=mode==="expert";
+    setSimpleTable(easy); setAssistance(easy); setConfirmDraw(easy);
+    setDigits(easy?"largest":"auto");
+    setImmersive(focus); setRackHidden(false); setTableView(focus?"wide":"normal");
+    setFitAll(false); setTidied(false); chooseZoom(focus?"fit":"100");
+    const menu=feedbackRoot.current?.querySelector<HTMLDetailsElement>(".more-actions");
+    if(menu) menu.open=false;
+    try {
+      sessionStorage.setItem("runset.focus",String(focus));
+      for(const [key,value] of Object.entries({simpleTable:easy,assist:easy,confirmDraw:easy,numerals:easy?"largest":"auto"}))
+        localStorage.setItem("runset."+key,String(value));
+    } catch { /* Preserve in-memory choices. */ }
+  };
   const [pauseBots,setPauseBots]=useState(()=>{
     try{return localStorage.getItem("runset.pauseBots")==="true";}catch{return false;}
   });
@@ -1280,6 +1294,8 @@ export function Game({
                 : `Opening meld: ${check.points} / 30 points`
               : `${p.name} is finding a move…`,
           )}
+          {guided && myTurn && !p.melded && check.points<30 &&
+            <strong> · {t("Still needed")} {30-check.points}</strong>}
           {myTurn && !check.valid && (dirty || check.played.length > 0) && (
             <span className="warning">{t(check.reason)}</span>
           )}
@@ -1471,6 +1487,14 @@ export function Game({
                         section?.querySelector("h3")?.scrollIntoView({block:"start"});
                       }}>{t(["Help","Tiles","Game"][i])}</button>)}
                   </nav>}
+                  {tabletop && board.wide && <details className="preset-list">
+                    <summary>{t("Playing style")}</summary>
+                    {(["easy","classic","expert"] as const).map((mode,i)=>
+                      <button key={mode} onClick={()=>setPreset(mode)}>
+                        <strong>{t(["Easy interface","Classic interface","Expert interface"][i])}</strong>
+                        <span>{t(["Large numbers, guidance and draw confirmation","Standard layout and optional help","Focus view and compact spacing"][i])}</span>
+                      </button>)}
+                  </details>}
                   {onBreak && (
                     <>
                       <button

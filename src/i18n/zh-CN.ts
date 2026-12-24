@@ -2,6 +2,14 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Playing style": "操作模式",
+  "Easy interface": "简易",
+  "Classic interface": "经典",
+  "Expert interface": "专业",
+  "Large numbers, guidance and draw confirmation": "大号数字、步骤提示和摸牌确认",
+  "Standard layout and optional help": "常规布局，按需查看提示",
+  "Focus view and compact spacing": "专注视图，紧凑排列",
+  "Still needed": "还差分数",
   "Table shortcuts": "牌桌快捷入口",
   Help: "帮助",
   Tiles: "牌组",

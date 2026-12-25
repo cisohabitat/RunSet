@@ -1,6 +1,7 @@
 # Contributor and agent guidance
 
 ## Tabletop controls
+- Focus shows a small selection menu by the last selected tile. When exactly one destination completes a legal turn it offers that move. Free layout and Extra guidance keep their dedicated controls. More groups shortcuts under Help, Tiles and Game.
 - Use a light keyboard focus outline on dark wood and a dark one on Tea House, with an opposite-colour outer edge.
 - Landscape Tabletop uses inset rails, woven felt and theme-matched wooden racks without reducing tile targets. High Clarity, forced colours and Low power retain their simpler finishes.
 - [Tabletop 7 release review](docs/TABLETOP_7_QA.md) documents the gesture, setup, guidance, bot and motion checks. Keep the Chinese touch cancellation and reload checks alongside the 106-tile and extended-session suites.

@@ -248,6 +248,7 @@ export function Game({
       }
     });
   const viewButton = useRef<HTMLSelectElement>(null);
+  const actionBubble=useRef<HTMLDivElement>(null);
   const [quiet,setQuiet]=useState(false);
   const [folded,foldRack]=useState(false);
   const [rackHidden, setRackHidden] = useState(false);
@@ -805,6 +806,28 @@ export function Game({
       }
     }catch{ /* Keep existing preferences. */ }
   },[s.seed]);
+  const floating=immersive && tableView==="wide" && tabletop && board.wide && !rackHidden &&
+    !tucked && !assisted && !board.active && myTurn && !!selectionKey;
+  useLayoutEffect(()=>{
+    const bubble=actionBubble.current, root=feedbackRoot.current;
+    if(!floating || !bubble || !root) return;
+    const tile=root.querySelector<HTMLElement>('[data-tile-id="'+activeSelected.at(-1)+'"]');
+    if(!tile) return;
+    const place=()=>{
+      const box=tile.getBoundingClientRect(),surface=tile.closest(".rack-tiles,.table")?.getBoundingClientRect();
+      if(!surface || box.bottom<=surface.top || box.top>=surface.bottom || box.right<=surface.left || box.left>=surface.right){
+        bubble.style.visibility="hidden";return;
+      }
+      bubble.style.visibility="visible";
+      const top=box.top-bubble.offsetHeight-10;
+      bubble.style.top=(top<70?box.bottom+8:top)+"px";
+      bubble.style.left=Math.max(8,Math.min(innerWidth-bubble.offsetWidth-8,box.left+(box.width-bubble.offsetWidth)/2))+"px";
+    };
+    place();
+    window.addEventListener("resize",place);
+    root.addEventListener("scroll",place,true);
+    return ()=>{window.removeEventListener("resize",place);root.removeEventListener("scroll",place,true);};
+  },[floating,selectionKey,s]);
   const guided=tabletop && board.wide && (simpleTable || assistance);
   const [idle,setIdle]=useState(false);
   useEffect(()=>{
@@ -1529,6 +1552,12 @@ export function Game({
             {destinations[0]==="new"?t("New group or run"):t("Add to meld")+" "+(s.table.findIndex(m=>m.id===destinations[0])+1)}
           </button>}
       </div>}
+      {floating && <div className="tile-actions" ref={actionBubble} role="group" aria-label={t("Selected tiles")}>
+        {destinations.length===1 && <button className="secondary" onClick={()=>move(destinations[0])}>
+          <span aria-hidden="true">＋ </span>{destinations[0]==="new"?t("Place selected"):t("Add to meld")+" "+(s.table.findIndex(m=>m.id===destinations[0])+1)}
+        </button>}
+        <button className="text-button" onClick={clearSelection}><span aria-hidden="true">× </span>{t("Clear")} ({activeSelected.length})</button>
+      </div>}
       <div className="player-dock">
         <section
           id={positionCopy ? "copy-player-rack" : "player-rack"}
@@ -1696,7 +1725,7 @@ export function Game({
                         const section=e.currentTarget.closest("details")?.querySelectorAll<HTMLElement>(".more-section")[i];
                         section?.querySelector<HTMLElement>("h3")?.focus({preventScroll:true});
                         section?.querySelector("h3")?.scrollIntoView({block:"start"});
-                      }}>{t(["Help","Tiles","Game"][i])}</button>)}
+                      }}><span aria-hidden="true">{["?","▦","⚙"][i]}</span> {t(["Help","Tiles","Game"][i])}</button>)}
                   </nav>}
                   {tabletop && board.wide && <details className="preset-list">
                     <summary>{t("Playing style")}</summary>

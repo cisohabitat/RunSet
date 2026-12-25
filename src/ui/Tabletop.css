@@ -644,3 +644,11 @@
     }
   }
 }
+.game .tile-actions {
+  display:flex; position:fixed; z-index:14; gap:4px; padding:4px;
+  border-radius:14px; background:var(--paper); color:var(--ink);
+  border:1px solid var(--line); box-shadow:0 3px 12px #1b10074d;
+  & button { font-size:17px; min-height:44px; padding-inline:12px }
+}
+.game:has(.more-actions[open],.last-play > button[aria-expanded=true]) .tile-actions { display:none }
+.game .menu-jump button span { display:inline-grid; place-items:center; font-size:18px; margin-right:5px }

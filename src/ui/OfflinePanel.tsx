@@ -92,9 +92,9 @@ export default function OfflinePanel({
     if (!import.meta.env.PROD || !("serviceWorker" in navigator))
       setReadiness("unavailable");
     if (import.meta.env.PROD && "serviceWorker" in navigator)
-      navigator.serviceWorker
-        .register("/sw.js")
+      (navigator.onLine ? navigator.serviceWorker.register("/sw.js") : navigator.serviceWorker.getRegistration())
         .then((value) => {
+          if(!value) throw Error("Offline registration unavailable");
           reg = value;
           if (cancelled) return;
           setRegistration(reg);
@@ -104,7 +104,7 @@ export default function OfflinePanel({
           });
           reg.addEventListener("updatefound", change);
           change();
-          void reg.update().catch(() => {});
+          if(navigator.onLine) void reg.update().catch(() => {});
         })
         .catch(() => {
           if (!cancelled) {

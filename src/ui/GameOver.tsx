@@ -1,6 +1,7 @@
+import {completedRound,readRoundHistory} from "../lib/roundHistory";
 import "./GameOverFeedback.css";
 import { Companion } from "./Companion";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useRecentTurns } from "./useRecentTurns";
 const RoundHistory = lazy(() => import("./RoundHistory"));
 const RecentTurns = lazy(() => import("./RecentTurns"));
@@ -33,6 +34,12 @@ export function GameOver({
   useRecentTurns(game, replayEpoch);
   const scores = results(game),
     winner = scores.find((p) => p.winner)!;
+  const me=scores.find(x=>!x.bot)!;
+  const [cleared,setCleared]=useState(false);
+  const id=completedRound(game).id;
+  const personal=readRoundHistory().rounds?.flatMap(round=>
+    round.id===id?[]:round.players.filter(x=>!x.bot && x.name===me.name).map(x=>x.score));
+  const best=personal?.length?Math.max(...personal,me.score):undefined;
   const champion = matchWinner(game);
   const summary = roundSummary(game);
   const classic = game.rules === "classic-2025";
@@ -74,6 +81,15 @@ export function GameOver({
         <p>{t(summary.winnerExplanation)}</p>
         {summary.tieBreak && <p>{t(summary.tieBreak)}</p>}
       </section>
+      <details className="round-summary highlights">
+        <summary>{t("Round highlights")}</summary>
+        <p>{t("Your score")} · {signed(me.score)}</p>
+        {!cleared && best!==undefined && <p>{t("Best score for this name in recent local rounds")} · {signed(best)}
+          {best===me.score && " ★"}</p>}
+        <p>{t("Turns played")} · {blocked ? Math.max(1,game.turn-1) : game.turn}</p>
+        <p>{t("Largest final group or run")} · {Math.max(0,...game.table.map(m=>m.tiles.length))}</p>
+        <p>{t("Joker points left in your rack")} · {me.rack.filter(id=>tiles[id].joker).length*30}</p>
+      </details>
       <section className="scoring-guide" aria-label={t("How scoring works")}>
         <h2>{t("How the scores work")}</h2>
         <p>
@@ -240,7 +256,7 @@ export function GameOver({
       <Suspense fallback={null}>
         <RecentTurns game={game} epoch={replayEpoch} />
       </Suspense>
-      <Suspense fallback={null}><RoundHistory /></Suspense>
+      <Suspense fallback={null}><RoundHistory onCleared={()=>setCleared(true)} /></Suspense>
       <button className="secondary" onClick={onPractice}>
         {t("Try quick practice")}
       </button>

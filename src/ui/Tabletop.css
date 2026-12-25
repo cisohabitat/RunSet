@@ -656,3 +656,6 @@
 .game[data-tabletop] .meld[data-kind=group] .meld-tiles { border-bottom:2px dotted #ead3a1 }
 .game[data-arranging] .meld:has([data-preview-out]) { outline:2px dashed #ffc86b; outline-offset:-2px }
 .game[data-arranging] .meld .tile[data-preview-out] { opacity:.42 }
+.game .closing-alert { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.game .meet-seats summary { min-height:44px; cursor:pointer; padding-block:10px; font-weight:700 }
+.game .meet-seats p { font-size:18px; line-height:1.5 }

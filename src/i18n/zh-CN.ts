@@ -2,6 +2,17 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "May save a joker when plays are equal.": "出牌张数相同时，可能留着万能牌。",
+  "May extend more sets when plays are equal.": "出牌张数相同时，可能给更多牌组加牌。",
+  "May favour higher points when plays are equal.": "出牌张数相同时，可能优先出分值高的牌。",
+  "Meet the players": "认识牌友",
+  "Three tiles or fewer": "只剩三张或更少",
+  "Joker points left in your rack": "手中剩余万能牌的分值",
+  "Largest final group or run": "结束时最大牌组的张数",
+  "Turns played": "回合数",
+  "Best score for this name in recent local rounds": "此名字在本机最近几局的最高分",
+  "Your score": "你的得分",
+  "Round highlights": "本局亮点",
   "Spoken cues this game":"本局语音提醒",
   "No automatic speech":"不自动播报",
   "My turn only":"只提醒轮到我",

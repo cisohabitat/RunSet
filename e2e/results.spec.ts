@@ -103,6 +103,8 @@ for (const [device, width, height, dark, reading] of [
       });
       const s = finish();
       await load(page, s, locale, reading);
+      await page.getByText(t("Round highlights"),{exact:true}).click();
+      await expect(page.locator(".highlights")).toContainText(t("Your score"));
       await expect(
         page.getByLabel(t("Why the round ended"), { exact: true }),
       ).toContainText(

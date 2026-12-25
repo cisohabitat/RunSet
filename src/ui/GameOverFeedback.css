@@ -104,3 +104,4 @@
   .game-over.celebrate .eyebrow { animation:result-arrive 380ms ease-out }
 }
 @keyframes result-arrive { from { translate:0 4px; opacity:.4 } to { translate:0; opacity:1 } }
+.game-over .highlights summary { min-height:44px; padding:10px; font-size:20px; font-weight:700; cursor:pointer }

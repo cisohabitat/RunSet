@@ -3,7 +3,7 @@ import { clearRoundHistory, readRoundHistory } from "../lib/roundHistory";
 import { roundHistoryView, type HistoryLevel } from "../lib/roundHistoryView";
 import { useI18n } from "../i18n/I18n";
 import "./RoundHistory.css";
-export default function RoundHistory() {
+export default function RoundHistory({onCleared}:{onCleared?:()=>void}) {
   const { t, locale } = useI18n(),
     [history, setHistory] = useState<ReturnType<
       typeof readRoundHistory
@@ -215,6 +215,7 @@ export default function RoundHistory() {
                     setBusy(false);
                     setError(!ok);
                     if (ok) {
+                      onCleared?.();
                       setHistory(readRoundHistory());
                       setLevel("all");
                       setConfirm(false);

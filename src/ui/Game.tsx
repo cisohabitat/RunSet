@@ -890,6 +890,8 @@ export function Game({
     !human.melded ? t("Open with at least thirty points from your rack.") :
     hint && !hint.table && s.pool.length && !dirty ? t("You can draw a tile if you like.") :
     t("Your turn. Take your time.");
+  const closing=s.players.filter(x=>x.bot && x.rack.length<=3)
+    .map(x=>x.name+" · "+x.rack.length+t(" tiles")).join(" / ");
   const companionText=[greeting,t(guidance.compactMessage)].filter(Boolean).join(" ");
   const voice=useTurnVoice(tabletop && !muted && !practiceRequest,planIdentity,turnStage,t(guidance.compactMessage));
   const newMeldTouch = useTouchClick(() => move("new"));
@@ -1310,6 +1312,7 @@ export function Game({
         aria-label={t("Table melds")}
         tabIndex={0}
       >
+        {tabletop && <span className="closing-alert" role="status">{closing && t("Three tiles or fewer")+" · "+closing}</span>}
         {tabletop && tableView === "wide" && <div className="seat-strip">
           {s.players.filter(x=>x.bot).map((x,i)=>
             <span key={i} className="strip-seat" data-near-win={x.rack.length<=3 || undefined} data-seat-index={i} aria-current={x===p ? "true" : undefined}>
@@ -1893,6 +1896,17 @@ export function Game({
                       </p>
                     </details>
 
+                    {tabletop && <details className="meet-seats">
+                      <summary>{t("Meet the players")}</summary>
+                      {s.players.filter(x=>x.bot).map((x,i)=><p key={i}>
+                        <strong>{x.name}</strong> · {t(x.bot!)} · {x.rack.length}{t(" tiles")}
+                        {x===p && " · "+t("Taking a turn")}<br/>
+                        {t(["Atlas","电脑小兰"].includes(x.name)?"May favour higher points when plays are equal.":
+                          ["Cleo","电脑老陈"].includes(x.name)?"May extend more sets when plays are equal.":
+                          ["Juniper","电脑阿明"].includes(x.name)?"May save a joker when plays are equal.":"")}
+                      </p>)}
+                      {closing && <p>{t("Three tiles or fewer")} · {closing}</p>}
+                    </details>}
                     {tabletop && board.wide && (!guided || (immersive && tableView==="wide")) && <details className="help-step">
                       <summary>{t("Help me")}</summary>
                       <Companion text={companionText} voice={voice} muted={muted} example={exampleText}/>

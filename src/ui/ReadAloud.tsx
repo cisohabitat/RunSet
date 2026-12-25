@@ -1,3 +1,4 @@
+import { watchNarration } from "./narrationEvents";
 import {level} from "../lib/level";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/I18n";
@@ -49,10 +50,7 @@ function DeviceReadAloud({
       cancel();
       setSpeaking(false);
     };
-    const details = group.current?.closest("details");
-    const close = () => {
-      if (!details?.open) leave();
-    };
+    const unwatch = watchNarration(group.current, leave);
     // Calling getVoices also asks browsers with a delayed voice list to load it.
     try {
       if (supported) window.speechSynthesis.getVoices();
@@ -61,12 +59,11 @@ function DeviceReadAloud({
     }
     document.addEventListener("visibilitychange", hide);
     window.addEventListener("pagehide", leave);
-    details?.addEventListener("toggle", close);
     return () => {
       cancel();
       document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("pagehide", leave);
-      details?.removeEventListener("toggle", close);
+      unwatch();
     };
   }, [text, locale, supported]);
   const listen = () => {
@@ -126,6 +123,7 @@ function DeviceReadAloud({
     <div
       ref={group}
       className="read-aloud"
+      data-reading={speaking}
       role="group"
       aria-label={t("Read aloud")}
     >

@@ -1,3 +1,4 @@
+import { watchNarration } from "./narrationEvents";
 import {level} from "../lib/level";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/I18n";
@@ -44,18 +45,14 @@ export function RecordedGuide({
     const hidden = () => {
       if (document.hidden) leave();
     };
-    const details = group.current?.closest("details");
-    const close = () => {
-      if (!details?.open) leave();
-    };
+    const unwatch = watchNarration(group.current, leave);
     document.addEventListener("visibilitychange", hidden);
     window.addEventListener("pagehide", leave);
-    details?.addEventListener("toggle", close);
     return () => {
       cancel();
       document.removeEventListener("visibilitychange", hidden);
       window.removeEventListener("pagehide", leave);
-      details?.removeEventListener("toggle", close);
+      unwatch();
     };
   }, [src]);
   const listen = () => {

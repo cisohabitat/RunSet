@@ -893,7 +893,10 @@ export function Game({
   const closing=s.players.filter(x=>x.bot && x.rack.length<=3)
     .map(x=>x.name+" · "+x.rack.length+t(" tiles")).join(" / ");
   const companionText=[greeting,t(guidance.compactMessage)].filter(Boolean).join(" ");
-  const voice=useTurnVoice(tabletop && !muted && !practiceRequest,planIdentity,turnStage,t(guidance.compactMessage));
+  const voice = useTurnVoice(
+    tabletop && !muted && !practiceRequest && !activeSelected.length,
+    planIdentity, turnStage, t(guidance.compactMessage),
+  );
   const newMeldTouch = useTouchClick(() => move("new"));
   const drop = (e: React.DragEvent, target: string) => {
     e.preventDefault();

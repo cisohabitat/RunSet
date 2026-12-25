@@ -722,3 +722,84 @@ test("tabletop redo restores a draft and a different move clears the branch",asy
   await expect(page.getByRole("button",{name:"Redo move"})).toHaveCount(0);
   await expect(page.locator('.rack [data-tile-id="4"]')).toBeVisible();
 });
+
+test("Mandarin examples stop when Help closes or a new reminder starts", async ({page}) => {
+  await mockSpeech(page);
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(game => {
+    localStorage.setItem("runset.simpleTable","true");
+    localStorage.setItem("runset.language","zh-CN");
+    localStorage.setItem("runset.save.v1",JSON.stringify(game));
+    // Hold the clip open until the player stops it.
+    const Native = window.Audio;
+    (window as any).Audio = function(src:string) {
+      const audio = new Native(src);
+      if (src?.includes("/audio/")) {
+        audio.play = async () => { (window as any).__playingClip = src; };
+        audio.pause = () => { (window as any).__playingClip = null; };
+      }
+      return audio;
+    };
+  },landscapePosition());
+  await page.goto("/");
+  await page.getByRole("button",{name:"继续游戏 →"}).click();
+  const help=page.locator(".help-step > summary");
+  await help.click();
+  const example=page.locator(".companion details");
+  await example.locator("summary").click();
+  await example.locator(".voice-picker select").selectOption("recorded");
+  const play=example.locator(".read-aloud-actions button").first();
+  const playing=()=>page.evaluate(()=>(window as any).__playingClip);
+  await play.click();
+  await expect.poll(playing).toContain("-zh-CN.mp3");
+  await help.click();
+  await expect.poll(playing).toBeNull();
+  await help.click();
+  await play.click();
+  await expect.poll(playing).toContain("-zh-CN.mp3");
+  await page.locator(".companion > .narration-choice").getByRole("button",{name:"听一听提示"}).click();
+  await expect.poll(playing).toBeNull();
+  await expect(page.locator(".companion [data-reading=true]")).toHaveCount(1);
+  await help.click();
+  await expect.poll(()=>page.evaluate(()=>(window as any).__speech.active)).toBeNull();
+});
+
+test("turn tips wait for a selection to finish and stop on page exit", async ({page})=>{
+  await mockSpeech(page);
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(game=>{
+    localStorage.setItem("runset.simpleTable","true");
+    localStorage.setItem("runset.save.v1",JSON.stringify(game));
+  },landscapePosition());
+  await page.goto("/");
+  await page.getByRole("button",{name:"Continue game →"}).click();
+  const help=page.locator(".help-step > summary");
+  await help.click();
+  await page.getByLabel("Spoken cues this game").selectOption("tips");
+  const spoken=()=>page.evaluate(()=>(window as any).__speech.spoken.length);
+  await expect.poll(spoken).toBe(1);
+  await help.click();
+  const sound=async(enabled:boolean)=>{
+    await page.getByRole("button",{name:"Settings",exact:true}).click();
+    await page.getByLabel("Sound effects",{exact:true}).setChecked(enabled);
+    await page.locator(".settings-heading").getByRole("button",{name:"Done"}).click();
+  };
+  await sound(false);
+  expect(await page.evaluate(()=>(window as any).__speech.active)).toBeNull();
+  await sound(true);
+  const tile=(id:number)=>page.locator(`.rack [data-tile-id="${id}"]`);
+  await tile(3).click();
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now()+1000));
+  await page.locator(".new-meld").click();
+  await tile(4).click();
+  await expect(tile(4)).toHaveAttribute("aria-pressed","true");
+  // Wait beyond the unfinished-play cue delay while still choosing tiles.
+  await page.clock.runFor(1500);
+  expect(await spoken()).toBe(1);
+  await tile(4).click();
+  await page.clock.runFor(1500);
+  await expect.poll(spoken).toBe(2);
+  await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
+  expect(await page.evaluate(()=>(window as any).__speech.active)).toBeNull();
+});

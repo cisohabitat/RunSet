@@ -1,0 +1,525 @@
+{
+  "generatedAt": "2026-12-25T01:39:15.934Z",
+  "startedAt": "2026-12-25T01:38:52.658Z",
+  "complete": true,
+  "environment": {
+    "node": "v24.22.3",
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+    "platform": "linux",
+    "logicalCpuCount": 5,
+    "hostLoadAtStart": [
+      0.92,
+      0.39,
+      0.15
+    ],
+    "engineFingerprint": {
+      "bot": "1ee39f40cf6442105b962993e957cbb2de456bf66240a60999775d4f5a5fccdb",
+      "solver": "61e0884daad2113665328b428d941c49060838b1aa4fe93495be2a934b5a5a61",
+      "game": "0ccb12edb0fdaa43291e33fade49af9142c87036ee9a176e1c40d457dcf68d56",
+      "meld": "cbfd5cc54492e2ee5cf748f93b8baedbf0f9258691bf8a2b76b1d5a97c5f20f1",
+      "tiles": "8a4a02afe5ae158d97fddead9e2242ddc951867ed6d3a88845455026cee7b6a7"
+    }
+  },
+  "method": {
+    "mode": "pairs",
+    "personalities": true,
+    "firstSeed": 9367,
+    "seeds": 1,
+    "assignments": [
+      [
+        "easy",
+        "normal"
+      ],
+      [
+        "easy",
+        "hard"
+      ],
+      [
+        "normal",
+        "easy"
+      ],
+      [
+        "normal",
+        "hard"
+      ],
+      [
+        "hard",
+        "easy"
+      ],
+      [
+        "hard",
+        "normal"
+      ]
+    ],
+    "planningBudgetMs": 380,
+    "effectiveWorkBudgetMs": 240,
+    "productionRedaction": true,
+    "drawReview": false,
+    "evaluatorFingerprint": "f5b214a5e893338130d98b8754997ec6b828aa8f395cf151c38de392e07b37cb",
+    "description": "All ordered seat assignments for each seeded deal, sequentially on one host. Same-input validated Normal baselines detect opening opportunities and compare post-opening Hard positions. Baseline calls are excluded from actual-plan latency. Original submitted plans are checked before reducer fallback. No bot strategy is modified."
+  },
+  "summary": {
+    "easy": {
+      "gamesPlayed": 4,
+      "wins": 0,
+      "winRate": 0,
+      "moves": 215,
+      "plays": 49,
+      "draws": 166,
+      "passes": 0,
+      "tilesPlayed": 169,
+      "rejectedPlans": 0,
+      "rejectionReasons": {},
+      "tilesPerPlay": 3.45,
+      "openingPersonalTurns": {
+        "count": 4,
+        "p50": 1,
+        "p95": 1
+      },
+      "meanRemainingPoints": 103.75,
+      "latencyMs": {
+        "p50": 0.73,
+        "p95": 1.81,
+        "p99": 3.73,
+        "max": 6.8
+      },
+      "plansOver400Ms": 0,
+      "knownOpeningOpportunities": {
+        "turns": 4,
+        "missed": 0
+      }
+    },
+    "normal": {
+      "gamesPlayed": 4,
+      "wins": 2,
+      "winRate": 0.5,
+      "moves": 194,
+      "plays": 78,
+      "draws": 116,
+      "passes": 0,
+      "tilesPlayed": 163,
+      "rejectedPlans": 0,
+      "rejectionReasons": {},
+      "tilesPerPlay": 2.09,
+      "openingPersonalTurns": {
+        "count": 4,
+        "p50": 1,
+        "p95": 1
+      },
+      "meanRemainingPoints": 22.5,
+      "latencyMs": {
+        "p50": 1.05,
+        "p95": 3.56,
+        "p99": 126.71,
+        "max": 240.07
+      },
+      "plansOver400Ms": 0,
+      "knownOpeningOpportunities": {
+        "turns": 4,
+        "missed": 0
+      }
+    },
+    "hard": {
+      "gamesPlayed": 4,
+      "wins": 4,
+      "winRate": 1,
+      "moves": 186,
+      "plays": 79,
+      "draws": 107,
+      "passes": 0,
+      "tilesPlayed": 163,
+      "rejectedPlans": 0,
+      "rejectionReasons": {},
+      "tilesPerPlay": 2.06,
+      "openingPersonalTurns": {
+        "count": 4,
+        "p50": 1,
+        "p95": 1
+      },
+      "meanRemainingPoints": 0,
+      "latencyMs": {
+        "p50": 82.52,
+        "p95": 240.03,
+        "p99": 240.27,
+        "max": 240.28
+      },
+      "plansOver400Ms": 0,
+      "knownOpeningOpportunities": {
+        "turns": 4,
+        "missed": 0
+      }
+    }
+  },
+  "hardVsNormal": {
+    "compared": 182,
+    "normalBaselineRejected": 0,
+    "moreTiles": 46,
+    "sameTiles": 136,
+    "fewerTiles": 0,
+    "baselineCouldEmptyRack": 1,
+    "missedBaselineFinishes": 0,
+    "latencyWhenBaselineCouldEmptyRackMs": {
+      "p50": 1.67,
+      "p95": 1.67,
+      "p99": 1.67,
+      "max": 1.67
+    }
+  },
+  "games": [
+    {
+      "seed": 9367,
+      "seating": [
+        "easy",
+        "normal"
+      ],
+      "winner": "normal",
+      "moves": 114,
+      "ending": "rack-empty",
+      "lowestRackTie": false,
+      "remainingPoints": {
+        "easy": 143,
+        "normal": 0
+      },
+      "openingPersonalTurns": {
+        "easy": 1,
+        "normal": 1
+      },
+      "remainingTiles": {
+        "easy": 15,
+        "normal": 0
+      },
+      "actualActions": {
+        "easy": {
+          "plays": 12,
+          "draws": 45,
+          "passes": 0,
+          "tilesPlayed": 44,
+          "knownOpeningTurns": 1,
+          "missedKnownOpenings": 0
+        },
+        "normal": {
+          "plays": 24,
+          "draws": 33,
+          "passes": 0,
+          "tilesPlayed": 47,
+          "knownOpeningTurns": 1,
+          "missedKnownOpenings": 0
+        }
+      },
+      "latencyMs": {
+        "easy": {
+          "p50": 1.01,
+          "p95": 3.2,
+          "p99": 6.8,
+          "max": 6.8
+        },
+        "normal": {
+          "p50": 1.63,
+          "p95": 4.85,
+          "p99": 126.71,
+          "max": 126.71
+        }
+      }
+    },
+    {
+      "seed": 9367,
+      "seating": [
+        "easy",
+        "hard"
+      ],
+      "winner": "hard",
+      "moves": 102,
+      "ending": "rack-empty",
+      "lowestRackTie": false,
+      "remainingPoints": {
+        "easy": 69,
+        "hard": 0
+      },
+      "openingPersonalTurns": {
+        "easy": 1,
+        "hard": 1
+      },
+      "remainingTiles": {
+        "easy": 9,
+        "hard": 0
+      },
+      "actualActions": {
+        "easy": {
+          "plays": 12,
+          "draws": 39,
+          "passes": 0,
+          "tilesPlayed": 44,
+          "knownOpeningTurns": 1,
+          "missedKnownOpenings": 0
+        },
+        "hard": {
+          "plays": 20,
+          "draws": 31,
+          "passes": 0,
+          "tilesPlayed": 45,
+          "knownOpeningTurns": 1,
+          "missedKnownOpenings": 0
+        }
+      },
+      "latencyMs": {
+        "easy": {
+          "p50": 0.65,
+          "p95": 1.8,
+          "p99": 1.97,
+          "max": 1.97
+        },
+        "hard": {
+          "p50": 82.12,
+          "p95": 240.13,
+          "p99": 240.28,
+          "max": 240.28
+        }
+      }
+    },
+    {
+      "seed": 9367,
+      "seating": [
+        "normal",
+        "easy"
+      ],
+      "winner": "normal",
+      "moves": 111,
+      "ending": "rack-empty",
+      "lowestRackTie": false,
+      "remainingPoints": {
+        "normal": 0,
+        "easy": 86
+      },
+      "openingPersonalTurns": {
+        "normal": 1,
+        "easy": 1
+      },
+      "remainingTiles": {
+        "normal": 0,
+        "easy": 13
+      },
+      "actualActions": {
+        "normal": {
+          "plays": 20,
+          "draws": 36,
+          "passes": 0,
+          "tilesPlayed": 50,
+          "knownOpeningTurns": 1,
+          "missedKnownOpenings": 0
+        },
+        "easy": {
+          "plays": 13,
+          "draws": 42,
+          "passes": 0,
+          "tilesPlayed": 43,
+          "knownOpeningTurns": 1,
+          "missedKnownOpenings": 0
+        }
+      },
+      "latencyMs": {
+        "normal": {
+          "p50": 1.03,
+          "p95": 3.95,
+          "p99": 240.07,
+          "max": 240.07
+        },
+        "easy": {
+          "p50": 0.73,
+          "p95": 1.26,
+          "p99": 1.61,
+          "max": 1.61
+        }
+      }
+    },
+    {
+      "seed": 9367,
+      "seating": [
+        "normal",
+        "hard"
+      ],
+      "winner": "hard",
+      "moves": 92,
+      "ending": "rack-empty",
+      "lowestRackTie": false,
+      "remainingPoints": {
+        "normal": 24,
+        "hard": 0
+      },
+      "openingPersonalTurns": {
+        "normal": 1,
+        "hard": 1
+      },
+      "remainingTiles": {
+        "normal": 2,
+        "hard": 0
+      },
+      "actualActions": {
+        "normal": {
+          "plays": 20,
+          "draws": 26,
+          "passes": 0,
+          "tilesPlayed": 38,
+          "knownOpeningTurns": 1,
+          "missedKnownOpenings": 0
+        },
+        "hard": {
+          "plays": 20,
+          "draws": 26,
+          "passes": 0,
+          "tilesPlayed": 40,
+          "knownOpeningTurns": 1,
+          "missedKnownOpenings": 0
+        }
+      },
+      "latencyMs": {
+        "normal": {
+          "p50": 0.8,
+          "p95": 1.36,
+          "p99": 1.46,
+          "max": 1.46
+        },
+        "hard": {
+          "p50": 85.6,
+          "p95": 240.1,
+          "p99": 240.17,
+          "max": 240.17
+        }
+      }
+    },
+    {
+      "seed": 9367,
+      "seating": [
+        "hard",
+        "easy"
+      ],
+      "winner": "hard",
+      "moves": 105,
+      "ending": "rack-empty",
+      "lowestRackTie": false,
+      "remainingPoints": {
+        "hard": 0,
+        "easy": 117
+      },
+      "openingPersonalTurns": {
+        "hard": 1,
+        "easy": 1
+      },
+      "remainingTiles": {
+        "hard": 0,
+        "easy": 16
+      },
+      "actualActions": {
+        "hard": {
+          "plays": 21,
+          "draws": 32,
+          "passes": 0,
+          "tilesPlayed": 46,
+          "knownOpeningTurns": 1,
+          "missedKnownOpenings": 0
+        },
+        "easy": {
+          "plays": 12,
+          "draws": 40,
+          "passes": 0,
+          "tilesPlayed": 38,
+          "knownOpeningTurns": 1,
+          "missedKnownOpenings": 0
+        }
+      },
+      "latencyMs": {
+        "hard": {
+          "p50": 77.95,
+          "p95": 240.04,
+          "p99": 240.09,
+          "max": 240.09
+        },
+        "easy": {
+          "p50": 0.64,
+          "p95": 1.55,
+          "p99": 3.73,
+          "max": 3.73
+        }
+      }
+    },
+    {
+      "seed": 9367,
+      "seating": [
+        "hard",
+        "normal"
+      ],
+      "winner": "hard",
+      "moves": 71,
+      "ending": "rack-empty",
+      "lowestRackTie": false,
+      "remainingPoints": {
+        "hard": 0,
+        "normal": 66
+      },
+      "openingPersonalTurns": {
+        "hard": 1,
+        "normal": 1
+      },
+      "remainingTiles": {
+        "hard": 0,
+        "normal": 7
+      },
+      "actualActions": {
+        "hard": {
+          "plays": 18,
+          "draws": 18,
+          "passes": 0,
+          "tilesPlayed": 32,
+          "knownOpeningTurns": 1,
+          "missedKnownOpenings": 0
+        },
+        "normal": {
+          "plays": 14,
+          "draws": 21,
+          "passes": 0,
+          "tilesPlayed": 28,
+          "knownOpeningTurns": 1,
+          "missedKnownOpenings": 0
+        }
+      },
+      "latencyMs": {
+        "hard": {
+          "p50": 240.01,
+          "p95": 240.02,
+          "p99": 240.02,
+          "max": 240.02
+        },
+        "normal": {
+          "p50": 0.91,
+          "p95": 1.81,
+          "p99": 3.01,
+          "max": 3.01
+        }
+      }
+    }
+  ],
+  "rejectionExamples": [],
+  "slowPlanExamples": [],
+  "normalBaselineChecks": {
+    "compared": 194,
+    "rejected": 0
+  },
+  "baselineRejectionExamples": [],
+  "missedFinishExamples": [],
+  "checks": {
+    "completedRounds": 6,
+    "all106TilesConserved": true,
+    "allCompletedTablesLegal": true,
+    "allSubmittedPlansLegal": true,
+    "allPlanningInputsUnchanged": true,
+    "allNormalBaselinePlansLegal": true,
+    "allRoundActionAccounting": true
+  },
+  "limitations": [
+    "Node timing on this CPU is not physical iPhone/iPad performance.",
+    "1 distinct deals per format; seat-swapped rounds sharing a deal are correlated.",
+    "Time-bounded search may choose different moves under different host load; seeded deals alone do not reproduce scores exactly.",
+    "A bot round win is not a measurement of human enjoyment or beginner accessibility.",
+    "This sample does not cover four-player games or long multi-round matches.",
+    "Known opening opportunities and post-opening Hard finishes use one validated Normal baseline, not an exhaustive optimal search or a strength ranking."
+  ]
+}

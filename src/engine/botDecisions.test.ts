@@ -69,3 +69,21 @@ it("the winning extension decision is independent of unseen rack and pool alloca
   expect(JSON.stringify(hidden)).toBe(before);
   conserved(hidden);
 });
+
+it("uses two public run ends to empty the rack without reading other hands",()=>{
+  const s=fixture([55],[{id:"red",tiles:[0,1,2,3]},{id:"blue",tiles:[26,27,28,29]}],true);
+  s.players[s.current].bot="hard";
+  const other=s.players[1-s.current];
+  Object.defineProperty(other,"rack",{get(){throw Error("private rack");},enumerable:false});
+  const plan=planBot(s);
+  expect(plan.some(m=>[3,29,55].every(id=>m.tiles.includes(id)))).toBe(true);
+});
+it("replaces a public joker to create a fresh group from a rack pair",()=>{
+  const s=fixture([1,34,60],[{id:"red",tiles:[0,104,2]}],true);
+  s.players[s.current].bot="hard";
+  const table=planBot(s);
+  const draft=reducer(s,{type:"applyPlan",table});
+  expect(turnCheck(draft).valid).toBe(true);
+  expect(draft.players[s.current].rack).toHaveLength(0);
+  conserved(draft);
+});

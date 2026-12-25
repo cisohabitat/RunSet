@@ -1,6 +1,8 @@
 # RunSet
 
 ## Tabletop controls
+- Hard and the empty-pool fallback try borrowing two public tiles or replacing a joker for a fresh meld. Equal gains use personality preferences. Empty-pool searches rotate the starting tile each orbit. The 7 ms search fits inside the existing work cap.
+- docs/TABLETOP_7_MIXED.json and docs/TABLETOP_7_PAIRS.json cover seed 9367 at 380 ms. All 12 seat orders completed with zero rejected plans and a 241.22 ms maximum on the recorded host. One earlier 20 ms smoke run stalled. All three rotations of that seed completed at production budget. These correlated trials cannot establish relative strength or rule out stalls.
 - My game room → Playing style offers Relaxed (no timer), Classic, Advanced and My saved table. Save favourite in Table profile to retain Focus, confirmation, zoom, rows, theme, numerals and help by name and device type. Presets never change bot difficulty.
 - Extra assistance offers recorded examples in English and Mandarin under What should I do? Two-tile drafts show possible completions. Why this works can read a live hint using the device voice. With Extra assistance and draw confirmation enabled, Place hint opens a preview before applying.
 - Focus → ▼ hides the turn controls for more felt. Use ▲ to restore them. Selecting tiles, editing the table or changing turns brings the controls back. The clock and Exit focus remain visible.

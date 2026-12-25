@@ -102,6 +102,66 @@ function improveExtensions(
     }
   return best;
 }
+/** Try two public donors before broad partitioning. Both residual melds
+ * must survive. In particular a replaceable joker can join a fresh pair. */
+function bridgeRepair(s:GameState,base:Meld[],deadline:number):Meld[]{
+  const stop=Math.min(deadline,performance.now()+7);
+  const actor=s.players[s.current];
+  const used=new Set(base.flatMap(m=>m.tiles));
+  const left=actor.rack.filter(id=>!used.has(id));
+  if(!left.length || performance.now()>=stop) return base;
+  const donors:{index:number;id:number;rest:number[];cost?:number}[]=[];
+  let best=base, count=0;
+  let key="bridge-"+s.turn;
+  while(base.some(m=>m.id===key)) key+="-";
+  for(const [index,m] of base.entries()){
+    for(const id of m.tiles){
+      if(performance.now()>=stop) return best;
+      const rest=m.tiles.filter(t=>t!==id);
+      if(inspectMeld(rest).valid) donors.push({index,id,rest});
+      if(!tiles[id].joker) continue;
+      for(const cost of left){
+        if(performance.now()>=stop) return best;
+        if(!tiles[cost].joker && inspectMeld([...rest,cost]).valid)
+          donors.unshift({index,id,rest:[...rest,cost],cost});
+      }
+    }
+  }
+  // Rotate the first public donor on later empty-pool orbits.
+  if(!s.pool.length && donors.length>1){
+    const offset=Math.floor(s.turn/s.players.length)%donors.length;
+    donors.push(...donors.splice(0,offset));
+  }
+  const consider=(group:number[],a:typeof donors[number],b?:typeof donors[number])=>{
+    const gain=group.filter(id=>!used.has(id)).length+Number(a.cost!==undefined)+Number(b?.cost!==undefined);
+    if(gain<count || !inspectMeld(group).valid) return;
+    const table=base.map((m,i)=>i===a.index?{...m,tiles:a.rest}:i===b?.index?{...m,tiles:b.rest}:m);
+    table.push({id:key,tiles:group});
+    if(!legalPlan(s,table)) return;
+    if(gain>count || extensionPreference(actor.name,actor.rack,base,table)>extensionPreference(actor.name,actor.rack,base,best)){
+      best=table; count=gain;
+    }
+  };
+  for(const [i,a] of donors.entries()){
+    for(const [j,id] of left.entries()){
+      if(a.cost===id) continue;
+      if(a.cost!==undefined) for(const other of left.slice(j+1)){
+        if(performance.now()>=stop) return best;
+        if(other!==a.cost) consider([a.id,id,other],a);
+        if(count===left.length) return best;
+      }
+      for(let k=i+1;k<donors.length;k++){
+        if(performance.now()>=stop) return best;
+        const b=donors[k];
+        if(a.index===b.index || b.cost===id || (b.cost!==undefined && b.cost===a.cost)) continue;
+        consider([a.id,b.id,id],a,b);
+        if(count===left.length) return best;
+      }
+    }
+  }
+  return best;
+}
+
 /** Look for small rack repairs before repartitioning an entire board.
  * Unrelated public melds and already-played rack tiles remain intact. Timeout
  * retains the best validated plan; every candidate uses the full turn validator.
@@ -237,6 +297,8 @@ export function planBot(s: GameState, budget = 380): Meld[] {
   if (p.rack.every((id) => table.some((m) => m.tiles.includes(id))))
     return table;
   if (p.melded && (p.bot === "hard" || emptyPoolFallback)) {
+    table = bridgeRepair(s,table,deadline);
+    if (p.rack.every(id=>table.some(m=>m.tiles.includes(id)))) return table;
     table = localRepair(s, table, deadline);
     if (p.rack.every((id) => table.some((m) => m.tiles.includes(id))))
       return table;

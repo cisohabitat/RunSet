@@ -41,6 +41,7 @@ export function Setup({
     [difficulty, setDifficulty] = useState<Difficulty>(
       initial?.difficulty ?? "easy",
     );
+  const [style,setStyle]=useState("");
   const [room,setRoom]=useState(readRoom);
   const [badge,setBadge]=useState("");
   const [first,setFirst]=useState(0);
@@ -59,6 +60,10 @@ export function Setup({
       <form
         onSubmit={(e) => {
           e.preventDefault();
+          try{
+            if(style) sessionStorage.setItem("runset.nextStyle",JSON.stringify({style,name:name.trim(),at:Date.now()}));
+            else sessionStorage.removeItem("runset.nextStyle");
+          }catch{ /* Optional preferences. */ }
           onStart(
             name.trim() || (locale === "zh-CN" ? "你" : "You"),
             bots,
@@ -215,7 +220,7 @@ export function Setup({
               </label>
               <select
                 id="turn-timer"
-                value={turnSeconds}
+                value={turnSeconds} disabled={style==="easy"}
                 onChange={(e) =>
                   setTurnSeconds(Number(e.target.value) as 0 | 60 | 120)
                 }
@@ -236,6 +241,20 @@ export function Setup({
             </fieldset>
             <details className="difficulty-guide">
               <summary>{t("My game room")}</summary>
+              <label>{t("Playing style")}
+                <select value={style} onChange={e=>{
+                  const value=e.target.value;
+                  setStyle(value);
+                  if(value==="easy"){setTurnSeconds(0);setCoach(true);}
+                  if(value==="expert") setCoach(false);
+                }}>
+                  <option value="">{t("Keep current view")}</option>
+                  <option value="easy">{t("Relaxed · untimed with guidance")}</option>
+                  <option value="classic">{t("Classic · balanced controls")}</option>
+                  <option value="expert">{t("Advanced · Focus")}</option>
+                  <option value="saved">{t("My saved table")}</option>
+                </select>
+              </label>
               <label>{t("First opponent")}
                 <select value={first} onChange={e=>setFirst(Number(e.target.value))}>
                   {names.map((n,i)=><option value={i} key={n}>{n}</option>)}
@@ -248,13 +267,13 @@ export function Setup({
                 </select>
               </label>
               <button className="secondary" disabled={!name.trim()} type="button" onClick={()=>{
-                const saved={name:name.trim(),bots,difficulty,target,classicRounds,turnSeconds,coach,first,badge};
+                const saved={name:name.trim(),bots,difficulty,target,classicRounds,turnSeconds,coach,first,badge,style};
                 try{localStorage.setItem(roomKey,JSON.stringify(saved));setRoom(saved);setNotice("Favourite saved");}
                 catch{setNotice("Could not save favourite");}
               }}>{t("Save game setup")}</button>
               {room && <>
                 <button type="button" className="secondary" onClick={()=>{
-                  setName(room.name);setBots(room.bots);setDifficulty(room.difficulty);
+                  setStyle(room.style??"");setName(room.name);setBots(room.bots);setDifficulty(room.difficulty);
                   setTarget(room.target);setClassicRounds(room.classicRounds);setTurnSeconds(room.turnSeconds);
                   setCoach(room.coach);setFirst(room.first);setBadge(room.badge);setNotice("Favourite restored");
                 }}>{t("Restore game setup")} · {room.badge} {room.name}</button>
@@ -277,7 +296,7 @@ export function Setup({
               type="button"
               className="secondary"
               onClick={() => {
-                setFirst(0);setBots(1);
+                setStyle("");setFirst(0);setBots(1);
                 setDifficulty("easy");
                 setTarget(0);
                 setClassicRounds(undefined);

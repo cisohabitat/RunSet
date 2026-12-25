@@ -5,7 +5,7 @@ import "./GameLayout.css";
 import "./Tabletop.css";
 import { useSeatPlay } from "./useSeatPlay";
 import { useBoard } from "./useBoard";
-import { TableProfile, finishes } from "./TableProfile";
+import { TableProfile, finishes,readFavourite,type Favourite } from "./TableProfile";
 import { PlanningStrip } from "./PlanningStrip";
 import "./GameStates.css";
 import { useI18n } from "../i18n/I18n";
@@ -762,6 +762,39 @@ export function Game({
     return ()=>cancelAnimationFrame(frame);
   },[crowded,placement]);
   const assisted=tabletop && board.wide && assistance;
+  const restoreProfile=(f:Favourite)=>{
+    if(f.focus!==undefined){
+      setImmersive(f.focus);setTableView(f.focus?"wide":"normal");setRackHidden(false);
+      try{sessionStorage.setItem("runset.focus",String(f.focus));}catch{/* session only */}
+    }
+    if(f.confirm!==undefined){
+      setConfirmDraw(f.confirm);
+      try{localStorage.setItem("runset.confirmDraw",String(f.confirm));}catch{/* session only */}
+    }
+    setFelt(f.felt);setDigits(f.digits);chooseZoom(f.zoom);setTidied(false);
+    changeLayout({rows:f.rows});setExpanded(false);setLowPower(f.lowPower);
+    setSimpleTable(f.simple);setAssistance(f.extra);
+    try{
+      for(const [key,value] of Object.entries({felt:f.felt,numerals:f.digits,lowPower:f.lowPower,simpleTable:f.simple,assist:f.extra}))
+        localStorage.setItem("runset."+key,String(value));
+    }catch{/* Apply to current visit. */}
+
+  };
+  useLayoutEffect(()=>{
+    if(!coaching || embedded || positionCopy || s.turn!==1) return;
+    try{
+      const next=JSON.parse(sessionStorage.getItem("runset.nextStyle")??"null");
+      if(!next || (next.name && next.name!==human.name) || !(s.seed>=next.at && s.seed-next.at<5000)) return;
+      sessionStorage.removeItem("runset.nextStyle");
+      setBoardStyle(true);localStorage.setItem("runset.boardStyle","tabletop");
+      if(next.style==="saved"){
+        const f=readFavourite(human.name);
+        if(f) restoreProfile(f);
+      }else if(["easy","classic","expert"].includes(next.style)){
+        setPreset(next.style);
+      }
+    }catch{ /* Keep existing preferences. */ }
+  },[s.seed]);
   const guided=tabletop && board.wide && (simpleTable || assistance);
   const [idle,setIdle]=useState(false);
   useEffect(()=>{
@@ -2014,16 +2047,8 @@ export function Game({
                   >
                     <h3 tabIndex={-1}>{t("Game details")}</h3>
                     {tabletop && board.wide && <TableProfile name={human.name}
-                      current={{felt,digits,zoom,rows:layout.rows,lowPower,simple:simpleTable,extra:assistance}}
-                      restore={f=>{
-                        setFelt(f.felt);setDigits(f.digits);chooseZoom(f.zoom);setTidied(false);
-                        changeLayout({rows:f.rows});setExpanded(false);setLowPower(f.lowPower);
-                        setSimpleTable(f.simple);setAssistance(f.extra);
-                        try{
-                          for(const [key,value] of Object.entries({felt:f.felt,numerals:f.digits,lowPower:f.lowPower,simpleTable:f.simple,assist:f.extra}))
-                            localStorage.setItem("runset."+key,String(value));
-                        }catch{/* Apply to current visit. */}
-                      }}/>}
+                      current={{felt,digits,zoom,rows:layout.rows,lowPower,simple:simpleTable,extra:assistance,focus:immersive && tableView==="wide",confirm:confirmDraw}}
+                      restore={restoreProfile}/>}
                     {s.match && (
                       <details className="compact-match-scores">
                         <summary>{t("Match scores")}</summary>

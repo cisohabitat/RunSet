@@ -2,6 +2,8 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Keep current view": "沿用当前布局", "Relaxed · untimed with guidance": "轻松 · 不计时，有提示",
+  "Classic · balanced controls": "经典 · 常规操作", "Advanced · Focus": "进阶 · 专注模式", "My saved table": "我保存的牌桌",
   "You will also preview hints before placing them.": "按提示摆牌前，也会先让您预览。",
   "See and hear an example": "看例子，听讲解", "Look for the matching tile on your rack.": "手牌中有合适的牌，找一找。",
   "Show turn controls": "显示操作栏", "Hide turn controls": "收起操作栏",

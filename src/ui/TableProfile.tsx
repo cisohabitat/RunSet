@@ -4,7 +4,7 @@ import {useI18n} from "../i18n/I18n";
 import {readRoundHistory} from "../lib/roundHistory";
 
 export const finishes=["Classic Club","Imperial Jade","Midnight","Tea House","High Clarity"];
-export type Favourite={felt:string;digits:string;zoom:string;rows:number;lowPower:boolean;simple:boolean;extra:boolean};
+export type Favourite={felt:string;digits:string;zoom:string;rows:number;lowPower:boolean;simple:boolean;extra:boolean;focus?:boolean;confirm?:boolean};
 function slot(name:string){
   const device=matchMedia("(pointer:coarse)").matches?"touch":"desktop";
   return "runset.favourite."+device+"."+name;
@@ -12,7 +12,7 @@ function slot(name:string){
 export function readFavourite(name:string):Favourite|undefined{
   try{
     const f=JSON.parse(localStorage.getItem(slot(name))??"null");
-    if(f && finishes.includes(f.felt) && ["auto","large","largest"].includes(f.digits) &&
+    if(f && [f.focus,f.confirm].every(v=>v===undefined || typeof v==="boolean") && finishes.includes(f.felt) && ["auto","large","largest"].includes(f.digits) &&
       ["fit","100","125","150"].includes(f.zoom) && [0,1,2,3].includes(f.rows) &&
       [f.simple,f.extra,f.lowPower].every(v=>typeof v==="boolean")) return f;
   }catch{ /* Ignore an unavailable or invalid preference. */ }

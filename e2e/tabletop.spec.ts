@@ -566,6 +566,8 @@ test("game room restores a local preset and seats the chosen opponent",async({pa
   await page.getByText("More game options",{exact:true}).click();
   await page.getByText("My game room",{exact:true}).click();
   await page.getByLabel("First opponent").selectOption("2");
+  await page.getByLabel("Playing style").selectOption("easy");
+  await expect(page.locator("#turn-timer")).toHaveValue("0");
   await page.getByLabel("Profile picture").selectOption("🐼");
   await click("Save game setup");
   await page.reload();
@@ -574,7 +576,9 @@ test("game room restores a local preset and seats the chosen opponent",async({pa
   await page.getByText("My game room",{exact:true}).click();
   await click("Restore game setup · 🐼 Lin");
   await expect(page.locator("#name")).toHaveValue("Lin");
+  await expect(page.getByLabel("Playing style")).toHaveValue("easy");
   await page.getByRole("button",{name:/Deal the tiles/}).click();
+  await expect(page.locator(".game")).toHaveAttribute("data-assisted","true");
   await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem("runset.save.v1")??"null")?.players.find((p:{bot:string|null})=>p.bot).name)).toBe("Cleo");
 });
 

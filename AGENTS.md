@@ -1,6 +1,7 @@
 # Contributor and agent guidance
 
 ## Tabletop controls
+- Lesson examples separate rack tiles from table groups. Joker replacement and reuse have distinct examples. Opening arithmetic, turn changes, draws and Reset show the outcome of each action.
 - [Tabletop 8 release checks](docs/TABLETOP_8_QA.md) cover practice, spoken assistance, saved tables, bot samples and the separate iPad WebKit extended-session job.
 - After reload, Home loads asynchronously. Wait for the saved game controls before deleting or continuing a game.
 - Home → Preview saved table shows only public groups and runs. Play favourite table uses your saved room and asks before replacing a game. Settings can enable Simple home, Comfortable reading and Higher contrast together.

@@ -1,3 +1,5 @@
+import {translator} from "../src/i18n/translate";
+import messages from "../src/i18n/zh-CN";
 import { test, expect } from "@playwright/test";
 test("practice gives immediate corrections and highlights the destination", async ({
   page,
@@ -57,19 +59,37 @@ test("a completed lesson leads to a coached real game and explainable hints", as
   ).toBeVisible();
 });
 
-test("worked examples explain the opening, joker and split without playing",async({page})=>{
+for(const locale of ["en","zh-CN"] as const)
+test(`${locale}: worked examples explain the opening, joker and split without playing`,async({page})=>{
+  const t=locale==="en"?(s:string)=>s:translator(messages);
+  await page.addInitScript(language=>localStorage.setItem("runset.language",language),locale);
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
-  const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
-  await page.getByRole("button",{name:"Learn to play"}).click();
+  const click=(name:string)=>page.getByRole("button",{name:t(name),exact:true}).click();
+  await page.getByRole("button",{name:t("Learn to play")}).click();
   for(const [lesson,count] of [["Basics",1],["Jokers",2],["Rearranging",2]] as const){
     if(lesson!=="Basics")await click(lesson);
     const board=page.locator(".table");
     const before=await board.innerText();
     await click("Show me this step");
     await click("Show result");
+    expect(await page.locator(".lesson-demo").evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
     await expect(page.locator(".lesson-demo .tile-demo")).toHaveCount(count);
+    if(lesson==="Jokers"){
+      await expect(page.locator(".lesson-demo .demo-rack .tile")).toHaveCount(2);
+      await expect(page.locator(".lesson-demo .demo-rows:first-of-type .tile").last()).toHaveClass(/joker/);
+    }
     await click("Back to practice");
     expect(await board.innerText()).toBe(before);
+    if(lesson==="Jokers"){
+      await page.locator('.rack [data-tile-id="4"]').click();
+      await page.locator("[data-meld-id=practice-wild] .meld-target").click();
+      await click("Show me this step");
+      await expect(page.locator(".lesson-demo .demo-rack .tile")).toHaveCount(2);
+      await click("Show result");
+      await expect(page.locator(".lesson-demo .demo-rack")).toHaveCount(0);
+      await expect(page.locator(".lesson-demo .tile-demo").last().locator(".tile")).toHaveCount(3);
+      await click("Back to practice");
+    }
   }
 });

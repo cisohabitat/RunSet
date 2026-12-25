@@ -6,6 +6,9 @@
   & h2 { margin-block:8px }
   & p { font-size:20px; line-height:1.55; margin-block:12px }
   & .demo-rows { display:flex; flex-wrap:wrap; gap:16px; background:#124d3e; padding:12px; border-radius:12px }
+  & strong { display:block; font-size:18px; margin-block:8px 4px }
+  & .demo-rack { background:#794727 }
+  & .demo-note { font-weight:700 }
   & .tile-demo { margin:0; display:flex; gap:3px; flex-wrap:wrap }
   & .tile { width:40px; min-width:40px; height:56px; font-size:22px }
 }

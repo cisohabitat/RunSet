@@ -388,7 +388,7 @@ function GuidedTutorial({
             </p>
           )}
           {storageNotice && <p role="status">{t(storageNotice)}</p>}
-          {!finished && <LessonDemo lesson={lesson} step={step}/>}
+          {!finished && <LessonDemo lesson={lesson} step={step} jokerReplaced={jokerReplaced}/>}
         </div>
         {finished && lesson !== "basics" && (
           <section

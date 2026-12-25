@@ -23,7 +23,17 @@ for(const locale of ["en","zh-CN"] as const) test(`${locale}: desktop lesson cor
  const b=(s:string)=>page.getByRole("button",{name:t(s),exact:true});
  await activate(page.getByRole("button",{name:new RegExp(t("Learn to play"))}));
  const place=async(ids:number[])=>{for(const id of ids)await activate(page.locator(`.rack [data-tile-id="${id}"]`));await activate(page.locator(".new-meld"));};
+ const demo=async(note:string)=>{
+   const dialog=page.locator(".lesson-demo");
+   await b("Show me this step").click();
+   const before=await dialog.locator(".demo-note").innerText();
+   await dialog.getByRole("button",{name:t("Show result")}).click();
+   await expect(dialog.locator(".demo-note")).toContainText(t(note));
+   await expect(dialog.locator(".demo-note")).not.toHaveText(before);
+   await b("Back to practice").click();
+ };
  await place([9,35,61]);await place([0,1,2]);
+ await demo("30 + (1 + 2 + 3) = 36");
  await verifyLessonActionRecovery(page,t,activate,"I see: 30 + 6 = 36 →");
  await activate(b("I see: 30 + 6 = 36 →"));
  await expect(page.locator(".practice-feedback")).toHaveCount(0);
@@ -32,7 +42,11 @@ for(const locale of ["en","zh-CN"] as const) test(`${locale}: desktop lesson cor
   return r.top>=clip.top&&r.bottom<=clip.bottom;
  })).toBe(true);
  await verifyLessonActionRecovery(page,t,activate,"End turn →");
- await activate(b("End turn →"));await activate(b("Watch Juniper draw →"));
+ await demo("Juniper’s turn");
+ await activate(b("End turn →"));
+ await demo("Juniper draws one. Your turn.");
+ await activate(b("Watch Juniper draw →"));
+ await demo("You draw one. Juniper plays next.");
  await verifyLessonActionRecovery(page,t,activate,"Draw a tile");
  await activate(page.getByRole("button",{name:new RegExp(t("Draw a tile"))}));
  await place([12]);await verifyLessonActionRecovery(page,t,activate,"Reset",25);

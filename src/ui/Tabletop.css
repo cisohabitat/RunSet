@@ -635,6 +635,8 @@
       box-shadow:inset 0 2px #ffdaad80,inset 0 5px 6px #16070488,inset 0 -2px #2c130d,
         inset 0 -5px var(--timber),inset 0 -6px var(--rim),inset 0 -10px 7px #1c09085c;
     }
+    & .rack-tiles .tile:focus-visible { outline:3px solid white; outline-offset:1px; box-shadow:0 0 0 5px #21150c; z-index:3 }
+    &[data-felt="Tea House"] .rack-tiles .tile:focus-visible { outline-color:#1d1005; box-shadow:0 0 0 5px white }
     & :is(.rack-tiles,.meld-tiles) .tile:not(.selected,.glow,.recent,.rejected,:focus-visible) {
       background:radial-gradient(ellipse at 12% 5%,#fff 2%,#fffff9 28%,#fff8e8 75%,#ebd8b4) #fff9e9;
       box-shadow:inset 1px 2px #fff,inset -1px -2px #dec9a0,inset 0 0 0 2px #fffdf1,

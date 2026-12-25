@@ -661,3 +661,36 @@ test("a reverse sweep selects a rack run and places it with one drag",async({pag
   await click("Undo move");
   await expect(tiles).toHaveCount(13);
 });
+
+test("Chinese crowded touch sweep cancels cleanly and can select a table sequence",async({page})=>{
+  const game=lateTabletopPosition();
+  delete game.turnSeconds; delete game.deadline;
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(s=>{
+    localStorage.setItem("runset.language","zh-CN");
+    if(!localStorage.getItem("runset.save.v1"))localStorage.setItem("runset.save.v1",JSON.stringify(s));
+  },game);
+  await page.goto("/");
+  const resume=page.getByRole("button",{name:"继续游戏 →"});
+  await resume.click();
+  const save=()=>page.evaluate(()=>localStorage.getItem("runset.save.v1"));
+  const before=await save();
+  await page.locator(".board-arrange").click();
+  await page.locator(".sweep-control").click();
+  const row=page.locator(".meld").first().locator(".tile");
+  const cdp=await page.context().newCDPSession(page);
+  for(const finish of ["touchCancel","touchEnd"] as const){
+    for(const [i,type] of ["touchStart","touchMove"].entries()){
+      const r=(await row.nth(i*2).boundingBox())!;
+      await cdp.send("Input.dispatchTouchEvent",{type:type as "touchStart"|"touchMove",touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});
+    }
+    await expect(page.locator("[data-swept]")).toHaveCount(3);
+    await cdp.send("Input.dispatchTouchEvent",{type:finish,touchPoints:[]});
+    await expect(page.locator("[data-swept]")).toHaveCount(0);
+    await expect(page.locator('.table .tile[aria-pressed="true"]')).toHaveCount(finish==="touchEnd"?3:0);
+    expect(await save()).toBe(before);
+  }
+  await page.reload();await resume.click();
+  await expect(page.locator(".board-handle")).toHaveCount(20);
+  expect(await save()).toBe(before);
+});

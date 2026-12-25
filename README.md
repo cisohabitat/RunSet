@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- [Tabletop 7 release review](docs/TABLETOP_7_QA.md) documents the gesture, setup, guidance, bot and motion checks. Keep the Chinese touch cancellation and reload checks alongside the 106-tile and extended-session suites.
 - Check simple single-meld transfers for a winning finish before trying two-meld repairs. Compare both from the same baseline so a partial play cannot block the finish.
 - Victory lighting shares the original 260 ms medal transition. Reduced motion keeps the result static.
 - A fresh landscape deal fans tiles onto the rack. Completed melds have a gold outline. Opponent plays reveal only public tile faces during flight, while draws stay face down. Low power suppresses the extra effects and victory animation.

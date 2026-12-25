@@ -1,6 +1,7 @@
 # Contributor and agent guidance
 
 ## Tabletop controls
+- After reload, Home loads asynchronously. Wait for the saved game controls before deleting or continuing a game.
 - Home → Preview saved table shows only public groups and runs. Play favourite table uses your saved room and asks before replacing a game. Settings can enable Simple home, Comfortable reading and Higher contrast together.
 - More → Meet the players shows public rack counts and opponent preferences. The final three tiles trigger a screen reader alert alongside the gold marker. Round highlights compares your score with recent rounds under the same local name.
 - Tabletop → Help me → Spoken cues this game offers turn reminders or reminders plus move tips. Off by default, once per cue per turn. Live speech needs an English or Mandarin device voice and sound enabled. Recorded examples also work offline after installation.

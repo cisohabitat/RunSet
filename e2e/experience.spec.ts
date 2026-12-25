@@ -378,12 +378,8 @@ test("delete during a bot turn cancels work and storage errors preserve the game
   ).toBe(saved);
   await page.getByRole("button", { name: "Keep game" }).click();
   await page.reload();
-  if (
-    !(await page
-      .getByRole("button", { name: "Delete saved game", exact: true })
-      .isVisible())
-  )
-    await page.getByLabel("Game menu", { exact: true }).click();
+  // Reload returns to Home. Its saved-game controls mount asynchronously.
+  await expect(page.getByRole("button", { name: "Continue game" })).toBeVisible();
   await page
     .getByRole("button", { name: "Delete saved game", exact: true })
     .click();

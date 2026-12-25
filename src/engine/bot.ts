@@ -170,7 +170,7 @@ function localRepair(s: GameState, baseline: Meld[], deadline: number): Meld[] {
   const rack = s.players[s.current].rack;
   const remaining = (table: Meld[]) =>
     rack.filter((id) => !table.some((m) => m.tiles.includes(id)));
-  if (remaining(baseline).length > 8) return baseline;
+  if (remaining(baseline).length > 8) return bridgeRepair(s,baseline,deadline);
   let best = baseline;
   const localDeadline = Math.min(deadline, performance.now() + 35);
   const sources = baseline
@@ -221,6 +221,11 @@ function localRepair(s: GameState, baseline: Meld[], deadline: number): Meld[] {
         }
     }
   }
+  // Search both routes from the same baseline. A partial transfer must
+  // never hide the two-tile finish available from another source.
+  const bridge=bridgeRepair(s,baseline,deadline);
+  if(remaining(bridge).length<remaining(best).length) best=bridge;
+  if(!remaining(best).length) return best;
   for (const { source, index } of sources) {
     if (performance.now() >= localDeadline) break;
     const left = remaining(baseline);
@@ -297,8 +302,6 @@ export function planBot(s: GameState, budget = 380): Meld[] {
   if (p.rack.every((id) => table.some((m) => m.tiles.includes(id))))
     return table;
   if (p.melded && (p.bot === "hard" || emptyPoolFallback)) {
-    table = bridgeRepair(s,table,deadline);
-    if (p.rack.every(id=>table.some(m=>m.tiles.includes(id)))) return table;
     table = localRepair(s, table, deadline);
     if (p.rack.every((id) => table.some((m) => m.tiles.includes(id))))
       return table;

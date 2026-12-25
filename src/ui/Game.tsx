@@ -237,6 +237,7 @@ export function Game({
       }
     });
   const viewButton = useRef<HTMLSelectElement>(null);
+  const [quiet,setQuiet]=useState(false);
   const [folded,foldRack]=useState(false);
   const [rackHidden, setRackHidden] = useState(false);
   useEffect(()=>foldRack(false),[tableView,immersive,s.current]);
@@ -666,6 +667,7 @@ export function Game({
       return {ids:result.ordered, moving:ids, kind:blocked?"blocked":result.valid?"complete":pair?"pair":"draft",
         label:t(blocked?"Open first":unfinished?"Source meld needs repair":result.valid?"Complete meld":pair?"Pair · add one tile":"Needs fixing")};
     });
+  useEffect(()=>setQuiet(false),[selectionKey,tableView,s,immersive,board.wide]);
   const tucked=folded && immersive && tabletop && board.wide && tableView==="wide" && !rackHidden;
   useLayoutEffect(() => {
     const rack=feedbackRoot.current?.querySelector<HTMLElement>(".rack-tiles");
@@ -842,6 +844,7 @@ export function Game({
       data-arranging={board.active || undefined}
       data-digits={tabletop && board.wide ? digits : undefined}
       data-low-power={tabletop && lowPower || undefined}
+      data-quiet={quiet && !activeSelected.length || undefined}
       data-immersive={immersive && tabletop && board.wide && tableView==="wide" && !rackHidden || undefined}
       data-felt={tabletop ? felt : undefined}
       data-tabletop={tabletop || undefined}
@@ -1199,6 +1202,10 @@ export function Game({
               <span className="seat-name">{x.name}</span> · <b>{x.rack.length}{t(" tiles")}</b>
               {x===p && <span> · {t("Taking a turn")}</span>}
             </span>)}
+          {immersive && board.wide && !rackHidden && !activeSelected.length && <button className="secondary fold-actions"
+            aria-expanded={!quiet} aria-label={t(quiet?"Show turn controls":"Hide turn controls")}
+            title={t(quiet?"Show turn controls":"Hide turn controls")}
+            onClick={()=>setQuiet(!quiet)}>{quiet?"▲":"▼"}</button>}
           {immersive && board.wide && !rackHidden && <button className="secondary fold-rack"
             aria-controls="player-rack" aria-expanded={!tucked}
             onClick={()=>foldRack(!tucked)}>{t(tucked?"Show rack":"Hide rack")}</button>}

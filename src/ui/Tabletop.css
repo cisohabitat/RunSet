@@ -593,3 +593,12 @@
 }
 @keyframes seat-check { 0%,65%,100% { translate:0 } 83% { translate:0 -4px } }
 .game .tile[data-swept] { outline:4px solid #fbc541; outline-offset:-4px } .game[data-sweeping] .sweep-control { background:var(--ink);color:var(--paper) }
+
+.app.playing > .game[data-immersive].table-expanded {
+  & .fold-actions { flex:none; width:44px; height:44px; margin:0; padding:0; border-radius:50%; box-shadow:0 2px 4px #14100655 }
+  &[data-quiet] .action-bar { display:none }
+  &[data-quiet] .table { padding-inline:env(safe-area-inset-left) env(safe-area-inset-right) }
+  &[data-dense] .melds { gap:5px }
+  &[data-dense] .melds:has(> .meld:nth-child(21)) { gap:4px }
+  & .action-bar { border-radius:14px; box-shadow:0 -2px 8px #160f0920 }
+}

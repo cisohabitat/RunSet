@@ -1,6 +1,7 @@
 # Contributor and agent guidance
 
 ## Tabletop controls
+- Focus → ▼ hides the turn controls for more felt. Use ▲ to restore them. Selecting tiles, editing the table or changing turns brings the controls back. The clock and Exit focus remain visible.
 - Free layout → Sweep select adds a consecutive range within one rack or meld. Drag across the tiles, release, then drag the selection together. The mode turns off after one sweep. Pointer cancellation leaves the game intact.
 - Free layout remembers automatically placed melds as well as hand-placed ones for this round. New melds fill open space after existing positions are reserved. Tidy table temporarily packs the display and Restore layout returns to those anchors.
 - [Tabletop 6 release checks](docs/TABLETOP_6_QA.md) cover 106 tiles, rack folding across rotation, gesture controls, assistance and replay. Verify the final commit in CI and retain the original performance limits.

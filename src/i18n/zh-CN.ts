@@ -2,6 +2,7 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Show turn controls": "显示操作栏", "Hide turn controls": "收起操作栏",
   "Source meld needs repair": "原牌组还需补牌",
   "Sweep select": "滑动选牌",
   "Replay move": "回看出牌", "Show result": "查看结果", "Before move": "出牌前", "After move": "出牌后", "Empty table": "桌面暂无牌组",

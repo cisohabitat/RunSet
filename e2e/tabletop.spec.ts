@@ -358,6 +358,11 @@ test("Focus keeps the rack and actions while expanding the felt",async({page})=>
   await expect(page.locator(".rack")).toBeHidden();
   expect(await page.locator(".table").evaluate(t=>t.clientWidth*t.clientHeight/innerWidth/innerHeight)).toBeGreaterThan(area+.04);
   await page.getByRole("button",{name:"Show rack"}).click();
+  await page.getByRole("button",{name:"Hide turn controls"}).click();
+  await expect(page.locator(".action-bar")).toBeHidden();
+  await expect(page.getByRole("button",{name:"Show turn controls"})).toBeInViewport();
+  await page.locator(".rack .tile").first().click();
+  await expect(page.locator(".action-bar")).toBeVisible();
   await expect(page.locator(".rack")).toBeVisible();
   await page.getByRole("button",{name:"Exit focus"}).click();
   await expect(page.locator(".view-picker select")).toHaveValue("normal");

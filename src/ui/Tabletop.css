@@ -613,3 +613,32 @@
   }
 }
 @keyframes complete-glint { from { box-shadow:0 0 12px 6px #ffdd8180 } }
+
+/* The rail is inset so the playing surface and touch targets keep their size. */
+@media (min-width:960px) and (min-height:600px) and (orientation:landscape) and (forced-colors:none) {
+  :root:not([data-contrast=high]) .game[data-tabletop]:not([data-low-power],[data-felt="High Clarity"]) {
+    --grain:repeating-radial-gradient(ellipse 68% 12% at 34% 55%,#240a0321 0 1px,transparent 2px 6px,#ffda9914 7px 8px,transparent 9px 14px);
+    &[data-felt="Classic Club"] {
+      --timber:#754124; --rim:#f0cb88;
+      --cloth:radial-gradient(ellipse at 40% 20%,#237359,#115745 66%,#0b3c33);
+    }
+    & > .table {
+      background-image:repeating-linear-gradient(42deg,#ffffff08 0 1px,transparent 1px 4px),
+        repeating-linear-gradient(-42deg,#0c120d0b 0 1px,transparent 1px 5px),
+        radial-gradient(ellipse at 30% 10%,#fff5d508,transparent 50%,#080d181c),var(--cloth);
+      border-color:#442413;
+      box-shadow:inset 0 1px #ffdea788,inset 0 0 0 3px var(--timber),inset 0 0 0 4px var(--rim),
+        inset 0 0 0 6px #381b0ef0,inset 0 5px 20px #12080066,0 2px 1px #321608;
+    }
+    & .rack-tiles {
+      background:var(--grain),linear-gradient(177deg,#ffe1ac26,transparent 38%,#10050340),var(--timber);
+      box-shadow:inset 0 2px #ffdaad80,inset 0 5px 6px #16070488,inset 0 -2px #2c130d,
+        inset 0 -5px var(--timber),inset 0 -6px var(--rim),inset 0 -10px 7px #1c09085c;
+    }
+    & :is(.rack-tiles,.meld-tiles) .tile:not(.selected,.glow,.recent,.rejected,:focus-visible) {
+      background:radial-gradient(ellipse at 12% 5%,#fff 2%,#fffff9 28%,#fff8e8 75%,#ebd8b4) #fff9e9;
+      box-shadow:inset 1px 2px #fff,inset -1px -2px #dec9a0,inset 0 0 0 2px #fffdf1,
+        0 2px #d4bd91,0 3px #927448,1px 4px 2px #24130270,3px 7px 8px #14080145;
+    }
+  }
+}

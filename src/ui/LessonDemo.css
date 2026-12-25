@@ -1,0 +1,12 @@
+.practice-layout .lesson-demo {
+  background:var(--paper); color:var(--ink); width:min(92vw,510px); max-height:88dvh;
+  margin:auto; padding:16px; border:1px solid var(--line); border-radius:16px; overflow:auto;
+  &::backdrop { background:#0820199c }
+  & button { min-height:48px; font-size:18px }
+  & h2 { margin-block:8px }
+  & p { font-size:20px; line-height:1.55; margin-block:12px }
+  & .demo-rows { display:flex; flex-wrap:wrap; gap:16px; background:#124d3e; padding:12px; border-radius:12px }
+  & .tile-demo { margin:0; display:flex; gap:3px; flex-wrap:wrap }
+  & .tile { width:40px; min-width:40px; height:56px; font-size:22px }
+}
+.app .practice-layout.playing .table-topline { position:static }

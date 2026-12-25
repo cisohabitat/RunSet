@@ -2,6 +2,15 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Back to practice": "返回练习",
+  "Show me this step": "演示这一步",
+  "Red 5 takes the joker’s place. Use the joker again immediately with the two other fives.": "用红色 5 换出万能牌。马上把万能牌和另外两张 5 组成同数组。",
+  "Leave three tiles in the first run. The second run starts at red 4.": "原来的顺子保留三张牌。新的顺子从红色 4 开始。",
+  "Three different colours, all tens. This group earns 30 points.": "三种不同颜色，数字都是 10。这个同数组共 30 分。",
+  "One colour, with no gaps. The numbers go up by one.": "颜色相同，数字依次加一，中间不能跳号。",
+  "The single 13 cannot stand alone. Reset puts it back on your rack without a penalty.": "单独一张 13 不能成组。点重置即可把它放回手牌，不会受罚。",
+  "Drawing adds a hidden tile to the player’s rack and ends the turn. The table stays the same.": "摸牌后，手牌增加一张，回合结束。桌上的牌组不变。",
+  "The tens earn 30 points and the run earns 6. Both are complete, so you can end the turn.": "三张 10 共 30 分，顺子共 6 分。两个牌组都已完整，可以结束回合。",
   "Redo move": "重做上一步", "Redo": "重做", "Group tiles": "理牌",
   "Keep current view": "沿用当前布局", "Relaxed · untimed with guidance": "轻松 · 不计时，有提示",
   "Classic · balanced controls": "经典 · 常规操作", "Advanced · Focus": "进阶 · 专注模式", "My saved table": "我保存的牌桌",

@@ -56,3 +56,20 @@ test("a completed lesson leads to a coached real game and explainable hints", as
     page.getByRole("button", { name: "Place hint", exact: true }),
   ).toBeVisible();
 });
+
+test("worked examples explain the opening, joker and split without playing",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+  await page.getByRole("button",{name:"Learn to play"}).click();
+  for(const [lesson,count] of [["Basics",1],["Jokers",2],["Rearranging",2]] as const){
+    if(lesson!=="Basics")await click(lesson);
+    const board=page.locator(".table");
+    const before=await board.innerText();
+    await click("Show me this step");
+    await click("Show result");
+    await expect(page.locator(".lesson-demo .tile-demo")).toHaveCount(count);
+    await click("Back to practice");
+    expect(await board.innerText()).toBe(before);
+  }
+});

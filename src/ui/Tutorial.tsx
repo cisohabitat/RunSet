@@ -1,3 +1,4 @@
+import {LessonDemo} from "./LessonDemo";
 import { useI18n, type Locale } from "../i18n/I18n";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -387,6 +388,7 @@ function GuidedTutorial({
             </p>
           )}
           {storageNotice && <p role="status">{t(storageNotice)}</p>}
+          {!finished && <LessonDemo lesson={lesson} step={step}/>}
         </div>
         {finished && lesson !== "basics" && (
           <section

@@ -1,6 +1,7 @@
 # Contributor and agent guidance
 
 ## Tabletop controls
+- Learn to play → Show me this step opens an optional before-and-after example for the current lesson, including joker reuse and splitting runs. Return to practice without changing the practice or regular game.
 - When offline, reuse the installed service worker. Automatic registration and update network requests run only when the browser reports a connection.
 - Redo move (Ctrl or Command + Shift + Z) replays locally observed moves through the reducer during the current turn. Reset, a new move, reload or a turn change clears redo. Group tiles in the rack header organises playable combinations.
 - Focus shows a small selection menu by the last selected tile. When exactly one destination completes a legal turn it offers that move. Free layout and Extra guidance keep their dedicated controls. More groups shortcuts under Help, Tiles and Game.

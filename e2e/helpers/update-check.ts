@@ -56,9 +56,10 @@ export async function verifyUpdateCheck(
       ),
     );
   const activate = async (el: Locator) => {
-    await el.scrollIntoViewIfNeeded();
-    expect(
-      await el.evaluate((el) => {
+    // A status change can reflow the footer between scrolling and measuring.
+    await expect.poll(async () => {
+      await el.scrollIntoViewIfNeeded();
+      return el.evaluate((el) => {
         const r = el.getBoundingClientRect();
         return (
           r.width >= 48 &&
@@ -71,8 +72,8 @@ export async function verifyUpdateCheck(
             document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
           )
         );
-      }),
-    ).toBe(true);
+      });
+    }).toBe(true);
     if (info.project.name === "firefox-desktop") await el.click();
     else await el.tap();
   };

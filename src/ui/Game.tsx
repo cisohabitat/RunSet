@@ -61,7 +61,7 @@ const PositionPractice = lazy(() =>
 export function Game({
   game: s,
   replayEpoch = 0,
-  dispatch,
+  dispatch:sendAction,
   onHelp,
   onBreak,
   suggested = [],
@@ -334,6 +334,39 @@ export function Game({
       });
   };
   const [selected, setSelected] = useState<number[]>([]);
+  // Replay only commands observed during this turn. Every redo goes through
+  // the same reducer and validator as the original action.
+  const past=useRef<Action[]>([]),future=useRef<Action[]>([]);
+  const submitted=useRef<{before:GameState;action:Action;redo:boolean}|undefined>(undefined);
+  const dispatch=(action:Action,redo=false)=>{
+    if(tabletop) submitted.current={before:s,action,redo};
+    sendAction(action);
+  };
+  useLayoutEffect(()=>{
+    const entry=submitted.current;
+    if(!entry || entry.before===s) return;
+    submitted.current=undefined;
+    const {before,action,redo}=entry;
+    if(before.seed!==s.seed || before.turn!==s.turn || action.type==="resetTurn"){
+      past.current=[];future.current=[];setCanRedo(false);return;
+    }
+    if(action.type==="undo" && before.history?.length){
+      const last=past.current.pop();
+      if(last) future.current.push(last);
+      else future.current=[];
+    }else if((action.type==="move" || action.type==="applyPlan") && s.history?.length &&
+      (s.history.length!==(before.history?.length??0) || JSON.stringify(s.table)!==JSON.stringify(before.table))){
+      past.current.push(action);
+      if(past.current.length>100) past.current.shift();
+      if(redo) future.current.pop();else future.current=[];
+    }
+    setCanRedo(future.current.length>0);
+  },[s]);
+  const [canRedo,setCanRedo]=useState(false);
+  const redoMove=()=>{
+    const action=future.current.at(-1);
+    if(action && myTurn){clearSelection();dispatch(action,true);}
+  };
   const pendingPlacement = useRef<{
     before: GameState;
     ids: number[];
@@ -942,7 +975,7 @@ export function Game({
         if (!myTurn) return;
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
           e.preventDefault();
-          act({ type: "undo" });
+          if(e.shiftKey && tabletop) redoMove(); else act({ type: "undo" });
           focusRack();
         } else if (e.key === "Escape") {
           clearSelection();
@@ -1320,6 +1353,7 @@ export function Game({
             return (
               <div
                 key={m.id}
+                data-kind={info.kind??undefined}
                 data-meld-id={m.id}
                 data-show-tools={activeMeld===m.id || activeSelected.length>0 || board.active || !info.valid || undefined}
                 onFocus={immersive ? ()=>setActiveMeld(m.id):undefined}
@@ -1584,6 +1618,9 @@ export function Game({
               <button onClick={() => {setTwoRows(false);setExpanded((x) => !x)}}>
                 {t(expanded ? "Compact rack" : "Expand rack")}
               </button>
+              {tabletop && board.wide && !guided && <button disabled={!myTurn || layout.locked}
+                onClick={()=>{const groups=rackGroups(displayRack);saveOrder("manual",groups.ids);changeLayout({gaps:groups.gaps});}}>
+                {t("Group tiles")}</button>}
               <span>{t("Sort")}</span>
               <button
                 disabled={!myTurn || (tabletop && layout.locked)}
@@ -1673,6 +1710,8 @@ export function Game({
             >
               {t("Undo")}
             </button>
+            {tabletop && board.wide && canRedo && <button className="text-button" aria-label={t("Redo move")}
+              disabled={!myTurn} onClick={redoMove}>{t("Redo")}</button>}
             {coaching && (
               <button
                 className="text-button"

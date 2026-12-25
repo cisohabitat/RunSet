@@ -652,3 +652,7 @@
 }
 .game:has(.more-actions[open],.last-play > button[aria-expanded=true]) .tile-actions { display:none }
 .game .menu-jump button span { display:inline-grid; place-items:center; font-size:18px; margin-right:5px }
+.game[data-tabletop] .meld[data-kind=run] .meld-tiles { border-bottom:2px solid #ead3a1 }
+.game[data-tabletop] .meld[data-kind=group] .meld-tiles { border-bottom:2px dotted #ead3a1 }
+.game[data-arranging] .meld:has([data-preview-out]) { outline:2px dashed #ffc86b; outline-offset:-2px }
+.game[data-arranging] .meld .tile[data-preview-out] { opacity:.42 }

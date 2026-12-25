@@ -189,6 +189,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
               const tile=game.querySelector<HTMLElement>(`.rack-tiles [data-tile-id="${id}"],.table [data-tile-id="${id}"]`)?.cloneNode(true) as HTMLElement|undefined;
               if(!tile) continue;
               tile.classList.remove("lifting","selected","recent","glow");
+              tile.removeAttribute("data-preview-out");
               tile.removeAttribute("data-tile-id");
               tile.removeAttribute("id");
               if(next.moving.includes(id)) tile.classList.add("inserted");
@@ -211,6 +212,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       range.forEach(el=>el.removeAttribute("data-swept"));range=[];
       lastFrame=0; previewTarget=undefined;
       cancelAnimationFrame(frame); frame=0; latest=undefined; marker.remove(); marker.replaceChildren(); marker.removeAttribute("style"); delete marker.dataset.result;
+      board.querySelectorAll("[data-preview-out]").forEach(el=>el.removeAttribute("data-preview-out"));
       board.querySelectorAll("[data-drag-fit]").forEach(el=>el.removeAttribute("data-drag-fit"));
       ghost?.remove();
       ghost = undefined;
@@ -304,6 +306,10 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
         drag.node.classList.add("lifting");
         if(!drag.card && !drag.node.dataset.planId){
           const id=Number(drag.node.dataset.tileId);
+          const moving=describe.current("new",id).moving;
+          board.querySelectorAll<HTMLElement>(".meld .tile[data-tile-id]").forEach(tile=>{
+            if(moving.includes(Number(tile.dataset.tileId))) tile.setAttribute("data-preview-out","");
+          });
           for(const card of cards()) if(card.dataset.meldId && !card.contains(drag.node) &&
             describe.current(card.dataset.meldId,id).kind==="complete") card.setAttribute("data-drag-fit","");
         }

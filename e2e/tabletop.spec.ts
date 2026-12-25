@@ -697,3 +697,22 @@ test("Chinese crowded touch sweep cancels cleanly and can select a table sequenc
   await expect(page.locator(".board-handle")).toHaveCount(20);
   expect(await save()).toBe(before);
 });
+
+test("tabletop redo restores a draft and a different move clears the branch",async({page})=>{
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),landscapePosition());
+  await page.goto("/");
+  const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+  await click("Continue game →");
+  const play=async(id:number)=>{
+    await page.locator('.rack [data-tile-id="'+id+'"]').click();
+    await page.locator(".new-meld").click();
+  };
+  await play(3);await play(4);
+  await click("Undo move");await click("Undo move");
+  await click("Redo move");await click("Redo move");
+  await expect(page.locator(".meld")).toHaveCount(8);
+  await click("Undo move");await play(5);
+  await expect(page.getByRole("button",{name:"Redo move"})).toHaveCount(0);
+  await expect(page.locator('.rack [data-tile-id="4"]')).toBeVisible();
+});

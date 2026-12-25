@@ -56,8 +56,15 @@ export function useSeatPlay(root: RefObject<HTMLElement | null>, game:GameState,
       el.append(ghost);
       const dx=seat.left+(seat.width-r.width)/2-r.left;
       const dy=seat.top+(seat.height-r.height)/2-r.top;
+      const face=document.createElement("span");
+      face.className=target.className;
+      for(const child of target.children) face.append(child.cloneNode(true));
+      if(target.dataset.wildValue) face.dataset.wildValue=target.dataset.wildValue;
+      face.inert=true;face.setAttribute("aria-hidden","true");
+      ghost.append(face);
       const flight=ghost.animate([
         {transform:"translate("+dx+"px,"+dy+"px) rotate(-8deg) scale(.58)",opacity:.95},
+        {transform:"translate("+dx*.35+"px,"+(dy*.35-16)+"px) rotate(-3deg) scale(.88)",opacity:.97,offset:.6},
         {transform:"translate(0,0)",opacity:0}
       ],{duration:320,delay:ghosts.length*Math.min(110,650/ids.length),easing:"ease-out",fill:"backwards"});
       ghosts.push(ghost);

@@ -38,15 +38,17 @@ export function GameOver({
   const classic = game.rules === "classic-2025";
   const blocked = classic && winner.total > 0;
   const takeaway = learningTakeaway(game);
+  let animateWin=celebrate && !winner.bot;
+  try{if(localStorage.getItem("runset.lowPower")==="true") animateWin=false;}catch{/* No saved preference. */}
   const maxRack = Math.max(1, ...scores.map((p) => p.total));
   const signed = (value: number) => (value > 0 ? `+${value}` : String(value));
   return (
     <main
       id="main-content"
       tabIndex={-1}
-      className={`page game-over ${celebrate && !winner.bot ? "celebrate" : ""}`}
+      className={`page game-over ${animateWin ? "celebrate" : ""}`}
     >
-      {celebrate && !winner.bot && (
+      {animateWin && (
         <div className="confetti" aria-hidden="true">
           {Array.from({ length: 12 }, (_, i) => (
             <i key={i} style={{ "--i": i } as React.CSSProperties} />

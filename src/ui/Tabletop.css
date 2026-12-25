@@ -602,3 +602,14 @@
   &[data-dense] .melds:has(> .meld:nth-child(21)) { gap:4px }
   & .action-bar { border-radius:14px; box-shadow:0 -2px 8px #160f0920 }
 }
+.game .seat-play > .tile { margin:0; width:100%; height:100%; min-width:0; min-height:0; pointer-events:none }
+@media (min-width:960px) and (orientation:landscape) and (forced-colors:none) {
+  :root:not([data-contrast=high]) .game[data-tabletop]:not([data-low-power],[data-felt="High Clarity"]) {
+    & .tile.selected:not(.rejected) { box-shadow:inset 1px 2px 1px #ffffffb0,inset -2px -3px #6d420e35,0 3px #b29b69,2px 8px 6px #190a0566 }
+    & .meld[data-placed-destination]:not(.invalid) .meld-tiles { outline:2px solid #ffe5a4; outline-offset:2px }
+    @media (prefers-reduced-motion:no-preference) {
+      & .meld[data-placed-destination]:not(.invalid) .meld-tiles { animation:felt-settle 180ms ease-out,complete-glint 520ms ease-out }
+    }
+  }
+}
+@keyframes complete-glint { from { box-shadow:0 0 12px 6px #ffdd8180 } }

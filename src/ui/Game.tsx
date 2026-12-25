@@ -180,6 +180,16 @@ export function Game({
       }
     }catch{ /* Optional visual cue. */ }
   },[s.turnStart,tabletop,lowPower]);
+  const dealt=useRef(false);
+  useLayoutEffect(()=>{
+    if(dealt.current || s.turn!==1 || s.table.length || s.history?.length || !tabletop || lowPower ||
+       !matchMedia("(min-width:960px) and (orientation:landscape) and (prefers-reduced-motion:no-preference)").matches) return;
+    dealt.current=true;
+    feedbackRoot.current?.querySelectorAll<HTMLElement>(".rack-tiles .tile,.seat-backs i").forEach((tile,i)=>{
+      tile.animate([{translate:"-9px -4px",rotate:"-4deg",opacity:.7},{translate:"0 0",rotate:"0deg",opacity:1}],
+        {duration:210,delay:i*10,easing:"ease-out",fill:"backwards"});
+    });
+  },[s.turn,tabletop,lowPower]);
   const lastPool=useRef(s.pool.length);
   useEffect(()=>{
     const drawn=lastPool.current>s.pool.length;

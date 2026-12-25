@@ -2,6 +2,11 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Spoken cues this game":"本局语音提醒",
+  "No automatic speech":"不自动播报",
+  "My turn only":"只提醒轮到我",
+  "My turn and tips":"轮到我时提醒，并提示出牌",
+  "Hear a recorded example":"听录音示范",
   "Back to practice": "返回练习",
   "Show me this step": "演示这一步",
   "Red 5 takes the joker’s place. Use the joker again immediately with the two other fives.": "用红色 5 换出万能牌。马上把万能牌和另外两张 5 组成同数组。",

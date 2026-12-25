@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- Tabletop → Help me → Spoken cues this game offers turn reminders or reminders plus move tips. Off by default, once per cue per turn. Live speech needs an English or Mandarin device voice and sound enabled. Recorded examples also work offline after installation.
 - Learn to play → Show me this step opens an optional before-and-after example for the current lesson, including joker reuse and splitting runs. Return to practice without changing the practice or regular game.
 - When offline, reuse the installed service worker. Automatic registration and update network requests run only when the browser reports a connection.
 - Redo move (Ctrl or Command + Shift + Z) replays locally observed moves through the reducer during the current turn. Reset, a new move, reload or a turn change clears redo. Group tiles in the rack header organises playable combinations.

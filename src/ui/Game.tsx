@@ -1,3 +1,4 @@
+import {useTurnVoice} from "./useTurnVoice";
 import clips from "../lib/narration.json";
 import {pairDraft} from "../lib/felt";
 import {tiles} from "../engine/tiles";
@@ -890,6 +891,7 @@ export function Game({
     hint && !hint.table && s.pool.length && !dirty ? t("You can draw a tile if you like.") :
     t("Your turn. Take your time.");
   const companionText=[greeting,t(guidance.compactMessage)].filter(Boolean).join(" ");
+  const voice=useTurnVoice(tabletop && !muted && !practiceRequest,planIdentity,turnStage,t(guidance.compactMessage));
   const newMeldTouch = useTouchClick(() => move("new"));
   const drop = (e: React.DragEvent, target: string) => {
     e.preventDefault();
@@ -1255,7 +1257,7 @@ export function Game({
           </button>}
           {guided && !(immersive && tableView==="wide") && <details className="help-step">
             <summary>{t("Help me")}</summary>
-            <Companion text={companionText}/>
+            <Companion text={companionText} voice={voice} muted={muted} example={exampleText}/>
           </details>}
           {guided && <div className="spoken-step">
             <ReadAloud reminder text={companionText}/>
@@ -1893,7 +1895,7 @@ export function Game({
 
                     {tabletop && board.wide && (!guided || (immersive && tableView==="wide")) && <details className="help-step">
                       <summary>{t("Help me")}</summary>
-                      <Companion text={companionText}/>
+                      <Companion text={companionText} voice={voice} muted={muted} example={exampleText}/>
                     </details>}
                     {coaching && !guided && (
                       <ReadAloud

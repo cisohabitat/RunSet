@@ -70,6 +70,7 @@ function DeviceReadAloud({
     };
   }, [text, locale, supported]);
   const listen = () => {
+    window.dispatchEvent(new Event("runset-listen"));
     let pace=rate;
     if(reminder) { try {const value=Number(localStorage.getItem("runset.speechRate")); if([0.75,0.92,1.05].includes(value)) pace=value;} catch {/* Use selected rate. */} }
     stop();

@@ -59,6 +59,7 @@ export function RecordedGuide({
     };
   }, [src]);
   const listen = () => {
+    window.dispatchEvent(new Event("runset-listen"));
     stop();
     setError(false);
     try {
@@ -93,6 +94,7 @@ export function RecordedGuide({
   return (
     <div
       className="read-aloud"
+      data-reading={speaking}
       ref={group}
       role="group"
       aria-label={t("Read aloud")}

@@ -1,3 +1,4 @@
+import clips from "../lib/narration.json";
 import {pairDraft} from "../lib/felt";
 import {tiles} from "../engine/tiles";
 import "./GameLayout.css";
@@ -770,6 +771,17 @@ export function Game({
     return ()=>clearTimeout(timer);
   },[assisted,myTurn,s,selectionKey,practiceRequest]);
   const problem=assisted && myTurn?s.table.find(m=>!inspectMeld(m.tiles).valid):undefined;
+  const missing=useMemo(()=>{
+    if(!problem || problem.tiles.length!==2) return [];
+    const faces=new Set<string>();
+    return [...human.rack,...tiles.map(tile=>tile.id)].filter(id=>{
+      const tile=tiles[id],key=tile.color+String(tile.num);
+      if(tile.joker || faces.has(key) || !inspectMeld([...problem.tiles,id]).valid) return false;
+      faces.add(key);return true;
+    }).slice(0,4);
+  },[problem,human.rack]);
+  const example=problem?"repair":human.melded?"extend":"opening";
+  const exampleText=clips.find(c=>c.id==="exercise-"+example)![locale];
   const ready=myTurn && check.valid && check.played.length>0;
   const step=ready?3:activeSelected.length || problem?2:1;
   const greeting=!myTurn ? "" :
@@ -1028,6 +1040,7 @@ export function Game({
                   <button
                     className="primary"
                     onClick={() => {
+                      if(assisted && confirmDraw){setPreview(true);return;}
                       dispatch({ type: "applyPlan", table: hint.table! });
                       clearSelection();
                     }}
@@ -1057,6 +1070,7 @@ export function Game({
                 <details className="hint-reasons">
                   <summary>{t("Why this works")}</summary>
                   <p>{t(hint.message)}</p>
+                  {assisted && <ReadAloud text={hint.explanations.map(reason=>t(reason)).join(" ")}/>}
                   <ul>
                     {hint.explanations.map((reason, i) => (
                       <li key={i}>{t(reason)}</li>
@@ -1449,8 +1463,19 @@ export function Game({
             </ol>}
             {problem && <div className="lesson-fix">
               <TileArt ids={problem.tiles}/><strong>{t(explainMeld(problem.tiles))}</strong>
+              {missing.length>0 && <><p>{t("Needs one of")}</p>
+                <TileArt ids={missing}/>
+                {missing.some(id=>human.rack.includes(id)) && <p>{t("Look for the matching tile on your rack.")}</p>}</>}
             </div>}
             <p>{t(guidance.message)} {t(guidance.endHelp)}</p>
+            {myTurn && <details className="worked-example">
+              <summary>{t("See and hear an example")}</summary>
+              <TileArt ids={example==="repair"?[0,2]:example==="opening"?[9,35]:[0,1,2]}/>
+              <strong>↓</strong>
+              <TileArt ids={example==="repair"?[0,1,2]:example==="opening"?[9,35,61]:[0,1,2,3]}/>
+              <p>{exampleText}</p>
+              <ReadAloud text={exampleText}/>
+            </details>}
             {myTurn && <button className="secondary" onClick={e=>setPracticeRequest({source:s,opener:e.currentTarget})}>
               {t("Try on a practice copy")}</button>}
           </div>
@@ -1863,6 +1888,7 @@ export function Game({
                         setConfirmDraw(!confirmDraw);
                         try{localStorage.setItem("runset.confirmDraw",String(!confirmDraw));}catch{/* Session only. */}
                       }}>{t("Confirm before drawing")}</button>
+                      {assisted && confirmDraw && <p>{t("You will also preview hints before placing them.")}</p>}
                     </>}
                     {tabletop && board.wide && <button className="text-button board-choice" disabled={!!s.deadline}
                       aria-pressed={pauseBots} onClick={()=>{

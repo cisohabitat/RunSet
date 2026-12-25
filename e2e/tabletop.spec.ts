@@ -492,9 +492,12 @@ test("extra guidance offers one safe destination and draw can be cancelled",asyn
   await button("Draw a tile ↓").click();
   await button("Cancel").click();
   await expect(page.locator('.table [data-tile-id="3"]')).toHaveCount(1);
-  await expect(page.locator(".assist-row summary")).toBeInViewport();
-  await page.locator(".assist-row summary").click();
+  await expect(page.locator(".assist-row > details > summary")).toBeInViewport();
+  await page.locator(".assist-row > details > summary").click();
   await expect(page.locator(".turn-lesson [aria-current]")).toHaveText("Check and end your turn");
+  await page.getByText("See and hear an example").click();
+  await expect(page.locator(".worked-example .tile-demo")).toHaveCount(2);
+  await expect(page.locator(".worked-example")).toContainText("Add red 4");
   await button("Try on a practice copy").click();
   await expect(page.locator("dialog").first()).toBeVisible();
 });

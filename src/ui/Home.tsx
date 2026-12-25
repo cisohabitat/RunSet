@@ -1,3 +1,4 @@
+import {RoomCard} from "./RoomCard";
 import { lazy, Suspense, type ReactNode } from "react";
 import { useI18n } from "../i18n/I18n";
 import type { GameState } from "../engine/game";
@@ -6,6 +7,7 @@ const ResumeGuide = lazy(() => import("./ResumeGuide"));
 export type HomeProps = {
   status: string;
   children: ReactNode;
+  onStart: React.ComponentProps<typeof import("./Setup").Setup>["onStart"];
   onNew: () => void;
   onContinue: () => void;
   onHelp: () => void;
@@ -16,6 +18,7 @@ export type HomeProps = {
   game: GameState | null;
 };
 export function Home({
+  onStart,
   onNew,
   onContinue,
   onHelp,
@@ -62,7 +65,7 @@ export function Home({
               {t("Learn to play ")}
               <span>→</span>
             </button>
-            <button className="secondary" onClick={onNew}>
+            <button className="secondary deal-new" onClick={onNew}>
               {t("New game →")}
             </button>
             <button className="text-button" onClick={onHelp}>
@@ -74,6 +77,7 @@ export function Home({
             </button>
           </div>
           {game && <SaveSummary game={game} onDelete={onDelete} />}
+          <RoomCard game={game} onStart={onStart}/>
           <div className="hero-meta">
             <span>{t("✓ Free to play")}</span>
             <span>{t("✓ No sign-up")}</span>

@@ -216,6 +216,7 @@ export default function RoundHistory({onCleared}:{onCleared?:()=>void}) {
                     setError(!ok);
                     if (ok) {
                       onCleared?.();
+                      window.dispatchEvent(new Event("runset-history-cleared"));
                       setHistory(readRoundHistory());
                       setLevel("all");
                       setConfirm(false);

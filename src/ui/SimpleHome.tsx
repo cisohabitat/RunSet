@@ -1,7 +1,9 @@
+import {RoomCard} from "./RoomCard";
 import { useI18n } from "../i18n/I18n";
 import { SaveSummary, type HomeProps } from "./Home";
 import "./SimpleHome.css";
 export default function SimpleHome({
+  onStart,
   onNew,
   onContinue,
   onHelp,
@@ -47,6 +49,7 @@ export default function SimpleHome({
             </button>
           )}
         </div>
+        <RoomCard game={game} onStart={onStart}/>
         {children}
       </details>
     </main>

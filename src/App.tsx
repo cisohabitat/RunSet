@@ -20,7 +20,7 @@ import {
 import { sound, primeAudio, stopSounds, transitionCue } from "./lib/sound";
 import { useScreenFocus } from "./ui/useScreenFocus";
 import { RecoveryBoundary, RecoveryScreen } from "./ui/RecoveryBoundary";
-import { Home } from "./ui/Home";
+const Home=lazy(()=>import("./ui/Home").then(m=>({default:m.Home})));
 import { useTheme } from "./ui/useTheme";
 import { usePreference } from "./ui/usePreference";
 const RoundHistory = lazy(() => import("./ui/RoundHistory"));
@@ -700,6 +700,7 @@ export default function App() {
             fallback={<LoadingScreen message={t("Loading…")} />}
           >
             <HomeView
+              onStart={start}
               onNew={() => openSetup()}
               onContinue={() => setScreen("game")}
               onHelp={help}

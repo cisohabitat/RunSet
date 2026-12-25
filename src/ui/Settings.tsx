@@ -197,6 +197,10 @@ export default function Settings({
             </p>
           )}
 
+          <button type="button" className="secondary" disabled={simple && reading && contrast}
+            onClick={()=>{setReading(true);setContrast(true);setSimple(true)}}>
+            {t("Use simple home, large text and high contrast")}
+          </button>
           <label>
             <input
               type="checkbox"

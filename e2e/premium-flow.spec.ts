@@ -151,3 +151,18 @@ for (const [device, width, height] of [
       expect(errors).toEqual([]);
     });
   }
+
+test("Home previews only public tiles and protects a save when starting a favourite",async({page})=>{
+  const game=landscapePosition();
+  await page.addInitScript(s=>{
+    localStorage.setItem("runset.save.v1",JSON.stringify(s));
+    localStorage.setItem("runset.room.v1",JSON.stringify({name:"Lin",bots:1,first:1,difficulty:"easy",coach:true,target:0,turnSeconds:0,badge:""}));
+  },game);
+  await page.goto("/");
+  await page.getByText(/Preview saved table/).click();
+  await expect(page.locator(".room-felt .tile")).toHaveCount(game.table.flatMap(m=>m.tiles).length);
+  await page.getByRole("button",{name:/Play favourite table/}).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button",{name:"Continue game →"})).toBeVisible();
+});

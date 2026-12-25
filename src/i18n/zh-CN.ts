@@ -2,6 +2,10 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Play favourite table":"按收藏设置开局",
+  "Preview saved table":"预览已保存的牌桌",
+  "Recent results":"近期战绩",
+  "Use simple home, large text and high contrast":"启用简易首页、大字和高对比度",
   "May save a joker when plays are equal.": "出牌张数相同时，可能留着万能牌。",
   "May extend more sets when plays are equal.": "出牌张数相同时，可能给更多牌组加牌。",
   "May favour higher points when plays are equal.": "出牌张数相同时，可能优先出分值高的牌。",

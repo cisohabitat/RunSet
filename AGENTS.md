@@ -1,6 +1,7 @@
 # Contributor and agent guidance
 
 ## Tabletop controls
+- Home → Preview saved table shows only public groups and runs. Play favourite table uses your saved room and asks before replacing a game. Settings can enable Simple home, Comfortable reading and Higher contrast together.
 - More → Meet the players shows public rack counts and opponent preferences. The final three tiles trigger a screen reader alert alongside the gold marker. Round highlights compares your score with recent rounds under the same local name.
 - Tabletop → Help me → Spoken cues this game offers turn reminders or reminders plus move tips. Off by default, once per cue per turn. Live speech needs an English or Mandarin device voice and sound enabled. Recorded examples also work offline after installation.
 - Learn to play → Show me this step opens an optional before-and-after example for the current lesson, including joker reuse and splitting runs. Return to practice without changing the practice or regular game.

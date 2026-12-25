@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- [Tabletop 8 release checks](docs/TABLETOP_8_QA.md) cover practice, spoken assistance, saved tables, bot samples and the separate iPad WebKit extended-session job.
 - After reload, Home loads asynchronously. Wait for the saved game controls before deleting or continuing a game.
 - Home → Preview saved table shows only public groups and runs. Play favourite table uses your saved room and asks before replacing a game. Settings can enable Simple home, Comfortable reading and Higher contrast together.
 - More → Meet the players shows public rack counts and opponent preferences. The final three tiles trigger a screen reader alert alongside the gold marker. Round highlights compares your score with recent rounds under the same local name.

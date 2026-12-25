@@ -47,6 +47,7 @@ jobs:
             chromium,
             webkit-phone,
             webkit-ipad,
+            webkit-ipad-extended,
             firefox-desktop,
             offline,
             offline-2,
@@ -81,13 +82,19 @@ jobs:
       - run: npm run build
       - if: matrix.suite == 'chromium'
         run: npm run test:e2e
-      - if: matrix.suite == 'webkit-phone' || matrix.suite == 'webkit-ipad' || matrix.suite == 'firefox-desktop'
+      - if: matrix.suite == 'webkit-phone' || startsWith(matrix.suite, 'webkit-ipad') || matrix.suite == 'firefox-desktop'
         env:
           RUNSET_COMPAT_PROJECT: ${{ matrix.suite }}
         run: |
-          workers=1
-          if [ "$RUNSET_COMPAT_PROJECT" = "webkit-ipad" ]; then workers=2; fi
-          npx playwright test --config=playwright.compat.config.ts --project="$RUNSET_COMPAT_PROJECT" --workers="$workers"
+          # Isolate the 120-edit recovery loops from other WebKit processes.
+          case "$RUNSET_COMPAT_PROJECT" in
+            webkit-ipad-extended)
+              npx playwright test --config=playwright.compat.config.ts --project=webkit-ipad --workers=1 e2e-compat/extended-session.spec.ts ;;
+            webkit-ipad)
+              npx playwright test --config=playwright.compat.config.ts --project=webkit-ipad --workers=2 --grep-invert='extended-session.spec.ts' ;;
+            *)
+              npx playwright test --config=playwright.compat.config.ts --project="$RUNSET_COMPAT_PROJECT" --workers=1 ;;
+          esac
       # Separate checkouts/builds isolate the real-worker update fixtures.
       - if: matrix.suite == 'offline' || matrix.suite == 'offline-2'
         env:

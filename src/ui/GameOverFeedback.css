@@ -10,6 +10,7 @@
     transform: perspective(360px) rotateX(28deg) scale(0.92);
   }
   70% {
+    box-shadow:inset 0 0 0 4px #104d40,inset 0 0 0 5px #c0a360,0 0 18px 6px #e7b33b70;
     transform: perspective(360px) rotateX(-4deg) scale(1.04);
   }
   to {
@@ -103,7 +104,3 @@
   .game-over.celebrate .eyebrow { animation:result-arrive 380ms ease-out }
 }
 @keyframes result-arrive { from { translate:0 4px; opacity:.4 } to { translate:0; opacity:1 } }
-@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
-  .game-over.celebrate .victory-mark { animation:victory-settle 320ms ease-out,medal-light 800ms ease-out }
-}
-@keyframes medal-light { 40% { box-shadow:inset 0 0 0 4px #104d40,inset 0 0 0 5px #c0a360,0 0 18px 6px #e7b33b70 } }

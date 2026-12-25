@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- Victory lighting shares the original 260 ms medal transition. Reduced motion keeps the result static.
 - A fresh landscape deal fans tiles onto the rack. Completed melds have a gold outline. Opponent plays reveal only public tile faces during flight, while draws stay face down. Low power suppresses the extra effects and victory animation.
 - Hard and the empty-pool fallback try borrowing two public tiles or replacing a joker for a fresh meld. Equal gains use personality preferences. Empty-pool searches rotate the starting tile each orbit. The 7 ms search fits inside the existing work cap.
 - docs/TABLETOP_7_MIXED.json and docs/TABLETOP_7_PAIRS.json cover seed 9367 at 380 ms. All 12 seat orders completed with zero rejected plans and a 241.22 ms maximum on the recorded host. One earlier 20 ms smoke run stalled. All three rotations of that seed completed at production budget. These correlated trials cannot establish relative strength or rule out stalls.

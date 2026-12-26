@@ -1002,3 +1002,26 @@ test("Reset restores a removed Free layout run and keeps unrelated positions",as
   await expect(page.getByRole("button",{name:"Redo move"})).toHaveCount(0);
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("runset.save.v1")!).table)).toEqual(game.table);
 });
+
+test("Overview filters joker runs without renumbering the board",async({page})=>{
+  const game=landscapePosition();
+  game.players[0].rack=game.players[0].rack.filter(id=>id!==104);
+  game.table[2].tiles.push(104);
+  game.turnStart=structuredClone({table:game.table,rack:game.players[0].rack});
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),game);
+  await page.goto("/");
+  await page.getByRole("button",{name:"Continue game →"}).click();
+  await page.locator(".more-actions > summary").click();
+  await page.getByRole("button",{name:"Table overview",exact:true}).click();
+  const filter=page.getByLabel("Show melds");
+  await filter.selectOption("group");
+  const rows=page.locator(".table-overview li");
+  await expect(rows).toHaveCount(2);
+  await filter.selectOption("joker");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("Find group/run 3");
+  await expect(rows).toContainText("Joker");
+  await rows.locator("button").click();
+  await expect(page.locator('.table [data-tile-id="26"]')).toBeFocused();
+});

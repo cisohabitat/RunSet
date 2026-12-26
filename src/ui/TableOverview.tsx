@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { tiles } from "../engine/tiles";
 import type { GameState } from "../engine/game";
 import { meldOverview } from "../lib/meldOverview";
 import { useI18n } from "../i18n/I18n";
@@ -20,7 +21,23 @@ export function TableOverview({
     opener = useRef<HTMLButtonElement>(null),
     done = useRef<HTMLButtonElement>(null),
     pending = useRef<number | null>(null);
-  const touch = useTouchClick(() => setOpen(true));
+  const [filter,setFilter]=useState("all");
+  const touch = useTouchClick(() => {
+    setFilter("all");
+    setOpen(true);
+  });
+  const rows = open ? game.table.map((meld,i)=>({
+    meld, i, info:meldOverview(meld.tiles),
+    joker:meld.tiles.some(id=>tiles[id].joker),
+  })) : [];
+  const filters = [
+    { value:"all", label:"All groups and runs", items:rows },
+    { value:"repair", label:"Needs fixing", items:rows.filter(row=>!row.info.valid) },
+    { value:"joker", label:"Contains a joker", items:rows.filter(row=>row.joker) },
+    { value:"group", label:"Groups only", items:rows.filter(row=>row.info.kind==="group") },
+    { value:"run", label:"Runs only", items:rows.filter(row=>row.info.kind==="run") },
+  ];
+  const visible = filters.find(item=>item.value===filter)!.items;
   useEffect(() => setOpen(false), [game]);
   useEffect(() => {
     if (!open && pending.current !== null) {
@@ -85,9 +102,16 @@ export function TableOverview({
                 "Choose a group or run to find its first tile. Your selection stays the same.",
               )}
             </p>
+            <label className="overview-filter">
+              {t("Show melds")}
+              <select value={filter} onChange={event=>setFilter(event.target.value)}>
+                {filters.map(({value,label,items})=>
+                  <option key={value} value={value} disabled={!items.length}>{t(label)} ({items.length})</option>
+                )}
+              </select>
+            </label>
             <ol>
-              {game.table.map((meld, i) => {
-                const info = meldOverview(meld.tiles);
+              {visible.map(({meld,i,info,joker}) => {
                 return (
                   <li key={meld.id}>
                     <button
@@ -111,6 +135,7 @@ export function TableOverview({
                         )}
                         {" · "}
                         {t(`${info.count} tile${info.count === 1 ? "" : "s"}`)}
+                        {joker && " · "+t("Joker")}
                       </span>
                     </button>
                   </li>

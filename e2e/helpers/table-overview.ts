@@ -122,6 +122,13 @@ export async function verifyTableOverview(
     await expect(panel.locator("li").first()).not.toContainText(/[A-Za-z]/);
   const last = panel.locator("li").last();
   await expect(last).toContainText(t("Needs fixing"));
+  const filter=panel.getByLabel(t("Show melds"));
+  await filter.selectOption("repair");
+  await expect(panel.locator("ol > li")).toHaveCount(1);
+  await expect(panel.locator("li").first()).toContainText(t("Find group/run 16"));
+  await filter.selectOption("run");
+  await expect(panel.locator("li").first()).toContainText("1–3");
+  await filter.selectOption("all");
   const done = panel.getByRole("button", {
     name: t("Back to table"),
     exact: true,
@@ -140,6 +147,8 @@ export async function verifyTableOverview(
   await expect(opener).toBeFocused();
   expect(await save()).toBe(before);
   await activate(opener);
+  await expect(filter).toHaveValue("all");
+  await filter.selectOption("repair");
   const jump = last.getByRole("button", {
     name: new RegExp(t("Find group/run 16")),
   });

@@ -1,3 +1,4 @@
+import {inspectMeld} from "../engine/meld";
 import {useState,useEffect} from "react";
 import {useI18n} from "../i18n/I18n";
 import {seats,chineseSeats,readRoom} from "../lib/room";
@@ -9,6 +10,7 @@ import "./RoomCard.css";
 export function RoomCard({game,onStart}:Pick<HomeProps,"game"|"onStart">){
   const {t,locale}=useI18n();
   const [room]=useState(readRoom);
+  const [preview,setPreview]=useState(false);
   const [history,setHistory]=useState(readRoundHistory);
   useEffect(()=>{
     const refresh=()=>setHistory(readRoundHistory());
@@ -30,9 +32,21 @@ export function RoomCard({game,onStart}:Pick<HomeProps,"game"|"onStart">){
       }catch{/* Optional display preference */}
       onStart(name,bots,difficulty,{coach,target,classicRounds,turnSeconds},names.map((_,i)=>names[(i+first)%3]).slice(0,bots));
     }}>{t("Play favourite table")} · {room.name} →</button>}
-    {!!board.length && <details>
+    {!!board.length && <details onToggle={e=>setPreview(e.currentTarget.open)}>
       <summary>{t("Preview saved table")} · {board.length}</summary>
-      <div className="room-felt">{board.map(m=><TileArt key={m.id} ids={m.tiles}/>)}</div>
+      {preview && <div className="room-felt" role="region" tabIndex={0} aria-label={t("Preview saved table")}>
+        {board.map(m => {
+          const info = inspectMeld(m.tiles);
+          const caption = t(info.valid ? `${info.kind} · ${info.points} pts` : "Needs fixing");
+          return <div key={m.id} className="room-meld" data-incomplete={!info.valid || undefined}>
+            <strong>{caption}</strong>
+            <TileArt ids={info.ordered}/>
+            {info.ordered.map(id => info.jokerColors[id] &&
+              <span key={id}>{t(`Joker represents ${info.jokerColors[id]} ${info.values[id]}`)}</span>
+            )}
+          </div>;
+        })}
+      </div>}
     </details>}
     {!!recent.length && <details onToggle={e=>{if(e.currentTarget.open)setHistory(readRoundHistory())}}>
       <summary>{t("Recent results")} · {name}</summary>

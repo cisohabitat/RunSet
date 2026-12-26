@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- Home → Preview saved table follows the playing board’s tile order, shows points and joker meanings, and marks incomplete groups. Opening the preview leaves the saved game unchanged.
 - Starting a reading stops the previous one. Closing Help me or More stops nested readings. Automatic tips pause while tiles are selected so you can finish a move.
 - Lesson examples separate rack tiles from table groups. Joker replacement and reuse have distinct examples. Opening arithmetic, turn changes, draws and Reset show the outcome of each action.
 - [Tabletop 8 release checks](docs/TABLETOP_8_QA.md) cover practice, spoken assistance, saved tables, bot samples and the separate iPad WebKit extended-session job.

@@ -166,3 +166,36 @@ test("Home previews only public tiles and protects a save when starting a favour
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button",{name:"Continue game →"})).toBeVisible();
 });
+
+for (const locale of ["en", "zh-CN"] as const)
+  test(`${locale}: saved table orders runs and explains jokers and unfinished edits`, async ({page}) => {
+    const t = locale === "en" ? (s:string) => s : translator(messages);
+    const game = landscapePosition();
+    // Add red 5 before the joker that fills the gap. Leave red 4 in a separate draft.
+    game.table[0].tiles = [0, 1, 2, 4, 104];
+    game.table.push({id:"draft", tiles:[3]});
+    game.players[0].rack = game.players[0].rack.filter(id => ![3,4,104].includes(id));
+    await page.setViewportSize({width:320,height:640});
+    await page.addInitScript(({game,locale})=>{
+      localStorage.setItem("runset.save.v1",JSON.stringify(game));
+      localStorage.setItem("runset.language",locale);
+      localStorage.setItem("runset.reading","true");
+    },{game,locale});
+    await page.goto("/");
+    const saved=()=>page.evaluate(()=>localStorage.getItem("runset.save.v1"));
+    const before=await saved();
+    await page.getByText(new RegExp(t("Preview saved table"))).click();
+    const felt=page.locator(".room-felt");
+    const first=felt.locator(".room-meld").first();
+    await expect(first).toContainText(t("run · 15 pts"));
+    await expect(first).toContainText(t("Joker represents red 4"));
+    await expect(first.locator(".tile").nth(3)).toHaveClass(/joker/);
+    await expect(felt.locator("[data-incomplete]")).toContainText(t("Needs fixing"));
+    for(const [width,height] of [[320,640],[820,1180],[1180,820],[1440,900]]){
+      await page.setViewportSize({width,height});
+      await expect(felt).toBeVisible();
+      expect(await felt.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+      await felt.screenshot({path:`/tmp/runset-saved-preview-${locale}-${width}.png`});
+    }
+    expect(await saved()).toBe(before);
+  });

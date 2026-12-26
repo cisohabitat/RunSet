@@ -11,6 +11,23 @@
 .room-card .room-felt {
   display:flex; flex-wrap:wrap; gap:16px; padding:14px; border-radius:16px; background:#124637;
   max-height:45dvh; overflow:auto;
-  & .tile-demo { flex-wrap:wrap; margin:0; gap:3px; display:flex }
-  & .tile { width:36px; min-width:36px; height:52px; font-size:21px }
+  & .tile-demo { flex-wrap:wrap; margin:0; gap:8px 3px; display:flex; min-width:0 }
+  & .tile { width:36px; min-width:36px; height:52px; font-size:21px; animation:none }
+  align-items:flex-start;
+  color:#fff9ea;
+  & .room-meld {
+    display:grid;
+    gap:8px;
+    max-width:100%;
+    min-width:0;
+    padding:8px;
+    border:1px solid #ffffff59;
+    border-radius:10px;
+    font-size:1rem;
+    line-height:1.35;
+    & > strong { color:inherit }
+    & > span { max-width:22ch }
+    &[data-incomplete] { border:2px dashed #ffda86; color:#ffda86 }
+  }
+  &:focus-visible { outline:3px solid var(--ink); outline-offset:3px }
 }

@@ -7,7 +7,7 @@ export type BoardSlots = {
 };
 const snap = (value: number) => Math.max(0, Math.round(value / 12) * 12);
 export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
-  turn: string, play: (target: string, id?: number, to?:number) => void,
+  turn: string, startTable:readonly {id:string}[], play: (target: string, id?: number, to?:number) => void,
   preview:(target:string,id:number)=>{ids:number[];moving:number[];kind:string;label:string}) {
   const identity = turn.split("/").filter((_,i)=>i!==1).join("/");
   const storage = "runset.boardPositions.v1";
@@ -32,10 +32,17 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
   // Only remember slots that disappear in a move. Other melds may have been
   // repositioned independently since the player made the move.
   const generation = useRef(0);
+  // Reset returns to the start of this turn even after the Undo stack fills.
+  const missing = useRef(new Map<string, BoardSlots["removed"][number]>());
+  useLayoutEffect(()=>{ missing.current.clear(); },[turn,manual]);
   const exchangeSlots = (table: readonly {id:string}[], restore?: BoardSlots): BoardSlots => {
     const live = new Set(table.map(m=>m.id));
     const entries = [...positions.current];
     const removed = entries.flatMap(([id,point],index)=>live.has(id)?[]:[{id,point,index}]);
+    for (const slot of [...removed].reverse()) {
+      if (startTable.some(m=>m.id===slot.id)) missing.current.set(slot.id,slot);
+    }
+    for (const id of live) missing.current.delete(id);
     if (manual && restore?.generation === generation.current && restore.removed.length) {
       const retained = entries.filter(([id])=>live.has(id));
       for (const {id,point,index} of restore.removed) {
@@ -46,6 +53,13 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       remember();
     }
     return {generation:generation.current,removed};
+  };
+  const resetSlots = (table:readonly {id:string}[]) => {
+    const removed=[...missing.current.values()].reverse();
+    exchangeSlots(table,{generation:generation.current,removed});
+    missing.current.clear();
+    arm(null);
+    setSweep(false);
   };
   const gameId = useRef(identity);
   useLayoutEffect(()=>{
@@ -469,7 +483,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     }
     if (removed && manual && enabled) remember();
   });
-  return {active, wide, manual, armed, arm, sweep, setSweep, exchangeSlots, toggle:()=>{arm(null);generation.current++;positions.current.clear();
+  return {active, wide, manual, armed, arm, sweep, setSweep, exchangeSlots, resetSlots, toggle:()=>{arm(null);generation.current++;positions.current.clear();
     try { if(manual) localStorage.removeItem(storage); else remember(); } catch { /* optional */ }
     setManual(!manual)}};
 }

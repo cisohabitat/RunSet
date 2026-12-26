@@ -351,6 +351,8 @@ export function Game({
     submitted.current=undefined;
     const {before,action,redo}=entry;
     if(before.seed!==s.seed || before.turn!==s.turn || action.type==="resetTurn"){
+      if(action.type==="resetTurn" && before.seed===s.seed && before.turn===s.turn)
+        board.resetSlots(s.table);
       past.current=[];future.current=[];setCanRedo(false);return;
     }
     if(action.type==="undo" && before.history?.length){
@@ -675,7 +677,7 @@ export function Game({
     return trial.history?.length ? table : null;
   },[s,plans,myTurn,human.rack]);
   useEffect(()=>setPlans(groups=>groups.length ? groups.filter(g=>g.every(id=>human.rack.includes(id))) : groups),[human.rack]);
-  const board = useBoard(feedbackRoot, tabletop && !tidied, [s.seed,s.turn,s.match?.round].join("/"),
+  const board = useBoard(feedbackRoot, tabletop && !tidied, [s.seed,s.turn,s.match?.round].join("/"), s.turnStart.table,
     (target,id,to) => {
       if (id === undefined) return;
       if(target==="sweep"){

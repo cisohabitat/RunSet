@@ -973,3 +973,32 @@ test("Escape cancels Free layout gestures before exiting Focus",async({page})=>{
   await page.keyboard.press("Escape");
   await expect(page.locator(".sweep-control")).toHaveAttribute("aria-pressed","false");
 });
+
+test("Reset restores a removed Free layout run and keeps unrelated positions",async({page})=>{
+  const game=landscapePosition();
+  delete game.turnSeconds;delete game.deadline;
+  await page.setViewportSize({width:1440,height:960});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),game);
+  await page.goto("/");
+  const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+  await click("Continue game →");
+  await click("Free layout");
+  const red=page.locator('[data-meld-id="red-run"]');
+  const tens=page.locator('[data-meld-id="tens"]');
+  const slots=()=>page.evaluate(()=>Object.fromEntries(JSON.parse(localStorage.getItem("runset.boardPositions.v1")!).points));
+  await red.locator(".board-handle").press("Shift+ArrowDown");
+  await red.locator(".board-handle").press("Shift+ArrowDown");
+  const before=await slots();
+  for(const id of [0,1,2]) await red.locator('[data-tile-id="'+id+'"]').click();
+  await tens.locator(".meld-target").click();
+  await expect(red).toHaveCount(0);
+  await tens.locator(".board-handle").press("Shift+ArrowRight");
+  const moved=await slots();
+  expect(moved.tens).not.toEqual(before.tens);
+  await click("Reset turn");
+  await expect(red.locator(".tile")).toHaveCount(3);
+  await expect.poll(slots).toEqual({...before,tens:moved.tens});
+  await expect(page.getByRole("button",{name:"Undo move"})).toBeDisabled();
+  await expect(page.getByRole("button",{name:"Redo move"})).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("runset.save.v1")!).table)).toEqual(game.table);
+});

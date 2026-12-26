@@ -1,6 +1,7 @@
 # Contributor and agent guidance
 
 ## Tabletop controls
+- Reset turn restores removed melds to their last Free layout positions from this turn, including edits beyond the Undo limit. Reload and Auto arrange clear this temporary position history.
 - In Free layout, Escape cancels a drag, sweep or pending meld move before leaving Focus. Current tile selections stay selected.
 - Board zoom shows the current size. Tidy table and Fit entire table preserve your preferred zoom. Choosing a new zoom while tidied keeps that size after Restore layout.
 - In Free layout, Undo and Redo restore the positions of melds removed during this turn. Other melds keep their latest positions. Switching to Auto arrange discards the saved positions.

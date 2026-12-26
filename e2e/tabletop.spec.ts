@@ -850,3 +850,63 @@ test("Free layout cancels a pending move on rotation and a live drag on resize",
   await tile.click();
   await expect(tile).toHaveAttribute("aria-pressed","true");
 });
+
+test("Free layout restores a hand-placed draft on Redo without leaving stale slots", async ({page})=>{
+  const game=landscapePosition();
+  delete game.turnSeconds;
+  delete game.deadline;
+  await page.setViewportSize({width:1440,height:960});
+  await page.addInitScript(s=>{
+    if(!localStorage.getItem("runset.save.v1")) localStorage.setItem("runset.save.v1",JSON.stringify(s));
+  },game);
+  await page.goto("/");
+  const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+  await click("Continue game →");
+  await click("Free layout");
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("runset.boardPositions.v1")!).points);
+  const play=async()=>{
+    await page.locator('.rack [data-tile-id="3"]').click();
+    await page.locator(".new-meld").click();
+  };
+  await play();
+  const draft=page.locator('.meld:has([data-tile-id="3"])');
+  const position=()=>draft.evaluate(el=>[(el as HTMLElement).style.left,(el as HTMLElement).style.top]);
+  await expect.poll(saved).toHaveLength(7);
+  const automatic=await position();
+  const grip=draft.locator(".board-handle");
+  await grip.press("Shift+ArrowDown");
+  await grip.press("Shift+ArrowDown");
+  const placed=await position();
+  expect(placed).not.toEqual(automatic);
+  const points=await saved();
+  await click("Undo move");
+  await expect(draft).toHaveCount(0);
+  await expect.poll(saved).toHaveLength(6);
+  await click("Redo move");
+  await expect.poll(position).toEqual(placed);
+  expect(await saved()).toEqual(points);
+  await click("Undo move");
+  await play();
+  await expect.poll(position).toEqual(automatic);
+  await expect(page.getByRole("button",{name:"Redo move"})).toHaveCount(0);
+  await grip.press("Shift+ArrowDown");
+  await grip.press("Shift+ArrowDown");
+  await expect.poll(position).toEqual(placed);
+  // A merge removes the draft. Undo must restore it without reverting a later layout edit.
+  await draft.locator(".tile").first().click();
+  await page.locator('[data-meld-id="red-run"] .meld-target').click();
+  await expect(page.locator(".meld")).toHaveCount(6);
+  const tens=page.locator('[data-meld-id="tens"]');
+  await tens.locator(".board-handle").press("Shift+ArrowDown");
+  const tensPosition=()=>tens.evaluate(el=>(el as HTMLElement).style.top);
+  const moved=await tensPosition();
+  await click("Undo move");
+  await expect(page.locator(".meld")).toHaveCount(7);
+  await expect.poll(position).toEqual(placed);
+  expect(await tensPosition()).toEqual(moved);
+  await click("Redo move");
+  await expect(page.locator(".meld")).toHaveCount(6);
+  await click("Undo move");
+  await expect.poll(position).toEqual(placed);
+
+});

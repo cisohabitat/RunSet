@@ -5,7 +5,7 @@ import {tiles} from "../engine/tiles";
 import "./GameLayout.css";
 import "./Tabletop.css";
 import { useSeatPlay } from "./useSeatPlay";
-import { useBoard } from "./useBoard";
+import { useBoard, type BoardSlots } from "./useBoard";
 import { TableProfile, finishes,readFavourite,type Favourite } from "./TableProfile";
 import { PlanningStrip } from "./PlanningStrip";
 import "./GameStates.css";
@@ -337,10 +337,11 @@ export function Game({
   const [selected, setSelected] = useState<number[]>([]);
   // Replay only commands observed during this turn. Every redo goes through
   // the same reducer and validator as the original action.
-  const past=useRef<Action[]>([]),future=useRef<Action[]>([]);
+  type TurnEdit = {action:Action; slots:BoardSlots};
+  const past=useRef<TurnEdit[]>([]),future=useRef<TurnEdit[]>([]);
   const submitted=useRef<{before:GameState;action:Action;redo:boolean}|undefined>(undefined);
   const dispatch=(action:Action,redo=false)=>{
-    if(tabletop) submitted.current={before:s,action,redo};
+    if(coaching && !embedded && !positionCopy) submitted.current={before:s,action,redo};
     sendAction(action);
   };
   useLayoutEffect(()=>{
@@ -353,11 +354,13 @@ export function Game({
     }
     if(action.type==="undo" && before.history?.length){
       const last=past.current.pop();
-      if(last) future.current.push(last);
+      if(last) future.current.push({action:last.action,slots:board.exchangeSlots(s.table,last.slots)});
       else future.current=[];
     }else if((action.type==="move" || action.type==="applyPlan") && s.history?.length &&
       (s.history.length!==(before.history?.length??0) || JSON.stringify(s.table)!==JSON.stringify(before.table))){
-      past.current.push(action);
+      // Capture disappearing slots before useBoard prunes the committed table.
+      const slots=board.exchangeSlots(s.table,redo ? future.current.at(-1)?.slots : undefined);
+      past.current.push({action,slots});
       if(past.current.length>100) past.current.shift();
       if(redo) future.current.pop();else future.current=[];
     }
@@ -365,7 +368,7 @@ export function Game({
   },[s]);
   const [canRedo,setCanRedo]=useState(false);
   const redoMove=()=>{
-    const action=future.current.at(-1);
+    const action=future.current.at(-1)?.action;
     if(action && myTurn){clearSelection();dispatch(action,true);}
   };
   const pendingPlacement = useRef<{

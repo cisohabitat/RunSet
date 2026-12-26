@@ -1,6 +1,10 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 
 type Point = { x: number; y: number };
+export type BoardSlots = {
+  generation: number;
+  removed: { id: string; point: Point; index: number }[];
+};
 const snap = (value: number) => Math.max(0, Math.round(value / 12) * 12);
 export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
   turn: string, play: (target: string, id?: number, to?:number) => void,
@@ -24,6 +28,24 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
   const remember = () => {
     try { localStorage.setItem(storage, JSON.stringify({identity,points:[...positions.current]})); }
     catch { /* Retain positions for this visit. */ }
+  };
+  // Only remember slots that disappear in a move. Other melds may have been
+  // repositioned independently since the player made the move.
+  const generation = useRef(0);
+  const exchangeSlots = (table: readonly {id:string}[], restore?: BoardSlots): BoardSlots => {
+    const live = new Set(table.map(m=>m.id));
+    const entries = [...positions.current];
+    const removed = entries.flatMap(([id,point],index)=>live.has(id)?[]:[{id,point,index}]);
+    if (manual && restore?.generation === generation.current && restore.removed.length) {
+      const retained = entries.filter(([id])=>live.has(id));
+      for (const {id,point,index} of restore.removed) {
+        if (live.has(id) && !positions.current.has(id)) retained.splice(index,0,[id,point]);
+      }
+      positions.current.clear();
+      for (const [id,point] of retained) positions.current.set(id,point);
+      remember();
+    }
+    return {generation:generation.current,removed};
   };
   const gameId = useRef(identity);
   useLayoutEffect(()=>{
@@ -426,9 +448,16 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     }
     pending.current=null;
     previous.current=ids;
-    for (const id of positions.current.keys()) if (!ids.includes(id)) positions.current.delete(id);
+    let removed=false;
+    for (const id of positions.current.keys()) {
+      if (!ids.includes(id)) {
+        positions.current.delete(id);
+        removed=true;
+      }
+    }
+    if (removed && manual && enabled) remember();
   });
-  return {active, wide, manual, armed, arm, sweep, setSweep, toggle:()=>{arm(null);positions.current.clear();
+  return {active, wide, manual, armed, arm, sweep, setSweep, exchangeSlots, toggle:()=>{arm(null);generation.current++;positions.current.clear();
     try { if(manual) localStorage.removeItem(storage); else remember(); } catch { /* optional */ }
     setManual(!manual)}};
 }

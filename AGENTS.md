@@ -1,6 +1,7 @@
 # Contributor and agent guidance
 
 ## Tabletop controls
+- In Free layout, Undo and Redo restore the positions of melds removed during this turn. Other melds keep their latest positions. Switching to Auto arrange discards the saved positions.
 - Rotating or resizing the tabletop cancels pending meld moves, drags and sweep gestures. Free layout keeps saved positions and ordinary tile selections.
 - Home → Preview saved table follows the playing board’s tile order, shows points and joker meanings, and marks incomplete groups. Opening the preview leaves the saved game unchanged.
 - Starting a reading stops the previous one. Closing Help me or More stops nested readings. Automatic tips pause while tiles are selected so you can finish a move.

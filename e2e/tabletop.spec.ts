@@ -910,3 +910,27 @@ test("Free layout restores a hand-placed draft on Redo without leaving stale slo
   await expect.poll(position).toEqual(placed);
 
 });
+
+test("Tidy table keeps an explicit zoom change through Restore layout and reload",async({page})=>{
+  await page.setViewportSize({width:1180,height:820});
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),landscapePosition());
+  await page.goto("/");
+  const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+  await click("Continue game →");
+  const menu=page.locator(".more-actions > summary");
+  const zoom=page.getByLabel("Board zoom");
+  await menu.click();
+  await zoom.selectOption("150");
+  await menu.click();
+  await click("Tidy table");
+  await menu.click();
+  await expect(zoom).toHaveValue("fit");
+  expect(await page.evaluate(()=>localStorage.getItem("runset.zoom"))).toBe("150");
+  await zoom.selectOption("125");
+  await menu.click();
+  await click("Restore layout");
+  await expect(page.locator(".game")).toHaveAttribute("data-board-zoom","125");
+  await page.reload();
+  await click("Continue game →");
+  await expect(page.locator(".game")).toHaveAttribute("data-board-zoom","125");
+});

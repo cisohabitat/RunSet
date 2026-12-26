@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- Board zoom shows the current size. Tidy table and Fit entire table preserve your preferred zoom. Choosing a new zoom while tidied keeps that size after Restore layout.
 - In Free layout, Undo and Redo restore the positions of melds removed during this turn. Other melds keep their latest positions. Switching to Auto arrange discards the saved positions.
 - Rotating or resizing the tabletop cancels pending meld moves, drags and sweep gestures. Free layout keeps saved positions and ordinary tile selections.
 - Home → Preview saved table follows the playing board’s tile order, shows points and joker meanings, and marks incomplete groups. Opening the preview leaves the saved game unchanged.

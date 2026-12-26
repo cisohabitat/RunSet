@@ -139,16 +139,17 @@ export function Game({
   const askDraw=()=>{drawReady.current=performance.now()+350;requestDraw(s);};
   const [showPlan,setShowPlan]=useState(false);
   const [tidied,setTidied]=useState(false);
-  const priorZoom=useRef("100");
+  const [tidyFit,setTidyFit]=useState(false);
   const [zoom, setZoom] = useState(()=>{
     try {const saved=localStorage.getItem("runset.zoom"); if(saved && ["fit","100","125","150"].includes(saved)) return saved;}
     catch { /* Use readable defaults. */ }
     return "100";
   });
   const [fitAll,setFitAll]=useState(false);
-  const zoomRef=useRef(zoom); zoomRef.current=fitAll?"fit":zoom;
+  const displayedZoom=fitAll || (tidied && tidyFit) ? "fit" : zoom;
+  const zoomRef=useRef(zoom); zoomRef.current=displayedZoom;
   const chooseZoom=(level:string)=>{
-    setFitAll(false); setZoom(level);
+    setFitAll(false); setTidyFit(false); setZoom(level);
     try {localStorage.setItem("runset.zoom",level);} catch { /* Session only. */ }
   };
   const [boardStyle, setBoardStyle] = useState(() => {
@@ -961,8 +962,8 @@ export function Game({
       aria-label={embedded ? t("Practice table") : undefined}
       ref={feedbackRoot}
       aria-describedby={coachTarget ? "practice-instructions" : undefined}
-      data-board-zoom={tabletop ? fitAll?"fit":zoom : undefined}
-      data-fit={tabletop && board.wide && (fitAll || zoom==="fit" || (zoom==="100" && s.table.length>=18)) || undefined}
+      data-board-zoom={tabletop ? displayedZoom : undefined}
+      data-fit={tabletop && board.wide && (displayedZoom==="fit" || (zoom==="100" && s.table.length>=18)) || undefined}
       data-dense={tabletop && board.wide && (s.table.length>=12 || tidied || zoom==="fit") || undefined}
       data-assisted={assisted || undefined}
       data-pause-bots={tabletop && board.wide && pauseBots && s.players[(s.current+s.players.length-1)%s.players.length].bot && s.turn>1 || undefined}
@@ -1278,9 +1279,8 @@ export function Game({
           </div>}
           {tabletop && board.wide && (!guided || tidied) && <button className="text-button tidy-board"
             onClick={()=>{
-              if(tidied){ setTidied(false); setZoom(priorZoom.current); return; }
-              priorZoom.current=zoom;
-              setTidied(true); setZoom("fit"); board.arm(null);
+              if(tidied){ setTidied(false); return; }
+              setTidied(true); setTidyFit(true); board.arm(null);
               tableRef.current?.scrollTo({top:0});
             }}>{t(tidied?"Restore layout":"Tidy table")}</button>}
           {tabletop && !tidied && (!guided || board.manual) && <button className="text-button board-arrange" aria-pressed={board.manual}
@@ -2063,7 +2063,7 @@ export function Game({
                         tableRef.current?.scrollTo({top:0});
                       }}>{t("Fit entire table")}</button>}
                     {tabletop && <label className="board-choice board-zoom">{t("Board zoom")}
-                      <select value={zoom} onChange={e=>chooseZoom(e.currentTarget.value)}>
+                      <select value={displayedZoom} onChange={e=>chooseZoom(e.currentTarget.value)}>
                         <option value="fit">{t("Fit more melds")}</option>
                         <option value="100">100%</option><option value="125">125%</option><option value="150">150%</option>
                       </select>

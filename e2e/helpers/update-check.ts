@@ -56,24 +56,15 @@ export async function verifyUpdateCheck(
       ),
     );
   const activate = async (el: Locator) => {
-    // A status change can reflow the footer between scrolling and measuring.
-    await expect.poll(async () => {
-      await el.scrollIntoViewIfNeeded();
-      return el.evaluate((el) => {
-        const r = el.getBoundingClientRect();
-        return (
-          r.width >= 48 &&
-          r.height >= 48 &&
-          r.top >= 0 &&
-          r.bottom <= innerHeight &&
-          r.left >= 0 &&
-          r.right <= innerWidth &&
-          el.contains(
-            document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
-          )
-        );
-      });
-    }).toBe(true);
+    // Recenter even if the browser rounds an edge-clipped button to fully visible.
+    await expect.poll(() => el.evaluate((button) => {
+      button.scrollIntoView({block:"center", inline:"nearest", behavior:"instant"});
+      const r = button.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      if (r.width >= 48 && r.height >= 48 && r.top >= 0 && r.bottom <= innerHeight &&
+          r.left >= 0 && r.right <= innerWidth && button.contains(hit)) return "ready";
+      return {rect:r.toJSON(), innerWidth, innerHeight, hit:hit?.tagName};
+    })).toBe("ready");
     if (info.project.name === "firefox-desktop") await el.click();
     else await el.tap();
   };

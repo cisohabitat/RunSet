@@ -129,7 +129,7 @@ export function MeldInspector({
                   return <button key={id} type="button" className="locate-selection"
                     aria-label={`${t("Find tile")} · ${name} · ${location}`}
                     onClick={()=>{pending.current=id;setOpen(false);}}>
-                    <span className={`tile ${tile.color ?? "joker"}`} aria-hidden="true">
+                    <span data-tile-id={id} className={`tile ${tile.color ?? "joker"}`} aria-hidden="true">
                       <TileFace id={id} represents={represents}/>
                     </span>
                     <span>{location}</span>
@@ -145,13 +145,13 @@ export function MeldInspector({
                 );
               })}
             </div>
-            {!onLocate && <p>
+            <p>
               {t(
                 selection
                   ? "These are your selected tiles. Close this view, then choose where to place them."
                   : explainMeld(ids),
               )}
-            </p>}
+            </p>
             <p>
               {t(
                 "Preview only. Your tiles and turn are unchanged. Timed games keep running.",

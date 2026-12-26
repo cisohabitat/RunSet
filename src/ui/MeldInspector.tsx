@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../i18n/I18n";
 import { type Meld, inspectMeld } from "../engine/meld";
 import { explainMeld } from "../engine/coaching";
+import { tiles } from "../engine/tiles";
+import { TileFace } from "./TileFace";
 import { Tile } from "./Tile";
 import "./MeldInspector.css";
 export function MeldInspector({
@@ -11,6 +13,7 @@ export function MeldInspector({
   selection = false,
   icon = false,
   source,
+  onLocate,
 }: {
   ids: number[];
   index?: number;
@@ -18,9 +21,18 @@ export function MeldInspector({
   selection?: boolean;
   icon?: boolean;
   source?: Meld[];
+  onLocate?: (id:number,index:number,total:number)=>void;
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const pending=useRef<number | null>(null);
+  useEffect(()=>{
+    if(open || pending.current===null) return;
+    const id=pending.current;
+    pending.current=null;
+    const at=ids.indexOf(id);
+    if(at>=0 && !disabled) onLocate?.(id,at+1,ids.length);
+  },[open,ids,disabled,onLocate]);
   const dialog = useRef<HTMLDialogElement>(null),
     opener = useRef<HTMLButtonElement>(null),
     close = useRef<HTMLButtonElement>(null);
@@ -101,32 +113,45 @@ export function MeldInspector({
             aria-label={t(selection ? "Selected tiles" : "Table melds")}
             tabIndex={0}
           >
+            {onLocate && <p>{t("Choose a tile to find it. Your selection stays the same.")}</p>}
             <div className="tile-demo">
               {(info?.ordered ?? ids).map((id) => {
                 const owner = source?.find((m) => m.tiles.includes(id));
                 const detail =
                   info ?? (owner ? inspectMeld(owner.tiles) : undefined);
+                const represents=detail?.jokerColors[id]
+                  ? `${detail.jokerColors[id]} ${detail.values[id]}` : undefined;
+                if (onLocate) {
+                  const tile=tiles[id];
+                  const location=owner && source ? t(`Group/run ${source.indexOf(owner)+1}`) : t("Your rack");
+                  const name=tile.joker ? t(represents ? `Joker representing ${represents}` : "Joker")
+                    : t(`${tile.color} ${tile.num}`);
+                  return <button key={id} type="button" className="locate-selection"
+                    aria-label={`${t("Find tile")} · ${name} · ${location}`}
+                    onClick={()=>{pending.current=id;setOpen(false);}}>
+                    <span className={`tile ${tile.color ?? "joker"}`} aria-hidden="true">
+                      <TileFace id={id} represents={represents}/>
+                    </span>
+                    <span>{location}</span>
+                  </button>;
+                }
                 return (
                   <Tile
                     key={id}
                     id={id}
                     tabIndex={-1}
-                    represents={
-                      detail?.values[id]
-                        ? `${detail.jokerColors[id]} ${detail.values[id]}`
-                        : undefined
-                    }
+                    represents={represents}
                   />
                 );
               })}
             </div>
-            <p>
+            {!onLocate && <p>
               {t(
                 selection
                   ? "These are your selected tiles. Close this view, then choose where to place them."
                   : explainMeld(ids),
               )}
-            </p>
+            </p>}
             <p>
               {t(
                 "Preview only. Your tiles and turn are unchanged. Timed games keep running.",

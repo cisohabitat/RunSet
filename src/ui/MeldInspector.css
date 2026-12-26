@@ -171,3 +171,23 @@
   max-height: 31px;
   overflow: auto;
 }
+.game .meld-inspector .locate-selection {
+  display:grid;
+  justify-items:center;
+  align-content:start;
+  gap:8px;
+  min-width:0;
+  width:7em;
+  max-width:100%;
+  padding:8px 4px;
+  font-size:17px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+  color:var(--ink);
+  background:var(--soft);
+  border:1px solid var(--line);
+  border-radius:12px;
+  cursor:pointer;
+  & .tile { pointer-events:none; animation:none }
+  &:focus-visible { outline:3px solid currentColor; outline-offset:1px }
+}

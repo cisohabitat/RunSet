@@ -2187,6 +2187,7 @@ export function Game({
               <MeldInspector
                 ids={activeSelected}
                 source={s.table}
+                onLocate={(id,index,total)=>findTile(id,index,total,"selected")}
                 selection
                 disabled={!myTurn || !activeSelected.length}
               />

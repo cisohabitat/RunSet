@@ -230,3 +230,38 @@ for (const locale of ["en", "zh-CN"] as const)
         .toEqual(game.table);
     }
   });
+
+for (const locale of ["en","zh-CN"] as const)
+  test(`${locale}: jump directly to selected rack and table tiles without playing them`,async({page})=>{
+    const t=locale==="en"?(s:string)=>s:translator(messages);
+    const game=landscapePosition();
+    delete game.turnSeconds;
+    delete game.deadline;
+    await page.setViewportSize({width:1180,height:820});
+    await page.addInitScript(({game,locale})=>{
+      localStorage.setItem("runset.save.v1",JSON.stringify(game));
+      localStorage.setItem("runset.language",locale);
+    },{game,locale});
+    await page.goto("/");
+    await page.getByRole("button",{name:t("Continue game →")}).click();
+    const rack=page.locator('.rack [data-tile-id="3"]');
+    const table=page.locator('.table [data-tile-id="36"]');
+    await rack.click();
+    await table.click();
+    const save=()=>page.evaluate(()=>localStorage.getItem("runset.save.v1"));
+    const before=await save();
+    for (const [target,location] of [[table,"Group/run 6"],[rack,"Your rack"]] as const){
+      await page.locator(".inspect-selection").click();
+      const dialog=page.locator("dialog.meld-inspector");
+      await expect(dialog.locator(".locate-selection")).toHaveCount(2);
+      const button=dialog.locator(".locate-selection").filter({hasText:t(location)});
+      await expect(button).toHaveAccessibleName(new RegExp(t("Find tile")));
+      await button.click();
+      await expect(dialog).toHaveCount(0);
+      await expect(target).toBeFocused();
+      await expect(target).toBeInViewport();
+      await expect(rack).toHaveAttribute("aria-pressed","true");
+      await expect(table).toHaveAttribute("aria-pressed","true");
+      expect(await save()).toBe(before);
+    }
+  });

@@ -1,6 +1,7 @@
 # RunSet
 
 ## Tabletop controls
+- Preview selected tiles shows which meld or rack each tile comes from. Choose a tile to jump to it without changing the selection, save or turn.
 - Table overview → Show melds filters by groups, runs, jokers or incomplete melds. Counts and original meld numbers help you jump to the right tiles without changing the game.
 - Reset turn restores removed melds to their last Free layout positions from this turn, including edits beyond the Undo limit. Reload and Auto arrange clear this temporary position history.
 - In Free layout, Escape cancels a drag, sweep or pending meld move before leaving Focus. Current tile selections stay selected.

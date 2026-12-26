@@ -2,6 +2,8 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "Find tile": "定位牌",
+  "Choose a tile to find it. Your selection stays the same.": "点一张牌，就能找到它的位置。已选中的牌会保留。",
   "Show melds": "筛选牌组",
   "All groups and runs": "全部牌组",
   "Groups only": "只看同数组",

@@ -257,6 +257,16 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       arm(null);
       setSweep(false);
     };
+    const cancelGesture = (event:KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || document.querySelector("dialog[open]")) return;
+      if (!drag && !game.hasAttribute("data-sweeping") &&
+          !board.querySelector('.board-handle[aria-pressed="true"]')) return;
+      if (!drag && event.target instanceof Element &&
+          (!game.contains(event.target) || event.target.closest("input,textarea,select,details[open]"))) return;
+      event.preventDefault();
+      event.stopPropagation();
+      interrupt();
+    };
     const click = (e:MouseEvent) => {
       if (!dragged && e.target === board) {
         const current = board.querySelector<HTMLElement>('.board-handle[aria-pressed="true"]')?.closest<HTMLElement>(".meld");
@@ -405,6 +415,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       place.current(dest, Number(node.dataset.tileId),Number(over?.dataset.tileId));
     };
     const prevent = (e:DragEvent) => { if (drag) e.preventDefault(); };
+    window.addEventListener("keydown",cancelGesture,true);
     board.addEventListener("keydown",keyboard);
     game.addEventListener("click",click,true);
     game.addEventListener("dragstart",prevent,true);
@@ -418,6 +429,7 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     document.addEventListener("visibilitychange",interrupt);
     return () => {
       reset(); observer.disconnect(); mutation.disconnect();
+      window.removeEventListener("keydown",cancelGesture,true);
       board.removeEventListener("keydown",keyboard);
       game.removeEventListener("click",click,true);
       game.removeEventListener("dragstart",prevent,true);

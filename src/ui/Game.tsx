@@ -1972,6 +1972,7 @@ export function Game({
                       <p>{t("Tap the magnifying glass to see larger numbers. Use Board zoom to enlarge all melds.")}</p>
                       <p>{t("In Free layout, tap the ⠿ grip, then tap an empty space. Swipe to scroll. Hold a tile briefly before dragging it. Auto arrange puts the melds back in rows.")}</p>
                       <p>{t("Double-tap empty felt to fit the board or restore zoom. Slide two fingers to pan.")}</p>
+                      <p>{t("In Free layout, press Escape to cancel a drag, sweep or pending meld move.")}</p>
                       <p>{t("Double-tap to magnify a tile. Undo reverses one move. Reset restores the turn without a penalty.")}</p>
                       <p>{t("Drop beside a matching tile to start a pair. Leave a gap to keep tiles apart. A green border shows a complete meld.")}</p>
                       <p>{t("Moving a whole meld only changes its position. End turn confirms your play.")}</p>

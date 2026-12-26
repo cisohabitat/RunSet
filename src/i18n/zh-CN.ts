@@ -2,6 +2,7 @@ import { translator } from "./translate";
 // Plain Simplified Chinese. Keep game terms consistent: 同数组 / 顺子 / 万能牌.
 // Placeholders named name* preserve player-entered names exactly.
 const messages: Record<string, string> = {
+  "In Free layout, press Escape to cancel a drag, sweep or pending meld move.": "自由摆放时，按 Esc 键可以取消拖动、滑选或尚未完成的牌组移动。",
   "Play favourite table":"按收藏设置开局",
   "Preview saved table":"预览已保存的牌桌",
   "Recent results":"近期战绩",

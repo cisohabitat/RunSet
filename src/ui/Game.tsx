@@ -789,7 +789,13 @@ export function Game({
     };
     const events=["touchstart","touchmove","touchend","touchcancel"] as const;
     for(const type of events) table.addEventListener(type,pinch,{passive:false});
-    return ()=>{table.removeEventListener("click",tap);for(const type of events) table.removeEventListener(type,pinch)};
+    const cancelGestures=()=>{start=0; fingers=[]; last=undefined;};
+    window.addEventListener("resize",cancelGestures);
+    return ()=>{
+      window.removeEventListener("resize",cancelGestures);
+      table.removeEventListener("click",tap);
+      for(const type of events) table.removeEventListener(type,pinch);
+    };
   },[tabletop,board.wide,s]);
   const overviewShortcut=useRef(false);
   const crowded=tabletop && board.wide && s.table.length>=12;

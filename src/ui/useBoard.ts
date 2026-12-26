@@ -43,7 +43,10 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
   }, []);
   const active = enabled && wide && manual;
   const [sweep,setSweep]=useState(false);
-  useLayoutEffect(()=>setSweep(false),[active,turn]);
+  useLayoutEffect(()=>{
+    arm(null);
+    setSweep(false);
+  },[active,turn]);
   useLayoutEffect(() => {
     const game = root.current;
     const board = game?.querySelector<HTMLElement>(".table > .melds");
@@ -224,6 +227,14 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       clearLanding();
     };
     let dragged = false;
+    // A pointer released after a resize still targets the captured tile.
+    // Ignore its synthetic click, but allow the next intentional pointerdown.
+    const interrupt = () => {
+      if (drag) dragged = true;
+      reset();
+      arm(null);
+      setSweep(false);
+    };
     const click = (e:MouseEvent) => {
       if (!dragged && e.target === board) {
         const current = board.querySelector<HTMLElement>('.board-handle[aria-pressed="true"]')?.closest<HTMLElement>(".meld");
@@ -379,9 +390,10 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
     game.addEventListener("pointermove",move,true);
     game.addEventListener("pointerup",up,true);
     game.addEventListener("pointercancel",reset,true);
-    window.addEventListener("blur", reset);
-    window.addEventListener("pagehide",reset);
-    document.addEventListener("visibilitychange",reset);
+    window.addEventListener("resize", interrupt);
+    window.addEventListener("blur", interrupt);
+    window.addEventListener("pagehide",interrupt);
+    document.addEventListener("visibilitychange",interrupt);
     return () => {
       reset(); observer.disconnect(); mutation.disconnect();
       board.removeEventListener("keydown",keyboard);
@@ -391,9 +403,10 @@ export function useBoard(root: RefObject<HTMLElement | null>, enabled: boolean,
       game.removeEventListener("pointermove",move,true);
       game.removeEventListener("pointerup",up,true);
       game.removeEventListener("pointercancel",reset,true);
-      window.removeEventListener("blur",reset);
-      window.removeEventListener("pagehide",reset);
-      document.removeEventListener("visibilitychange",reset);
+      window.removeEventListener("resize", interrupt);
+      window.removeEventListener("blur", interrupt);
+      window.removeEventListener("pagehide",interrupt);
+      document.removeEventListener("visibilitychange",interrupt);
       board.style.removeProperty("height");
       cards().forEach(el=>{el.style.removeProperty("left");el.style.removeProperty("top")});
     };

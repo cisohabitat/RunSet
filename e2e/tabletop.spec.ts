@@ -803,3 +803,50 @@ test("turn tips wait for a selection to finish and stop on page exit", async ({p
   await page.evaluate(()=>window.dispatchEvent(new Event("pagehide")));
   expect(await page.evaluate(()=>(window as any).__speech.active)).toBeNull();
 });
+
+test("Free layout cancels a pending move on rotation and a live drag on resize", async ({page})=>{
+  const game=landscapePosition();
+  delete game.turnSeconds;
+  delete game.deadline;
+  const landscape={width:1180,height:820};
+  await page.setViewportSize(landscape);
+  await page.addInitScript(s=>localStorage.setItem("runset.save.v1",JSON.stringify(s)),game);
+  await page.goto("/");
+  await page.getByRole("button",{name:"Continue game →"}).click();
+  await page.getByRole("button",{name:"Free layout"}).click();
+  const handle=page.locator(".board-handle").first();
+  const tile=page.locator('.rack [data-tile-id="3"]');
+  const snapshot=()=>page.evaluate(()=>[
+    localStorage.getItem("runset.save.v1"),
+    localStorage.getItem("runset.boardPositions.v1"),
+  ]);
+  await handle.press("ArrowRight");
+  const before=await snapshot();
+  const position=()=>handle.evaluate(el=>el.closest<HTMLElement>(".meld")!.style.left);
+  const original=await position();
+  await tile.click();
+  await handle.click();
+  await expect(handle).toHaveAttribute("aria-pressed","true");
+  await page.setViewportSize({width:820,height:1180});
+  await expect(handle).toHaveCount(0);
+  await page.setViewportSize(landscape);
+  await expect(handle).toHaveAttribute("aria-pressed","false");
+  await expect(tile).toHaveAttribute("aria-pressed","true");
+  await expect.poll(position).toBe(original);
+  await tile.click();
+  const from=(await tile.boundingBox())!;
+  const to=(await page.locator('.table [data-tile-id="2"]').boundingBox())!;
+  await page.mouse.move(from.x+15,from.y+20);
+  await page.mouse.down();
+  await page.mouse.move(to.x+15,to.y+20,{steps:5});
+  await expect(page.locator(".board-preview")).toBeVisible();
+  await page.setViewportSize({width:1150,height:820});
+  await expect(page.locator(".board-preview,.board-ghost,.lifting,[data-drag-fit]")).toHaveCount(0);
+  await page.mouse.up();
+  await expect(tile).toHaveAttribute("aria-pressed","false");
+  await page.setViewportSize(landscape);
+  await expect.poll(position).toBe(original);
+  expect(await snapshot()).toEqual(before);
+  await tile.click();
+  await expect(tile).toHaveAttribute("aria-pressed","true");
+});

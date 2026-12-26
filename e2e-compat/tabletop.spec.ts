@@ -50,6 +50,15 @@ for (const locale of ["en","zh-CN"]) test(locale+" tabletop keeps saved moves th
   await grip.focus();
   await grip.press("ArrowDown");
   await expect(grip).toBeVisible();
+  const layout=()=>page.evaluate(()=>localStorage.getItem("runset.boardPositions.v1"));
+  const moved=await layout();
+  await grip.click();
+  await expect(grip).toHaveAttribute("aria-pressed","true");
+  await page.setViewportSize({width:900,height:1366});
+  await expect(grip).toHaveCount(0);
+  await page.setViewportSize({width:1366,height:900});
+  await expect(grip).toHaveAttribute("aria-pressed","false");
+  expect(await layout()).toBe(moved);
   await button("Auto arrange").click();
   await menu.click();
   await button("Switch to Classic view").click();
